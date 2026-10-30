@@ -1,6 +1,6 @@
 # Berkeley Hills 火灾情景下的社区脆弱性研究
 
-> 本文面向研究讨论与协作，说明研究问题、当前方法、简化假设和后续工作。当前研究单元为 **1.5×1.5 km 规则网格**；Census block group 用于提供人口与收入属性。运行命令和文件结构见 [项目运行说明](README.md)。
+> 本文面向研究讨论与协作，记录具体方法、简化假设、实现细节和运行方式。当前研究单元为 **1.5×1.5 km 规则网格**；Census block group 用于提供人口与收入属性。研究思路与下一步目标见 [项目概览](README.md)，运行命令与实现细节见本文第 8 节。
 
 阅读顺序：
 
@@ -62,9 +62,11 @@ FHSZ 在本文中称为**火灾危险性分区**。其类别不直接等于实�
 
 ### 2.2 规则网格
 
-采用 `EPSG:26910` 米制投影建立边长 1500 m 的规则网格，每个完整方格面积为 2.25 km²。纳入与 Berkeley 或 Oakland 陆地具有正面积交集的方格，具体实现使用大于 1 m² 的相交面积阈值，避免水域几何中的微小数值碎片进入研究。
+采用 `EPSG:26910` 米制投影，以投影坐标原点 (0,0) 对齐建立边长 1500 m 的规则网格，每个完整方格面积为 2.25 km²。纳入与 Berkeley 或 Oakland 陆地具有正面积交集的方格，具体实现使用大于 1 m² 的相交面积阈值，避免水域几何中的微小数值碎片进入研究。
 
 边缘方格保留完整正方形，不按市界裁成不规则单元。因此，部分方格包含市界外陆地，其静态属性与路网也覆盖整个方格。为此补充使用 Alameda 和 Contra Costa 两县的来源数据。后续比较时需要留意这些边缘方格的城市覆盖比例。
+
+方格标识为 `G1500_<列>_<行>`，使用 `grid_id` 标识。部分输出的 `GEOID` 为同值兼容字段，不是 Census GEOID；来源 Census 编码为 `source_geoid`。
 
 这里的“社区”是研究问题中的概念，当前以规则网格作为空间分析代理，**不表示这些方格就是正式社区或行政边界**。Census block group 与研究网格是两套不同的空间划分。
 
@@ -127,6 +129,8 @@ M_g=\{(p,q)\in\mathcal P_g:d_g^0(p,q)<\infty\}.
 $$
 
 同一网格的所有情景和时刻共用 $M_g$。灾后受灾或断连的起终点不会被移出评价集合，避免通过缩小分母掩盖功能损失。同时保存候选 OD 总数与基线不可达 OD 数，以记录原有连通状况。
+
+最短路径使用 SciPy 有向 Dijkstra。构建稀疏矩阵时，平行边采用最小可用长度，避免重复边长度相加；道路失效仍按各条边分别判定。共享边界上的 OD 交叉口按半开坐标区间分配。
 
 ### 3.3 十次独立起火情景
 
@@ -267,7 +271,7 @@ $$
 | `output/grid1500/maps/explorer.html` | 离线交互地图 |
 | `notebooks/grid1500_results.ipynb` | 已执行的结果检查入口 |
 
-代码实现主要对应 `src/study_grid.py`（空间单元与属性）、`src/network.py`（内部路网与基线 OD）、`src/simulate.py`（火灾与指标）。计算参数见 `configs/default.json`，数据来源与运行方法见 [项目运行说明](README.md)。
+代码实现主要对应 `src/study_grid.py`（空间单元与属性）、`src/network.py`（内部路网与基线 OD）、`src/simulate.py`（火灾与指标）。计算参数见 `configs/default.json`，数据来源与运行方法见本文第 8 节。
 
 ## 7. 研究主张与证据核对
 
@@ -289,3 +293,84 @@ $$
 5. **方法设计最需检验什么？** 严格网格边界、均匀人口、人工起火权重、圆形传播及基线可达 OD 归一化；后续应逐项检查它们是否主导空间差异。
 
 </details>
+
+## 8. 实现、运行与数据来源
+
+### 8.1 文件与运行
+
+当前使用 1.5 km 网格研究流程，主要数据与结果如下：
+
+- `data/processed/grid1500/units/`：完整方格、陆地、静态属性、来源 Census 数据和面积权重。
+- `data/processed/grid1500/networks/<grid_id>/`：严格内部节点、边及 OD 定义。
+- `data/processed/grid1500/baseline_od/`：内部基线距离矩阵及固定可达 OD 掩码。
+- `data/processed/grid1500/grids/`：50 m 起火候选点和抽样权重。
+- `output/grid1500/simulations/`：逐方格、逐情景的火场和原始指标。
+- `output/grid1500/summaries/`：蒙特卡洛汇总、长表、运行及验收报告。
+- `output/grid1500/figures/`、`output/grid1500/maps/explorer.html`：英文图表和离线交互地图。
+- `notebooks/grid1500_results.ipynb`：结果检查入口。
+- `data/raw/` 复用及补充公开原始数据；`temp/` 保存缓存、日志和临时文件。所有任务文件均在项目内。
+
+
+```powershell
+.\run.ps1                                # 全流程，支持复用完成结果
+.\run.ps1 -Stage all -Limit 1            # 一个方格试运行
+.\run.ps1 -Stage all -UnitId G1500_378_2788
+.\run.ps1 -Stage data
+.\run.ps1 -Stage network
+.\run.ps1 -Stage simulate
+.\run.ps1 -Stage visualize
+.\run.ps1 -Stage validate
+python -B -m unittest src.test_pipeline -v
+```
+
+默认使用 society 环境，可通过 `-Python` 指定其他 Python。依赖见 requirements.txt。脚本按项目根目录定位文件。地图直接在浏览器打开，必须保留同级 assets 文件夹；数据准备后，计算、汇总和查看均可离线完成。
+
+
+### 8.2 跨电脑复现与协作
+
+Use Python 3.11 or newer, preferably in a separate environment. From the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+python -B -m unittest src.test_pipeline -v
+python -B -m src.run all --limit 1
+```
+
+After checking one square, run all squares with `python -B -m src.run all`.
+The first run downloads public data and requires internet access. Raw data, processed networks, and simulation intermediates are excluded from Git and are recreated under `data/`, `output/`, and `temp/`. Download availability and upstream changes can affect reproduction; the committed configuration and source document the current method, but this repository is not an archived copy of all inputs.
+
+`run.ps1` defaults to the original author's local Python environment. On another computer, use the commands above or explicitly pass your interpreter with `-Python`.
+
+#### 协作方式
+
+Create a branch for changes and open a pull request for discussion. Keep simulation settings in `configs/default.json` and explain any methodological changes in the research documentation. When results change, regenerate summaries, figures, and the offline map package before committing updated outputs.
+
+Raw source data retain their providers' terms. OSM-derived content is attributed to OpenStreetMap contributors under ODbL; Census and CAL FIRE sources are linked in README.md. No software license is selected yet.
+
+For a private GitHub repository, the owner can invite a collaborator through the repository's access settings using their GitHub username. Sharing a repository link alone does not grant access.
+
+### 8.3 分享交互地图
+
+分享文件：`output/grid1500/share/wildfire_grid1500_map.zip`。将 ZIP 发给 collaborator 后，对方先完整解压，再用桌面浏览器打开包内 `explorer.html`。无需 Python、API 密钥或网络连接；不要只发送 HTML，必须保留同级 `assets/`。包内另附双语说明、静态属性表和蒙特卡洛汇总表。
+
+左侧概览可切换浅灰细线 Census block group 边界与 FHSZ 火灾危险分区，并调节结果填色透明度；右侧放大图不显示这两类底图。不加载全区域道路底图；右图保留用于展示可用/受灾状态的内部道路。静态 FHSZ 与蓝色模拟火场分开着色；不改变严格网格内 OD 的计算规则。
+
+后续更新结果后，可重新生成分享包：
+
+```powershell
+python -B -m src.share_map
+```
+
+该命令刷新地图页面和离线底图，再打包查看所需文件，不重新计算火灾。此包用于结果查看与讨论，不包含完整复现代码及原始数据。
+
+
+### 8.4 官方数据来源
+
+- [Census ACS 2024 表格](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/)
+- [Census TIGERweb ACS 2024](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2024/MapServer)
+- [Census TIGER2024 水域](https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/)
+- [CAL FIRE LRA 2025](https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/FHSALRA25_v1_All/FeatureServer)
+- [CAL FIRE SRA 2024](https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/FHSZSRA_23_3/FeatureServer)
+- [OpenStreetMap](https://www.openstreetmap.org/copyright)
+
+完成标记结合配置、计算代码及主要输入指纹支持缓存复用和中断续跑。所有计算数据、结果和临时文件均保存在项目目录内。

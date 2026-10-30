@@ -87,13 +87,8 @@ def build_package(refresh=True):
              "tables/static_attributes.csv": path("data/processed/grid1500/units/static_attributes.csv"),
              "tables/monte_carlo_summary.csv": path("output/grid1500/summaries/monte_carlo_summary.csv")}
     files.update({"assets/" + a.name: a for a in assets})
-    research = path("README_RESEARCH.md")
-    if research.exists():
-        files["README_RESEARCH.md"] = research
-        files["README.md"] = path("README.md")
-    detailed_research = path("README_RESEARCH_DETAILED.md")
-    if detailed_research.exists():
-        files["README_RESEARCH_DETAILED.md"] = detailed_research
+    files["README.md"] = path("README.md")
+    files["README_DETAILED.md"] = path("README_DETAILED.md")
     manifest = {"created_utc": utc_now(), "study_grid_count": len(unit_assets),
                 "valid_road_metric_grids": report["valid_communities"], "scenarios_per_grid": cfg["scenarios"],
                 "times_min": cfg["times_min"], "offline": True,

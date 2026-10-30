@@ -1,0 +1,108 @@
+{
+  "checked_utc": "2026-10-28T23:59:50.105724+00:00",
+  "passed": true,
+  "require_all": true,
+  "checks": [
+    {
+      "check": "unique community/scenario/time keys",
+      "passed": true
+    },
+    {
+      "check": "all completed communities have 10 x 5 configured rows",
+      "passed": true
+    },
+    {
+      "check": "expected time set",
+      "passed": true
+    },
+    {
+      "check": "all requested communities completed",
+      "passed": true
+    },
+    {
+      "check": "no missing communities",
+      "passed": true
+    },
+    {
+      "check": "connectivity lies in [0,1]",
+      "passed": true
+    },
+    {
+      "check": "connectivity baseline equals 1",
+      "passed": true
+    },
+    {
+      "check": "connectivity cannot increase with fire",
+      "passed": true
+    },
+    {
+      "check": "efficiency lies in [0,1]",
+      "passed": true
+    },
+    {
+      "check": "efficiency baseline equals 1",
+      "passed": true
+    },
+    {
+      "check": "efficiency cannot increase with fire",
+      "passed": true
+    },
+    {
+      "check": "affected area cannot decrease",
+      "passed": true
+    },
+    {
+      "check": "zero baseline exposure",
+      "passed": true
+    },
+    {
+      "check": "affected fractions lie in [0,1]",
+      "passed": true
+    },
+    {
+      "check": "affected people never exceed population",
+      "passed": true
+    },
+    {
+      "check": "saved Monte Carlo summaries match raw runs",
+      "passed": true
+    },
+    {
+      "check": "weighted grid probabilities match configured classes",
+      "passed": true
+    },
+    {
+      "check": "all saved ignition draws reproduce exactly",
+      "passed": true
+    },
+    {
+      "check": "saved fire radii and failure counts match metrics",
+      "passed": true
+    },
+    {
+      "check": "baseline OD denominator fixed across runs and times",
+      "passed": true
+    },
+    {
+      "check": "all routing edges stay completely inside their study square",
+      "passed": true
+    },
+    {
+      "check": "OD endpoints are internal and self pairs are excluded",
+      "passed": true
+    },
+    {
+      "check": "every research object is a full 1500 x 1500 m square",
+      "passed": true
+    },
+    {
+      "check": "Census area weights sum to one in every square",
+      "passed": true
+    },
+    {
+      "check": "grid density matches area-weighted source Census density",
+      "passed": true
+    }
+  ],
+  "failures": []
+}

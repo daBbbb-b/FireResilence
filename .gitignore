@@ -1,0 +1,42 @@
+__pycache__/
+temp/
+data/
+.ipynb_checkpoints/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.venv/
+venv/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Reference PDFs stay local; bibliography links are in the research README.
+/*.pdf
+
+# Share selected results, not caches or per-scenario intermediate files.
+/output/*
+!/output/grid1500/
+/output/grid1500/*
+!/output/grid1500/share/
+/output/grid1500/share/*
+!/output/grid1500/share/wildfire_grid1500_map.zip
+!/output/grid1500/figures/
+/output/grid1500/figures/*
+!/output/grid1500/figures/static_attributes.png
+!/output/grid1500/figures/final_mean_maps.png
+!/output/grid1500/figures/dynamic_metrics.png
+!/output/grid1500/summaries/
+/output/grid1500/summaries/*
+!/output/grid1500/summaries/all_metrics.csv
+!/output/grid1500/summaries/monte_carlo_summary.csv
+!/output/grid1500/summaries/run_report.json
+!/output/grid1500/summaries/validation.json
+
+# Historical block-group notebook is not the current study.
+/notebooks/results.ipynb

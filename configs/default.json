@@ -1,0 +1,22 @@
+{
+  "acs_year": 2024,
+  "state_fips": "06",
+  "county_fips": "001",
+  "source_counties": ["001", "013"],
+  "study_unit": "square_grid",
+  "study_grid_m": 1500,
+  "od_scope": "strict_internal",
+  "cities": ["Berkeley", "Oakland"],
+  "crs": "EPSG:26910",
+  "scenarios": 10,
+  "seed": 20261028,
+  "grid_m": 50,
+  "buffer_m": 0,
+  "intersection_tolerance_m": 5,
+  "spread_m_per_min": 10,
+  "times_min": [0, 30, 60, 90, 120],
+  "hazard_weights": {"Moderate": 1.0, "High": 2.0, "Very High": 2.0, "NonWildland": 0.1, "Outside mapped zones": 0.1},
+  "overpass_url": "https://overpass-api.de/api",
+  "overpass_timeout_s": 240,
+  "dijkstra_chunk_size": 64
+}

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berkeley–Oakland internal-OD grid explorer</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#18334a;font:15px system-ui,sans-serif}
+header{padding:22px 28px;background:#123b48;color:#fff}h1{font-size:24px;margin:0 0 7px}header p{margin:0;color:#d4e6e8}
+.layer-controls{display:flex;flex-wrap:wrap;align-items:center;gap:20px;padding:12px 28px;background:#edf3f5;border-bottom:1px solid #d6dee4}.layer-controls label{flex-direction:row;align-items:center;font-size:13px;font-weight:500}.layer-controls input[type="checkbox"]{accent-color:#126278}.layer-controls input[type="range"]{width:125px}.base-key{display:inline-block;width:18px;border-top:1px solid #8c969f;opacity:.5;margin-right:5px}
+.controls{display:flex;flex-wrap:wrap;gap:18px;padding:18px 28px;background:#fff;border-bottom:1px solid #d6dee4}
+label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600}select,button{padding:8px;border:1px solid #bacbd4;border-radius:6px;background:white;color:#18334a}
+main{padding:20px 28px;display:grid;grid-template-columns:1fr 1.6fr;gap:20px}.card{background:white;border-radius:12px;border:1px solid #d8e2e8;padding:18px;min-width:0}
+h2{font-size:17px;margin:0 0 12px}.map{width:100%;height:560px;background:#f5f8fa;touch-action:none;border-radius:8px;cursor:grab}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}.stat{background:#edf4f6;border-radius:7px;padding:10px}.stat b{display:block;font-size:21px;margin-top:6px}.small{font-size:12px;color:#526a7b;line-height:1.6}
+.legend{display:flex;flex-wrap:wrap;gap:13px;font-size:12px;margin:10px 0}.key{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:5px}
+#error{color:#a02424}footer{padding:0 28px 25px;color:#526a7b;font-size:12px}@media(max-width:1000px){main{grid-template-columns:1fr}.map{height:430px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header><h1>Wildfire grid explorer</h1><p>Berkeley & Oakland · 1.5 × 1.5 km squares · Strictly internal directed OD paths</p></header>
+<div class="controls"><label>Study grid<select id="community"></select></label><label>Ignition scenario<select id="scenario"></select></label><label>Time<select id="time"></select></label><label>Overview metric<select id="metric"><option value="efficiency_mean">Mean distance efficiency retention</option><option value="connectivity_mean">Mean connectivity</option><option value="affected_area_fraction_mean">Mean affected land fraction</option></select></label><button id="reset">Reset local view</button></div>
+<div class="layer-controls" aria-label="Overview map layers">
+<span class="small">Overview layers</span>
+<label><input id="showHazard" type="checkbox" checked> Fire hazard zones (FHSZ)</label>
+<label><input id="showCensus" type="checkbox" checked> Census block group boundaries</label>
+<label>Result fill opacity <input id="resultOpacity" type="range" min="0" max="100" value="55" aria-label="Result fill opacity"><output id="opacityValue">55%</output></label>
+<span class="small"><i class="base-key"></i>Census boundaries · Lower result opacity to inspect FHSZ colors</span>
+</div>
+<div class="legend" style="padding:0 28px" aria-label="Fire hazard legend">
+<span>Static FHSZ:</span><span><i class="key" style="background:#f9d65c;height:10px"></i>Moderate</span><span><i class="key" style="background:#f39435;height:10px"></i>High</span><span><i class="key" style="background:#c93030;height:10px"></i>Very High</span><span><i class="key" style="background:#d9dfe3;height:10px"></i>NonWildland</span><span class="small">Outside mapped zones: unshaded · CAL FIRE LRA 2025 / SRA 2024</span>
+</div>
+<main><section class="card"><h2>Grid comparison</h2><svg id="overview" class="map"></svg><div class="small">0 <span style="display:inline-block;width:130px;height:10px;background:linear-gradient(90deg,#e7f0f5,#126278)"></span> 1 &nbsp; Gray: missing / invalid<br>Each square represents its own ten ignition scenarios, not one shared wildfire. Click a grid to inspect it.</div></section>
+<section class="card"><h2 id="heading">Local road network</h2><div class="stats" id="stats"></div><svg id="detail" class="map"></svg><div class="legend"><span><i class="key" style="background:#718895"></i>Available road</span><span><i class="key" style="background:#c42128"></i>Failed road</span><span><i class="key" style="background:#215b92"></i>Simulated fire footprint</span><span style="color:#713aab">● Internal OD nodes</span><span style="color:#d12d18">● Ignition</span></div><div id="details" class="small"></div><div id="error"></div></section></main>
+<footer>Scroll to zoom; drag to pan. Time 0 is the no-fire baseline. Origins and destinations are the same internal intersections; paths cannot leave the study square. Self-pairs are excluded. Efficiency = mean baseline/disrupted shortest road distance over fixed baseline-reachable OD pairs; unreachable pairs contribute zero. Affected people assume uniform population density. Maps use UTM zone 10N; road direction is retained in calculations. FHSZ shows static hazard severity, not the simulated fire footprint or an ignition probability. Roads © OpenStreetMap contributors (ODbL); Census boundaries: U.S. Census Bureau, ACS 2024 geography. FHSZ: CAL FIRE LRA 2025 / SRA 2024.</footer>
+<script src="assets/basemap.js"></script>
+<script>
+const baseMap=window.basemapData||{census_path:"",hazard_layers:[]};
+const overviewData=__OVERVIEW__, summaries=__SUMMARY__, settings=__SETTINGS__;
+const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';let current=null,activeScript=null,loadToken=0;
+function el(tag,attrs={},text){let e=document.createElementNS(NS,tag);for(let k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;return e}
+function coords(g){if(!g)return [];if(g.type==='Point')return [g.coordinates];let out=[];function walk(a){if(typeof a[0]==='number')out.push(a);else a.forEach(walk)}walk(g.coordinates);return out}
+function geoPath(g){if(!g)return '';if(g.type==='Polygon')return g.coordinates.filter(r=>r.length).map(r=>'M'+r.map(p=>p[0]+','+(-p[1])).join('L')+'Z').join('');if(g.type==='MultiPolygon')return g.coordinates.map(r=>geoPath({type:'Polygon',coordinates:r})).join('');if(g.type==='LineString')return 'M'+g.coordinates.map(p=>p[0]+','+(-p[1])).join('L');if(g.type==='MultiLineString')return g.coordinates.map(r=>geoPath({type:'LineString',coordinates:r})).join('');return ''}
+function bounds(features){let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;for(let f of features){for(let p of coords(f.geometry)){a=Math.min(a,p[0]);b=Math.min(b,-p[1]);c=Math.max(c,p[0]);d=Math.max(d,-p[1])}}if(!Number.isFinite(a))return bounds(overviewData.features.filter(f=>f.properties.land_area_m2>=1000));let w=Math.max(c-a,1),h=Math.max(d-b,1),pad=Math.max(w,h)*.04;return [a-pad,b-pad,w+2*pad,h+2*pad]}
+function fit(svg,features){svg.dataset.home=bounds(features).join(' ');svg.setAttribute('viewBox',svg.dataset.home)}
+function setupPan(svg){let drag=null;svg.addEventListener('wheel',e=>{e.preventDefault();let v=svg.viewBox.baseVal,s=e.deltaY>0?1.15:.87;let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(svg.getScreenCTM().inverse());svg.setAttribute('viewBox',[p.x+(v.x-p.x)*s,p.y+(v.y-p.y)*s,v.width*s,v.height*s].join(' '))},{passive:false});svg.onpointerdown=e=>{svg.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...svg.getAttribute('viewBox').split(' ').map(Number)]};svg.onpointermove=e=>{if(!drag)return;let scale=drag[4]/svg.getBoundingClientRect().width;svg.setAttribute('viewBox',[drag[2]-(e.clientX-drag[0])*scale,drag[3]-(e.clientY-drag[1])*scale,drag[4],drag[5]].join(' '))};svg.onpointerup=()=>drag=null}
+function color(v){if(v===null||v===undefined)return '#d5dce1';v=Math.max(0,Math.min(1,v));return `rgb(${Math.round(231-213*v)},${Math.round(240-142*v)},${Math.round(245-125*v)})`}
+function resultOpacity(){return Number($('resultOpacity').value)/100}
+const contextLayers = new Map();
+function appendContext(svg, name, build){
+  const key=svg.id+':'+name;
+  if(!contextLayers.has(key))contextLayers.set(key,build());
+  svg.append(contextLayers.get(key));
+}
+function addHazardZones(svg){
+  if(!$('showHazard').checked)return;
+  appendContext(svg,'fhzs',()=>{
+    const group=el('g',{'data-layer':'fire-hazard-zones','pointer-events':'none'});
+    for(const layer of baseMap.hazard_layers){
+      const p=el('path',{d:layer.path,fill:layer.color,'fill-opacity':.7,'fill-rule':'evenodd',stroke:'none','data-hazard-class':layer.hazard_class});
+      group.append(p);
+    }
+    return group;
+  });
+}
+function addCensusBoundaries(svg){
+  if(!$('showCensus').checked)return;
+  appendContext(svg,'census',()=>{
+    const group=el('g',{'data-layer':'census-boundaries','pointer-events':'none'});
+    group.append(el('path',{d:baseMap.census_path,fill:'none',stroke:'#7c8995','stroke-width':.55,'stroke-opacity':.35,'vector-effect':'non-scaling-stroke'}));
+    return group;
+  });
+}
+function redrawLayers(){ $('opacityValue').textContent=$('resultOpacity').value+'%';showOverview() }
+function showOverview(){let svg=$('overview');svg.replaceChildren();addHazardZones(svg);let t=Number($('time').value),metric=$('metric').value;for(let f of overviewData.features){let id=f.properties.GEOID,s=summaries.find(r=>r.GEOID===id&&r.time_min===t),v=s?s[metric]:null,p=el('path',{d:geoPath(f.geometry),fill:color(v),'fill-opacity':resultOpacity(),stroke:id===$('community').value?'#e66a24':'#fff','stroke-width':id===$('community').value?2:.35,'vector-effect':'non-scaling-stroke','fill-rule':'evenodd'});p.append(el('title',{},`${id}: ${v===null?'missing':Number(v).toFixed(3)}`));p.onclick=()=>{$('community').value=id;loadCommunity()};svg.append(p)}addCensusBoundaries(svg);if(!svg.hasAttribute('viewBox'))fit(svg,overviewData.features.filter(f=>f.properties.land_area_m2>=1000))}
+function fmt(x,d=3){return x===null||x===undefined||!Number.isFinite(Number(x))?'Missing':Number(x).toLocaleString('en-US',{maximumFractionDigits:d})}
+function showDetail(reset=false){if(!current)return;let s=Number($('scenario').value),t=Number($('time').value),r=current.metrics.find(x=>x.scenario_id===s&&x.time_min===t),f=current.fires.features.find(x=>x.properties.scenario_id===s&&x.properties.time_min===t),ig=current.ignitions.features.find(x=>x.properties.scenario_id===s),fail=current.failures.find(x=>x.scenario_id===s&&x.time_min===t),bad=new Set(fail?fail.edge_ids:[]),svg=$('detail');svg.replaceChildren();let region=el('path',{d:geoPath(current.community.features[0].geometry),fill:'#edf1f5','fill-opacity':1,stroke:'#596e7c','stroke-width':1.5,'vector-effect':'non-scaling-stroke','fill-rule':'evenodd'});svg.append(region);if(f)svg.append(el('path',{d:geoPath(f.geometry),fill:'#6ea4d7','fill-opacity':.25,stroke:'#215b92','stroke-width':1,'vector-effect':'non-scaling-stroke'}));let normal='',burned='';for(let e of current.edges.features){if(bad.has(e.properties.edge_id))burned+=geoPath(e.geometry);else normal+=geoPath(e.geometry)}svg.append(el('path',{d:normal,fill:'none',stroke:'#718895','stroke-width':.7,'vector-effect':'non-scaling-stroke'}));svg.append(el('path',{d:burned,fill:'none',stroke:'#c42128','stroke-width':1.7,'vector-effect':'non-scaling-stroke'}));for(let n of current.nodes.features){if(!n.properties.is_origin&&!n.properties.is_destination)continue;let p=n.geometry.coordinates;let circle=el('circle',{cx:p[0],cy:-p[1],r:n.properties.is_origin?12:8,fill:n.properties.is_origin?'#713aab':'#087950','fill-opacity':.8});circle.append(el('title',{},`Internal OD node ${n.properties.node_id}`));svg.append(circle)}if(ig){let p=ig.geometry.coordinates;svg.append(el('circle',{cx:p[0],cy:-p[1],r:28,fill:'#e94418',stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke'}))}if(reset||!svg.hasAttribute('viewBox'))fit(svg,current.community.features);$('heading').textContent=`${current.GEOID} · Scenario ${s+1} · ${t} min`;$('stats').innerHTML='';for(let [name,value] of [['Connectivity',r?fmt(r.connectivity):'Missing'],['Efficiency',r?fmt(r.efficiency):'Missing'],['Affected land',r&&r.affected_area_m2!==null?fmt(r.affected_area_m2/1e6)+' km²':'Missing'],['Affected people',r?fmt(r.affected_people_est,0):'Missing']]){let d=document.createElement('div');d.className='stat';d.textContent=name;let b=document.createElement('b');b.textContent=value;d.append(b);$('stats').append(d)}$('details').textContent=`${current.cities} | Population: ${fmt(current.population,0)} | Density: ${fmt(current.density,0)} people/km² | Area-weighted income proxy: ${current.income===null?'Missing':current.income>=250001?'≥$250,000':'$'+fmt(current.income,0)} | Baseline OD: ${r?fmt(r.baseline_od_count,0):'Missing'} | ${r&&r.status==='ok'?'Valid road metrics':r?r.reason:'No result'}${ig?' | Ignition class: '+ig.properties.hazard_class:''}`;showOverview()}
+function loadCommunity(){let id=$('community').value,token=++loadToken;$('error').textContent='';if(activeScript)activeScript.remove();activeScript=document.createElement('script');window.receiveCommunity=data=>{if(token!==loadToken||data.GEOID!==$('community').value)return;current=data;showDetail(true)};activeScript.src='assets/'+id+'.js';activeScript.onerror=()=>{$('error').textContent='No completed result available for this community.';current=null;$('detail').replaceChildren()};document.body.append(activeScript)}
+for(let f of overviewData.features){let o=document.createElement('option');o.value=f.properties.GEOID;o.textContent=f.properties.GEOID+' · '+f.properties.cities;$('community').append(o)}for(let i=0;i<settings.scenarios;i++){let o=document.createElement('option');o.value=i;o.textContent='Scenario '+(i+1);$('scenario').append(o)}for(let t of settings.times_min){let o=document.createElement('option');o.value=t;o.textContent=t===0?'0 min — baseline':t+' min';$('time').append(o)}$('time').value=120;if(settings.initial_grid)$('community').value=settings.initial_grid;$('community').onchange=loadCommunity;$('scenario').onchange=()=>showDetail();$('time').onchange=()=>{showOverview();showDetail()};$('metric').onchange=showOverview;$('reset').onclick=()=>{if(current)showDetail(true)};$('showHazard').onchange=redrawLayers;$('showCensus').onchange=redrawLayers;$('resultOpacity').oninput=redrawLayers;setupPan($('overview'));setupPan($('detail'));showOverview();loadCommunity();
+</script></html>

@@ -1,0 +1,64 @@
+{
+  "run_fingerprint": "9e409b07d7757e1ff589371f",
+  "expected_communities": 121,
+  "completed_communities": 121,
+  "valid_communities": 110,
+  "invalid_communities": [
+    {
+      "GEOID": "G1500_379_2781",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_378_2782",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_385_2784",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_385_2786",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_371_2789",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_372_2789",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_383_2789",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_372_2790",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_381_2792",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_372_2793",
+      "reason": "fewer_than_two_internal_intersections"
+    },
+    {
+      "GEOID": "G1500_372_2794",
+      "reason": "fewer_than_two_internal_intersections"
+    }
+  ],
+  "missing_communities": [],
+  "rows": 6050,
+  "expected_rows": 6050,
+  "scenarios_per_community": 10,
+  "times_min": [
+    0,
+    30,
+    60,
+    90,
+    120
+  ],
+  "updated_utc": "2026-10-28T23:58:47.654250+00:00"
+}

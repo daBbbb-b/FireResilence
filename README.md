@@ -4,6 +4,8 @@
 
 与合作者共享和首次运行见 [Collaborator quick start](COLLABORATION.md)。仓库保留代码、配置、当前汇总和离线地图包；原始数据及大型中间文件按需重新生成。
 
+研究围绕 proposal 中的问题展开：**How do wildfire hazard exposure and road network structure jointly influence community vulnerability in Berkeley Hills?** 重点探索将火灾过程中的路网演化轨迹作为单元属性，并结合社会经济数据，分析社区脆弱性及可能的社区类型。当前 Berkeley–Oakland 范围的结果是流程验证示例，后续将围绕 Berkeley Hills 确定分析边界。
+
 当前研究单元为 **1.5×1.5 km 完整方格**。人口密度由 Census block group 面积加权得到，Connectivity 与简化 Efficiency 均计算方格内部交叉口之间的有向 OD，**道路路径也必须完全位于方格内**。
 
 ## 文件与运行

@@ -1,5 +1,9 @@
 # Collaborator quick start
 
+The proposal asks: **How do wildfire hazard exposure and road network structure jointly influence community vulnerability in Berkeley Hills?** We aim to characterize 1.5 km squares using fire-driven network trajectories alongside socioeconomic attributes, then explore vulnerability patterns and community types. The current Berkeley–Oakland prototype verifies the workflow; the Berkeley Hills analysis boundary remains to be defined.
+
+Next priorities are to run a suitable wildland–urban fire simulator with the required multi-source data, explore additional network indicators and data, and develop indicators specific to the unfolding fire process.
+
 ## Read and explore
 
 - Research idea: [README_RESEARCH.md](README_RESEARCH.md).

@@ -1,0 +1,16 @@
+# Direct dependencies for L0-a; versions observed on the local Python 3.14.2 installation, 2026-10-29.
+# All versions exact. Do NOT install system-wide; if any dependency is missing, use .venv.
+geopandas==1.1.4
+matplotlib==3.10.8
+networkx==3.6.1
+numpy==2.4.6
+osmnx==2.1.1
+pillow==12.1.1
+pandas==2.3.3
+pyarrow==23.0.1
+pyproj==3.8.0
+pytest==9.1.1
+requests==2.32.5
+scikit-learn==1.8.0
+scipy==1.17.0
+shapely==2.1.2

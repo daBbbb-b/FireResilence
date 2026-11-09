@@ -45,10 +45,13 @@
 $$
 s_i(t)=
 \begin{cases}
-1 & \text{从 }t\text{ 出发，至少有一条路线能在沿途封闭前走完} \\
-0 & \text{否则}
+1 & \text{safe route exists}, \\
+0 & \text{otherwise}.
 \end{cases}
-\qquad S(t)=\frac{\sum_{i\in I}s_i(t)}{|I|}.
+
+
+$$
+S(t)=\frac{\sum_{i\in I}s_i(t)}{\lvert I\rvert}.
 $$
 
 比如第 40 分钟一条路还开着，但车辆要到第 45 分钟才能驶完，而这段路第 44 分钟就会封闭。这条路线通不过 Safety。若还有其他路线能及时出格，起点仍计 1。超过 120 分钟的行程沿用模拟结束时已知的路况。无火时也出不去的起点保留在分母中。
@@ -63,7 +66,10 @@ c_{ij}(t)=
 1 & T_{ij}(t)<\infty \\
 0 & T_{ij}(t)=\infty
 \end{cases}
-\qquad C(t)=\frac{\sum_{(i,j)\in B}c_{ij}(t)}{|B|}.
+
+
+$$
+C(t)=\frac{\sum_{(i,j)\in B}c_{ij}(t)}{\lvert B\rvert}.
 $$
 
 比如一个起点原来能到 3 个出口，现在只剩 1 个，就保留了 1 对，原来就走不通的出口不计入分母。
@@ -81,8 +87,10 @@ $$
 先把起点人口 $P_i$ 分给无火时能到的出口。基线用时越短，分到的人越多。这份需求 $D_{ij}$ 固定下来，每个时刻都用同一份。当前用时越长，该对的贡献越小，断连贡献为 0。
 
 $$
-D_{ij}=P_i\frac{1/T_{ij}(0)}{\sum_{k:(i,k)\in B}1/T_{ik}(0)},
-\qquad
+D_{ij}=P_i\frac{1/T_{ij}(0)}{\sum_{k:(i,k)\in B}1/T_{ik}(0)}.
+$$
+
+$$
 E(t)=\frac{\sum_{(i,j)\in B}D_{ij}/T_{ij}(t)}{\sum_{(i,j)\in B}D_{ij}/T_{ij}(0)}.
 $$
 
@@ -90,12 +98,18 @@ $$
 #### 5. Vulnerability:
 获得上述四个指标在火灾蔓延0,10,20...,120的值，计算其AUC。
 
-**Vulnerability** $V=1-\operatorname{mean}(\mathrm{AUC}_S,\mathrm{AUC}_C,\mathrm{AUC}_R,\mathrm{AUC}_E)$。
+$$
+V=1-\frac{\mathrm{AUC}_S+\mathrm{AUC}_C+\mathrm{AUC}_R+\mathrm{AUC}_E}{4}.
+$$
 
 
 ### 基线网络与暴露指标
 
-**道路 Gini** ：直接对路网计算，不考虑火灾。每个节点的人口用30m人口估计得到。每个起点的人口分给去最近出口的最短时间路径。将各有向边的累计路径贡献记为 $b_e$，含未使用道路的零值。$G=\sum_{e,f}|b_e-b_f|/(2m\sum_e b_e)$，$m$ 是有向边数。
+**道路 Gini** ：直接对路网计算，不考虑火灾。每个节点的人口用30m人口估计得到。每个起点的人口分给去最近出口的最短时间路径。将各有向边的累计路径贡献记为 $b_e$，含未使用道路的零值。$m$ 是有向边数。
+
+$$
+G=\frac{\sum_{e,f}\lvert b_e-b_f\rvert}{2m\sum_e b_e}.
+$$
 
 **删边鲁棒性** ：直接对路网计算，不考虑火灾。分别按人口加权边介数、随机、边端点度数删边，保留节点。删边比例为 $c$，$S(c)$ 为人口最多的强连通分量占全格初始节点人口的比例。鲁棒性用根据edge betweeness得到曲线，计算AUC得到。
 

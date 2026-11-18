@@ -47,6 +47,13 @@ class_HLL_squares,8,"hazard / exposure / vulnerability, recomputed"
 class_HLH_squares,7,"hazard / exposure / vulnerability, recomputed"
 class_HHL_squares,3,"hazard / exposure / vulnerability, recomputed"
 class_HHH_squares,10,"hazard / exposure / vulnerability, recomputed"
+LLH_median_origin_nodes,56.5,"low hazard, low exposure, high vulnerability squares"
+LLH_median_exits,16.5,"low hazard, low exposure, high vulnerability squares"
+HHH_residents,1.447e+04,residents of the squares high on all three
+highV_residents,5.888e+04,residents of the squares with high V
+spearman_V_origin_nodes,-0.3935,110 squares
+spearman_V_exits,-0.4156,110 squares
+spearman_V_residents,-0.3983,110 squares
 safety_at_120min_all_squares_mean,0.9715,G1500_*.csv
 safety_at_120min_top23_mean,0.9085,G1500_*.csv
 safety_at_120min_worst_square,0.7656,G1500_*.csv
@@ -86,6 +93,8 @@ distinct_class_agreement_p10,0.9,distinct-ignition bootstrap
 distinct_max_abs_change_in_V,0.003273,distinct ignitions vs 64 samples
 distinct_squares_changing_class,2,distinct ignitions vs 64 samples
 reused_squares_among_top23_V,4,ignition_draws.csv
+kmeans_hpv_silhouette_min_k2_to_5,0.5256,"K-means on H, P, V"
+kmeans_hpv_silhouette_max_k2_to_5,0.5591,"K-means on H, P, V"
 pca_auc_variance_pc1,0.8056,PCA of four standardised AUCs
 pca_auc_variance_pc1_pc2,0.9136,PCA of four standardised AUCs
 kmeans_auc_k2_silhouette,0.7422,K-means on four AUCs

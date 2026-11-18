@@ -1,0 +1,335 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{1.4ex plus .4ex}{0.6ex}
+\titlespacing*{\subsection}{0pt}{1.0ex plus .3ex}{0.4ex}
+\graphicspath{{../../paper_figures/}}
+\input{facts.tex}
+\newcommand{\AUC}{\mathrm{AUC}}
+
+\title{\vspace{-1.5em}\textbf{Hazard, Exposure and Egress Vulnerability Diverge:\\
+A Dynamic Road-Network Assessment of Wildfire Evacuation in Berkeley and Oakland}}
+\author{Bowen Deng, Guanchen Liu, Suwen Mei, Tianche Mo\\[2pt]
+\small CE C263H / CP C257H, UC Berkeley, Fall 2026 --- Team REKINDLE --- Paper draft 1}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Fire hazard maps show where a wildfire is likely to burn, not whether the people living there can still
+drive out once it does. We divide Berkeley and Oakland into \fact{n_squares} squares of 1.5\,km, simulate
+\fact[int]{distinct_fires_simulated} fires with the ELMFIRE spread model, and follow four road-network indicators
+(Safety, Connectivity, Reliability, Efficiency) every ten minutes for two hours as fire closes roads. The time-averaged
+loss of these indicators defines a vulnerability score $V$ for each square, which we set against the CAL~FIRE hazard
+score $H$ and the number of residents exposed $P$. The three dimensions do not coincide: $H$ and $V$ correlate only
+moderately (Spearman \fact[two]{spearman_H_V}), and $P$ is almost unrelated to both. Vulnerability is concentrated,
+with the top fifth of squares carrying \fact[pct]{top23_share_of_total_vulnerability}\% of the total, and the ranking is stable
+with 64 fire samples per square. In an intervention experiment on 22 squares, keeping ten road corridors open
+removes \fact[pct]{mitigation_v4_A-arc_share_of_V_removed_22}\% of the vulnerability, against
+\fact[pct]{mitigation_v4_A_share_of_V_removed_22}\% when the junctions at their ends are also protected and
+\fact[pct]{mitigation_v4_B60_share_of_V_removed_22}\% for clearing fuel within 60\,m of the same corridors.
+\end{abstract}
+
+\section{Introduction and related work}
+
+In a wind-driven fire at the wildland--urban interface, residents have between minutes and a few hours to leave, by
+car, on a street network that the fire is closing while they use it. The East Bay hills are a textbook case. The
+official review of the October 1991 Oakland--Berkeley hills fire describes traffic jams on narrow roads, passage
+blocked by smoke and fallen power lines, and vehicles and fire engines trapped for hours \cite{oes1992}. The
+reconstruction of the 2018 Camp Fire documents the same interaction between spreading fire, road closures and
+traffic in Paradise \cite{nist2023}, and a recent evacuation-time study for the City of Berkeley concludes that the
+main roads cannot carry a mass evacuation of the hills \cite{berkeley2025}.
+
+The planning instrument most widely used in California, the CAL~FIRE Fire Hazard Severity Zones, grades land by
+expected fire behaviour \cite{fhsz}. It contains no information on how residents leave. Two neighbourhoods in the same
+zone can differ greatly in how many ways out they have and in how early a fire cuts those ways.
+
+Earlier work treats the two halves of this problem. Cova and Church \cite{cova1997} identified neighbourhood
+clusters with constrained evacuation access in Santa Barbara, and Cova and Johnson \cite{cova2002} showed with traffic
+microsimulation that a second access road shortens the evacuation of some households much more than others. Both
+are static with respect to the fire. Cova et al.\ \cite{cova2005} linked modelled fire spread to evacuation timing
+through trigger buffers. More recently, Arango et al.\ \cite{arango2023} proposed hazard-dependent thresholds for
+several functions of a road network exposed to wildfire, and Jana et al.\ \cite{jana2025} combined simulated fire
+scenarios with several network performance measures to rank road investments on a hillside network in Los Angeles.
+These studies assess a given network. They do not compare the neighbourhoods of a city with each other or with its
+hazard map.
+
+We take the four performance measures of Jana et al., integrate them over the course of the fire, and compute them
+for every neighbourhood of two cities. We ask three questions for Berkeley and Oakland.
+(i) How much egress do neighbourhoods lose in the first two hours of a fire, and where? (ii) Does the answer agree with
+the hazard map and with where exposed residents live? (iii) Which kind of intervention recovers the loss? Our data
+are public: the OpenStreetMap street network, LANDFIRE fuels, CAL~FIRE hazard zones, a 30\,m population raster and
+building footprints. Section~2 describes data and methods, Section~3 the results, and Section~4 the limitations and
+the work planned before the final presentation.
+
+\section{Data and methods}
+
+\paragraph{Study area and units.} The unit of analysis is a square of 1.5\,km $\times$ 1.5\,km on a fixed grid
+(UTM zone 10N). We keep the \fact{n_squares} squares that intersect the two cities and have a usable street network,
+\fact[one]{study_area_km2}\,km$^2$ in total (Fig.~\ref{fig:maps}). They hold \fact[int]{residents_total} residents
+according to the EPA EnviroAtlas dasymetric raster, which reallocates 2020 census-block population to 30\,m pixels
+\cite{enviroatlas}; the median square has \fact[int]{residents_median_per_square}. The analysis is a cross-section:
+streets are an OpenStreetMap extract of October 2026, fuels are LANDFIRE 2024 \cite{landfire}, hazard zones are the
+2024 (state) and 2025 (local) editions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.74\textwidth]{fig1_maps.png}
+\caption{The \fact{n_squares} study squares (1.5\,km) in Berkeley and Oakland, north up. (a) Hazard: share of the
+square in CAL~FIRE Fire Hazard Severity Zones, weighted 1 / 0.67 / 0.33 for very high / high / moderate.
+(b) Exposure: residents inside the simulated burned area after 120 minutes, mean of 64 fire samples.
+(c) Vulnerability: one minus the mean normalised area under the Safety, Connectivity, Reliability and Efficiency
+curves. (d) The eight classes: colour gives hazard and vulnerability (high = at or above the mean of the squares),
+a dot marks high exposure.}
+\label{fig:maps}
+\end{figure*}
+
+\paragraph{Road network.} Inside each square the street network is a directed graph built with OSMnx \cite{boeing2017}.
+Nodes are intersections and dead ends, and each carries the residents of the raster pixels nearest to it. Links are
+directed street segments, weighted by free-flow travel time (length divided by the posted or class-typical speed).
+An exit is a point where a street leaves the square in its driving direction; vehicles may reroute inside the square,
+but not outside it. Over all squares there are \fact[int]{origin_nodes_total} origin nodes (median
+\fact[int]{origin_nodes_median_per_square} per square), \fact[int]{directed_edges_total} directed links (median
+\fact[int]{directed_edges_median_per_square}), \fact[int]{exits_total} exits (median \fact[int]{exits_median_per_square})
+and \fact[int]{origin_exit_pairs_total} origin--exit pairs that are connected without fire.
+
+\paragraph{Fire scenarios.} Fires are simulated with ELMFIRE~1.1, a level-set spread model with surface and crown
+fire and spotting \cite{lautenberger2013}, on a 30\,m grid, with its building-to-building spread module switched on
+and fed with Overture Maps footprints \cite{overture}. Each square receives up to 32 ignition cells, drawn without
+replacement among its burnable cells with weights that favour higher hazard classes. Every ignition is run under two
+constant wind profiles: a Diablo wind (25\,mph from the north-east) and an onshore wind (12\,mph from the west), both
+with dead fuel moisture of 3--6\%. A fire lasts 120 simulated minutes. This gives \fact[int]{distinct_fires_simulated}
+distinct fires. In \fact{squares_with_reused_ignitions} squares fewer than 32 burnable cells exist; there the
+available ignitions are reused to reach 64 fire samples per square, and Section~3.3 tests what this does to the
+results. The fires are conditional on ignition: they describe what follows if a fire starts in the square, not how
+likely that is.
+
+\paragraph{Road closure.} A link or node is closed from the minute fire arrives within 60\,m of it. The network is
+evaluated at 0, 10, \dots, 120 minutes, so the data consist of \fact[int]{snapshot_rows} square--fire--time
+observations.
+
+\paragraph{Egress indicators.} Let $I$ be the origin nodes of a square, $B$ the origin--exit pairs connected without
+fire, and $T_{ij}(t)$ the shortest travel time from origin $i$ to exit $j$ on the network of minute $t$ ($\infty$ if
+disconnected). Following \cite{jana2025}:
+\begin{align*}
+S(t) &= \frac{1}{|I|}\sum_{i\in I} s_i(t), &
+C(t) &= \frac{1}{|B|}\sum_{B} \mathbf{1}\{T_{ij}(t)<\infty\},\\
+R(t) &= \frac{1}{|I_0|}\sum_{i\in I_0} \frac{T_i(0)}{T_i(t)}, &
+E(t) &= \frac{\sum_{B} D_{ij}/T_{ij}(t)}{\sum_{B} D_{ij}/T_{ij}(0)} .
+\end{align*}
+Safety $S$ counts origins from which a vehicle leaving at $t$ reaches some exit before any link on its route closes
+($s_i=1$). Connectivity $C$ is the share of origin--exit pairs still connected. Reliability $R$ compares the fastest
+exit time $T_i=\min_j T_{ij}$ with its no-fire value over the origins $I_0$ that could leave at all. Efficiency $E$
+weights pairs by a fixed demand $D_{ij}$, the residents of $i$ split over exits in proportion to $1/T_{ij}(0)$.
+Each indicator is averaged over the fire samples of a square and summarised by its normalised area under the curve,
+$\AUC = \tfrac{1}{120}\int_0^{120}(\cdot)\,dt$, so that an early loss counts more than a late one. Vulnerability is
+\[ V = 1-\tfrac14\left(\AUC_S+\AUC_C+\AUC_R+\AUC_E\right). \]
+
+\paragraph{Hazard, exposure, classes.} Hazard $H$ is the share of the square in hazard zones, weighted 1, 0.67 and
+0.33 for very high, high and moderate. Exposure $P$ is the number of residents inside the burned footprint at
+120 minutes, averaged over fires. A square is ``high'' on a dimension when it is at or above the mean over squares,
+which yields eight classes. One square has an undefined Efficiency (no demand on connected origin--exit pairs) and
+is left unclassified.
+
+\paragraph{Stability, clustering, interventions.} Rank stability is tested by resampling ignitions with replacement
+within squares (both winds together, 2{,}000 times). Natural groupings are sought with PCA and K-means on
+standardised indicators, judged by the silhouette score \cite{rousseeuw1987}. The intervention experiment selects 22
+squares, the 12 with the highest loss and the 12 with the most affected residents (2 in both), chooses 10 road
+corridors per square on ignitions 1--16, and measures the effect on ignitions 17--32.
+
+\section{Results}
+
+\subsection{Egress loss is small on average and concentrated}
+
+Averaged over all squares, the indicators lose little in two hours: Safety falls to
+\fact[three]{safety_at_120min_all_squares_mean} and Connectivity, the most sensitive, to
+\fact[three]{connectivity_at_120min_all_squares_mean} (Fig.~\ref{fig:degradation}). Most squares hardly move, because
+most simulated fires stay small. The loss sits in a minority: in the 23 most vulnerable squares Connectivity drops to
+\fact[two]{connectivity_at_120min_top23_mean} and Safety to \fact[two]{safety_at_120min_top23_mean}, and these squares
+carry \fact[pct]{top23_share_of_total_vulnerability}\% of the summed vulnerability. $V$ has a median of
+\fact[three]{V_median} and a maximum of \fact[two]{V_max}. In the vulnerable squares the curves fall almost linearly
+and have not levelled off at 120 minutes, so the two-hour horizon truncates the loss; the Diablo wind is worse than
+the onshore wind for Connectivity and Efficiency.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig2_degradation.png}
+\caption{Mean egress indicators during the first 120 minutes of a fire. Black: mean over all squares, with the band
+between the 10th and 90th percentile of squares. Red: mean of the 23 most vulnerable squares (top 20\%), split by wind
+profile (dashed Diablo, dotted onshore). Each square contributes the mean of its 64 fire samples.}
+\label{fig:degradation}
+\end{figure*}
+
+\subsection{Hazard, exposure and vulnerability diverge}
+
+Hazard and vulnerability are both highest along the eastern hills, but the agreement is partial
+(Fig.~\ref{fig:maps}, Fig.~\ref{fig:dimensions}a): the Spearman correlation between $H$ and $V$ is
+\fact[two]{spearman_H_V}. Of the \fact{squares_high_V} squares with high vulnerability, \fact{class_LLH_squares} have
+low hazard and low exposure. These are squares with small street networks (median \fact[int]{LLH_median_origin_nodes}
+origin nodes, against \fact[int]{origin_nodes_median_per_square} overall), where closing a few links removes a large
+share of the routes; across all squares $V$ falls with the number of origin nodes (Spearman
+$\fact[two]{spearman_V_origin_nodes}$). Conversely, \fact{class_HLL_squares} squares in high hazard zones keep their
+egress and expose few residents.
+
+Exposure is a third, nearly independent dimension: its rank correlation is \fact[two]{spearman_H_P} with hazard and
+\fact[two]{spearman_P_V} with vulnerability (Fig.~\ref{fig:dimensions}b). Residents live below the hills, so the squares
+where fire meets housing are not those with the worst hazard grade. The four AUCs, by contrast, are strongly correlated
+with each other (Pearson \fact[two]{pearson_between_AUCs_min} to \fact[two]{pearson_between_AUCs_max}), and their first
+principal component holds \fact[pct]{pca_auc_variance_pc1}\% of the variance: $V$ behaves as one factor.
+
+The eight classes are shown in Fig.~\ref{fig:dimensions}c. \fact{class_HHH_squares} squares are high on all three
+dimensions, and \fact{class_LLL_squares} are low on all three. Because all three variables are right-skewed, the count
+depends on the threshold rule: with medians instead of means only \fact[pct]{class_agreement_mean_vs_median}\% of
+squares keep their class, with top-quarter cuts \fact[pct]{class_agreement_mean_vs_top_quarter}\%. The core is robust:
+\fact{HHH_squares_under_all_three_rules} squares are high on all three dimensions under every rule.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_dimensions.png}
+\caption{(a) Vulnerability against hazard for the 110 squares with a defined score; marker area grows with exposure
+and red marks high exposure; dashed lines are the class thresholds (means). (b) Spearman rank correlation between
+hazard $H$, exposure $P$, vulnerability $V$ and the four AUCs ($S$ Safety, $C$ Connectivity, $R$ Reliability,
+$E$ Efficiency). (c) Number of squares in each of the eight classes, written as hazard / exposure / vulnerability
+with H high and L low.}
+\label{fig:dimensions}
+\end{figure*}
+
+\subsection{The ranking is stable with 64 fire samples}
+
+With 8 to 16 fire samples per square the ranking of squares depends on which ignitions were drawn; with 64 it does
+not (Fig.~\ref{fig:stability}). The 10th percentile of the Spearman correlation between resampled and original
+rankings lies between \fact[two]{stability64_spearman_p10_min} and \fact[three]{stability64_spearman_p10_max} for the
+eight ranked quantities, and the overlap of the 23 extreme squares between \fact[two]{stability64_jaccard_p10_min} and
+\fact[two]{stability64_jaccard_p10_max}; a square keeps its class in \fact[pct]{stability64_class_agreement_p10}\% of
+cases at the 10th percentile. Resampling only the distinct ignitions of each square, which is the stricter test for
+the \fact{squares_with_reused_ignitions} squares with fewer than 32 ignition cells, changes little: Spearman
+\fact[two]{distinct_spearman_p10_min} to \fact[three]{distinct_spearman_p10_max}, and
+\fact{distinct_squares_changing_class} squares change class.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig4_stability.png}
+\caption{Stability of the square ranking against the choice of ignitions: 10th percentile over 2{,}000 resamples of
+(a) the Spearman correlation with the original ranking and (b) the Jaccard overlap of the 23 most extreme squares.
+Dashed lines are the acceptance levels 0.90 and 0.75. Open markers repeat the test with distinct ignitions only.}
+\label{fig:stability}
+\end{figure*}
+
+\subsection{Squares form a continuum, not types}
+
+K-means on the four AUCs gives its best silhouette score at $K=2$ (\fact[two]{kmeans_auc_k2_silhouette}), but the
+split is \fact{kmeans_auc_k2_sizes}: a tail of ten strongly affected squares against the rest
+(Fig.~\ref{fig:clusters}). All ten are among the ten squares with the highest $V$, so the clustering restates the
+ranking. With hazard, exposure and vulnerability as features the silhouette stays between
+\fact[two]{kmeans_hpv_silhouette_min_k2_to_5} and \fact[two]{kmeans_hpv_silhouette_max_k2_to_5} for $K=2$ to 5, without a
+preferred $K$. An earlier team analysis, on a simplified radial fire model and a different indicator set, had found
+two clusters of \fact{legacy_clusters_sizes} squares; that partition does not carry over (adjusted Rand index
+\fact[two]{ari_new_k2_vs_legacy_k2} with the present $K=2$ solution). We therefore describe squares by their position
+on the three dimensions and do not claim distinct neighbourhood types.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{fig5_clusters.png}
+\caption{K-means on standardised indicators of 110 squares. (a) Silhouette score for $K=2$ to 6 with the four AUCs
+and with $H$, $P$, $V$ as features. (b, c) Squares on the first two principal components of the four AUCs, coloured
+by cluster for $K=2$ and $K=3$.}
+\label{fig:clusters}
+\end{figure*}
+
+\subsection{What recovers the loss}
+
+In the 22 target squares, keeping ten chosen corridors and their end junctions open (an idealised ``protected
+corridor'') removes \fact[one]{mitigation_A_reduction_pp_22} of \fact[one]{mitigation_baseline_loss_pct_22} percentage
+points of node loss on held-out fires (95\% interval \fact{mitigation_A_ci_22}), and clearing wildland fuel within 60\,m
+of the same corridors removes \fact[one]{mitigation_B60_reduction_pp_22} (Fig.~\ref{fig:mitigation}a). Most of the
+first effect is not a network effect. When only the road segments are protected and their junctions can still burn,
+the reduction falls to \fact[one]{mitigation_A-arc_reduction_pp_22} points (\fact{mitigation_A-arc_ci_22}):
+\fact[pct]{share_of_A_effect_from_junctions}\% of the benefit came from declaring junctions, which are themselves
+origins, unburnable. Chosen corridors still beat random ones (\fact[one]{mitigation_A-random-arc_reduction_pp_22}
+points for roads only).
+
+The same holds when the loss is measured with the four egress indicators or in residents
+(Fig.~\ref{fig:mitigation}b): protecting roads alone removes \fact[pct]{mitigation_v4_A-arc_share_of_V_removed_22}\%
+of $V$ and returns a safe route to \fact[pct]{mitigation_v4_A-arc_share_of_residents_22}\% of the residents who lost
+one, while fuel clearing at 60\,m removes \fact[pct]{mitigation_v4_B60_share_of_V_removed_22}\% and
+\fact[pct]{mitigation_v4_B60_share_of_residents_22}\%. Most of the modelled loss is fire reaching the places people
+start from, which no amount of road protection addresses. Clearing a 30\,m band does almost nothing under the 60\,m
+closure rule, and its effect appears once the assumed contact distance is 30\,m (Fig.~\ref{fig:mitigation}c): the
+benefit of a clearing width is tied to a parameter we have not calibrated.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig6_mitigation.png}
+\caption{Idealised interventions in the 22 target squares, measured on fires not used to choose the corridors.
+(a) Reduction of the loss (share of road nodes burned or cut off from every exit within 120 minutes) with 95\%
+bootstrap intervals; the dashed line is the loss without intervention. Filled bars protect corridors with their end
+junctions or clear a 60\,m band; hatched bars protect the road only or clear a 30\,m band. (b) Share of the baseline
+loss removed under three measures. (c) Dependence on the assumed distance at which fire closes a road.}
+\label{fig:mitigation}
+\end{figure*}
+
+\subsection{How many residents are affected}
+
+Counting residents inside the burned footprint gives small numbers, at most \fact[int]{P_people_max} per square and
+\fact[int]{P_people_sum_over_squares} summed over squares, because simulated fires burn mostly vegetation. Counting
+residents whose road node is reached by fire, the rule that closes roads, gives \fact[int]{exposure_node_sum}; adding
+those whose node is intact but who have no route that stays open long enough gives \fact[int]{exposure_unsafe_sum}.
+So about \fact[pct]{share_cut_off_among_unsafe}\% of the residents without a safe route are cut off by the network
+and not reached by fire themselves. The alternative counts rank squares similarly to the footprint count (Spearman
+\fact[two]{exposure_node_spearman_with_main}), and \fact[pct]{exposure_node_class_agreement}\% of squares keep their
+class if the node-based count replaces it.
+
+\section{Future work and conclusions}
+
+In Berkeley and Oakland, the hazard grade of a neighbourhood, the number of its residents a fire reaches, and the loss
+of its road egress are three different things. A hazard map alone would miss the low-hazard squares with fragile
+street networks and overrate hill squares that keep their exits. The loss is concentrated in about a fifth of the
+squares, the ranking is reproducible, and the squares do not fall into natural types. The intervention experiment
+argues for treating the fuel near homes and junctions and against expecting much from hardening road segments alone.
+
+The limits are those of a conditional model. The fires are uncalibrated and assume constant wind; every square is
+ignited by construction, so nothing here is a probability. The 60\,m closure rule is a geometric proxy, and results
+that depend on it (the 30\,m clearing in particular) are not identified. Routing stops at the square boundary, with no
+traffic, no departure-time behaviour and no congestion, so the indicators describe whether a route exists and how long
+it is, not how long an evacuation takes. Exposure counts residences, not where people are. The class counts depend on
+the threshold rule.
+
+Before the final presentation we plan to: (1) extend the fires to 240 minutes and add a 45\,mph Diablo scenario, to
+see whether the ranking and the classes hold when fires grow; (2) settle the exposure definition, using the
+node-based count; (3) evaluate the interventions with random-corridor controls under the four indicators; and
+(4) compare the 1991 fire perimeter with the squares the model ranks highest.
+
+\paragraph{Contributions.} \textit{[To be completed by the team: one line on what each member did.]}
+
+\paragraph{Reproducibility.} Every number and figure is produced by \texttt{notebooks/paper\_draft\_results.ipynb}
+from result tables in the team repository; the fire simulations and network computations that produce those tables
+are in \texttt{experiment\_v4/src} and \texttt{paper\_draft/extensions}. AI tools were used for code and writing.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt}
+\bibitem{oes1992} East Bay Hills Fire Operations Review Group. \emph{The East Bay Hills Fire: A Multi-Agency Review of the October 1991 Fire in the Oakland/Berkeley Hills}. California Governor's Office of Emergency Services, 1992.
+\bibitem{nist2023} A. Maranghides et al. \emph{A Case Study of the Camp Fire: Notification, Evacuation, Traffic, and Temporary Refuge Areas (NETTRA)}. NIST, 2023.
+\bibitem{berkeley2025} City of Berkeley. Study stresses need for household fire and evacuation plans. 2025. \url{https://berkeleyca.gov/community-recreation/news/study-stresses-need-household-fire-and-evacuation-plans}
+\bibitem{fhsz} CAL FIRE, Office of the State Fire Marshal. Fire Hazard Severity Zones (State Responsibility Area 2024; Local Responsibility Area 2025).
+\bibitem{cova1997} T. J. Cova and R. L. Church. Modelling community evacuation vulnerability using GIS. \emph{Int. J. Geographical Information Science} 11(8):763--784, 1997.
+\bibitem{cova2002} T. J. Cova and J. P. Johnson. Microsimulation of neighborhood evacuations in the urban--wildland interface. \emph{Environment and Planning A} 34(12):2211--2229, 2002.
+\bibitem{cova2005} T. J. Cova, P. E. Dennison, T. H. Kim, and M. A. Moritz. Setting wildfire evacuation trigger points using fire spread modeling and GIS. \emph{Transactions in GIS} 9(4):603--617, 2005.
+\bibitem{arango2023} E. Arango, M. Nogal, M. Yang, H. S. Sousa, M. G. Stewart, and J. C. Matos. Dynamic thresholds for the resilience assessment of road traffic networks to wildfires. \emph{Reliability Engineering \& System Safety} 238:109407, 2023.
+\bibitem{jana2025} D. Jana, S. Malama, F. Szasdi-Bardales, R. U. Shaik, S. Narasimhan, N. Elhami-Khorasani, and E. Taciroglu. Improving wildfire resilience of road networks through generative models. \emph{Reliability Engineering \& System Safety} 264:111429, 2025.
+\bibitem{enviroatlas} U.S. Environmental Protection Agency. EnviroAtlas -- 2020 Dasymetric Population for the Conterminous United States v1.1. 2022. \url{https://catalog.data.gov/dataset/enviroatlas-2020-dasymetric-population-for-the-conterminous-united-states-v1-1}
+\bibitem{landfire} LANDFIRE. 40 Scott and Burgan Fire Behavior Fuel Models, LF 2024. U.S. Department of the Interior and USDA Forest Service. \url{https://landfire.gov/fuel/fbfm40}
+\bibitem{boeing2017} G. Boeing. OSMnx: A Python package to work with graph-theoretic OpenStreetMap street networks. \emph{J. Open Source Software} 2(12):215, 2017.
+\bibitem{lautenberger2013} C. Lautenberger. Wildland fire modeling with an Eulerian level set method and automated calibration. \emph{Fire Safety Journal} 62:289--298, 2013.
+\bibitem{overture} Overture Maps Foundation. Buildings theme, release 2026-10-21. \url{https://overturemaps.org}
+\bibitem{rousseeuw1987} P. J. Rousseeuw. Silhouettes: a graphical aid to the interpretation and validation of cluster analysis. \emph{J. Computational and Applied Mathematics} 20:53--65, 1987.
+\end{thebibliography}
+
+\end{document}

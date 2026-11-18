@@ -713,11 +713,54 @@ for option in ["A-arc", "B30", "B60"]:
         fact(f"mitigation_{option}_reduction_pp_22_contact{radius}m", float(by_radius.loc[option, radius]), "held-out fires")
 mitigation.round(2)
 
+# %% [markdown]
+# ### The same interventions measured with the four egress indicators
+#
+# The experiment above scores a fire by the share of road nodes lost. To check that its conclusion does not depend
+# on that indicator, `paper_draft/extensions/extended_egress.py` recomputes Safety, Connectivity, Reliability and
+# Efficiency for the same 22 squares and held-out fires, with the same exits and origin populations as the main
+# analysis, under four of the options (the random-corridor options were not repeated). The tables in
+# `paper_draft/extension_results/mitigation_*_fires.csv` hold one row per square and fire.
+
+# %%
+EXT = DRAFT / "extension_results"
+V4_OPTIONS = ["A", "A-arc", "B60", "B30"]
+v4_fires = pd.concat([pd.read_csv(EXT / f"mitigation_{o}_fires.csv").assign(option=o) for o in ["baseline"] + V4_OPTIONS],
+                     ignore_index=True)
+v4_fires["V"] = 1 - v4_fires[METRICS].mean(axis=1)
+v4_fires["residents"] = v4_fires.pop_unsafe - v4_fires.pop_unsafe_at_0       # residents who lost every safe route
+
+rows = []
+for set_name, members in TARGET_SETS.items():
+    sub = v4_fires[v4_fires.grid_id.isin(members)]
+    base = sub[sub.option == "baseline"].groupby("grid_id")[["V", "residents"]].mean()
+    for option in V4_OPTIONS:
+        effect, low, high_ = paired_effect(sub, option, "V")
+        after = sub[sub.option == option].groupby("grid_id")[["V", "residents"]].mean()
+        rows.append({"squares": set_name, "option": option, "baseline V x100": 100 * base.V.mean(),
+                     "reduction of V x100": effect, "low": low, "high": high_,
+                     "share of V removed": effect / (100 * base.V.mean()),
+                     "baseline residents without safe route": base.residents.sum(),
+                     "residents regaining a safe route": (base.residents - after.residents).sum(),
+                     "share of residents": (base.residents - after.residents).sum() / base.residents.sum()})
+mitigation_v4 = pd.DataFrame(rows).set_index(["squares", "option"])
+union_v4 = mitigation_v4.loc["all 22 squares"]
+fact("mitigation_v4_baseline_V_22", float(union_v4["baseline V x100"].iloc[0] / 100), "extension_results/mitigation_baseline_fires.csv")
+fact("mitigation_v4_baseline_residents_22", float(union_v4["baseline residents without safe route"].iloc[0]), "extension_results/mitigation_baseline_fires.csv")
+for option in V4_OPTIONS:
+    fact(f"mitigation_v4_{option}_share_of_V_removed_22", float(union_v4.loc[option, "share of V removed"]), "extension_results")
+    fact(f"mitigation_v4_{option}_share_of_residents_22", float(union_v4.loc[option, "share of residents"]), "extension_results")
+    fact(f"mitigation_v4_{option}_residents_22", float(union_v4.loc[option, "residents regaining a safe route"]), "extension_results")
+for set_name, key in [("high-loss squares", "T1"), ("most-affected squares", "T2")]:
+    for option in ["A", "A-arc", "B60"]:
+        fact(f"mitigation_v4_{option}_share_of_V_removed_{key}", float(mitigation_v4.loc[(set_name, option), "share of V removed"]), "extension_results")
+mitigation_v4.round(3)
+
 # %%
 OPTION_STYLE = {"A": ("10 chosen corridors\n+ their junctions", BLUE, ""), "A-arc": ("10 chosen corridors,\nroads only", BLUE, "///"),
                 "A-random": ("10 random corridors\n+ their junctions", GREY, ""), "A-random-arc": ("10 random corridors,\nroads only", GREY, "///"),
                 "B60": ("Clear fuel within 60 m", GREEN, ""), "B30": ("Clear fuel within 30 m", GREEN, "///")}
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained", width_ratios=[1.15, 1, 1])
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained", width_ratios=[1.1, 1.1, 0.9])
 y = np.arange(len(OPTIONS))[::-1]
 ax = axs[0]
 for position, option in zip(y, OPTIONS):
@@ -732,14 +775,18 @@ ax.text(union["baseline loss %"].iloc[0] - 0.15, y[-1] - 0.45, "loss without int
         rotation=90, ha="right", va="bottom")
 ax.set_xlabel("Loss reduction (pp)"); ax.set_title("(a) Road nodes", loc="left")
 
-ax = axs[1]
-for position, option in zip(y, OPTIONS):
-    label, colour, hatch = OPTION_STYLE[option]
-    ax.barh(position, union.loc[option, "residents no longer affected"], color=colour if not hatch else "white",
-            edgecolor=colour, hatch=hatch, linewidth=1)
-ax.axvline(union["baseline residents affected"].iloc[0], color=RED, linewidth=0.9, linestyle="--")
-ax.set_yticks(y, [""] * len(OPTIONS)); ax.set_xlabel("Residents no longer affected"); ax.set_title("(b) Residents", loc="left")
-ax.set_xticks([0, 1000, 2000, 3000])
+ax = axs[1]   # share of the baseline removed, under three ways of measuring the loss
+measures_shown = [
+    ("road nodes lost", GREY, (union["reduction pp"] / union["baseline loss %"]).reindex(V4_OPTIONS)),
+    ("vulnerability V", BLACK, union_v4["share of V removed"].reindex(V4_OPTIONS)),
+    ("residents without safe route", ORANGE, union_v4["share of residents"].reindex(V4_OPTIONS)),
+]
+positions = np.arange(len(V4_OPTIONS))[::-1]
+for k, (label, colour, values) in enumerate(measures_shown):
+    ax.barh(positions + 0.26 * (1 - k), 100 * values.to_numpy(), height=0.24, color=colour, label=label)
+ax.set_yticks(positions, ["corridors\n+ junctions", "corridors,\nroads only", "clear 60 m", "clear 30 m"], fontsize=7)
+ax.set_xlabel("Share of baseline loss removed (%)"); ax.set_xlim(0, 100)
+ax.legend(frameon=False, fontsize=6.3, loc="lower right"); ax.set_title("(b) Three loss measures", loc="left")
 
 ax = axs[2]
 for option, colour, marker, style, label in [("A-arc", BLUE, "o", "-", "roads only"), ("B60", GREEN, "s", "-", "clear 60 m"),
@@ -755,12 +802,14 @@ by_radius.round(2)
 # %% [markdown]
 # **Figure 6.** Effect of idealised interventions in the 22 target squares, measured on fires that were not used to
 # choose the corridors. (a) Reduction of the loss (share of road nodes burned or cut off from every exit within 120
-# minutes) with 95% bootstrap intervals; the dashed line is the loss without intervention. (b) The same in residents.
-# Filled bars protect corridors together with their end junctions or clear a 60 m band; hatched bars protect the road
-# only or clear a 30 m band. (c) Dependence on the assumed distance at which fire closes a road. Most of the benefit
-# of "protecting a corridor" comes from keeping its end junctions, which are themselves origins, from burning;
-# protecting the road alone removes about a fifth of the loss. Fuel clearing works when the cleared band is at least
-# as wide as the contact distance.
+# minutes) with 95% bootstrap intervals; the dashed line is the loss without intervention. Filled bars protect
+# corridors together with their end junctions or clear a 60 m band; hatched bars protect the road only or clear a
+# 30 m band. (b) Share of the baseline loss removed under three measures: road nodes lost, the vulnerability V built
+# from the four egress indicators, and residents left without a safe route. (c) Dependence on the assumed distance
+# at which fire closes a road. Most of the benefit of "protecting a corridor" comes from keeping its end junctions,
+# which are themselves origins, from burning; protecting the road alone removes between a tenth and a third of the
+# loss, depending on the measure. Fuel clearing works when the cleared band is at least as wide as the contact
+# distance.
 
 # %% [markdown]
 # ### Where do the target squares fall in the eight classes?
@@ -777,7 +826,50 @@ fact("spearman_V_vs_node_loss", float(spearmanr(scores.V[defined], loss_k32.rein
 target_classes
 
 # %% [markdown]
-# ## 6. Register of numbers quoted in the paper
+# ## 6. How should exposed residents be counted?
+#
+# The main analysis counts residents inside the burned footprint, which gives small numbers because most simulated
+# fires stay in vegetation. `extended_egress.py` also records, for every fire, the residents assigned to road nodes
+# that fire closes (within 60 m, the rule that also closes roads) and the residents left without a route that stays
+# open long enough to leave the square. The table compares the definitions at 120 minutes.
+
+# %%
+reference = pd.read_csv(EXT / "reference120_fires.csv")
+per_square = reference.groupby("grid_id")[METRICS + ["pop_total", "pop_closed", "pop_unsafe", "pop_unsafe_at_0"]].mean()
+assert np.allclose(per_square[METRICS], auc, equal_nan=True), "extension run differs from the V4 indicators"
+exposure = pd.DataFrame({
+    "inside burned area (main analysis)": scores.P_people,
+    "at a road node reached by fire": per_square.pop_closed,
+    "without a safe route": per_square.pop_unsafe - per_square.pop_unsafe_at_0,
+    "all residents of the square": per_square.pop_total,
+})
+reference_code = scores.class_code[defined]
+rows = []
+for name, values in exposure.items():
+    normalised = values / values.max()
+    flag = normalised >= normalised.mean()
+    code = (4 * high.H + 2 * flag + 1 * high.V)[defined]
+    rows.append({"definition": name, "sum over squares": values.sum(), "largest square": values.max(),
+                 "squares with zero": int((values == 0).sum()), "squares classed high": int(flag[defined].sum()),
+                 "Spearman with main definition": spearmanr(values, scores.P_people)[0],
+                 "Spearman with H": spearmanr(values[defined], scores.H[defined])[0],
+                 "Spearman with V": spearmanr(values[defined], scores.V[defined])[0],
+                 "squares keeping their class": float((code == reference_code).mean()),
+                 "squares in class HHH": int((code == 7).sum())})
+exposure_table = pd.DataFrame(rows).set_index("definition")
+for name, key in [("at a road node reached by fire", "node"), ("without a safe route", "unsafe"), ("all residents of the square", "all")]:
+    fact(f"exposure_{key}_sum", float(exposure_table.loc[name, "sum over squares"]), "extension_results/reference120_fires.csv")
+    fact(f"exposure_{key}_max", float(exposure_table.loc[name, "largest square"]), "extension_results/reference120_fires.csv")
+    fact(f"exposure_{key}_spearman_with_main", float(exposure_table.loc[name, "Spearman with main definition"]), "extension_results")
+    fact(f"exposure_{key}_class_agreement", float(exposure_table.loc[name, "squares keeping their class"]), "extension_results")
+    fact(f"exposure_{key}_HHH_squares", int(exposure_table.loc[name, "squares in class HHH"]), "extension_results")
+cut_off = exposure["without a safe route"].sum() - exposure["at a road node reached by fire"].sum()
+fact("residents_cut_off_but_not_reached", float(cut_off), "without a safe route minus reached by fire")
+fact("share_cut_off_among_unsafe", float(cut_off / exposure["without a safe route"].sum()), "extension_results")
+exposure_table.round(2)
+
+# %% [markdown]
+# ## 7. Register of numbers quoted in the paper
 
 # %%
 facts = pd.DataFrame(FACTS)

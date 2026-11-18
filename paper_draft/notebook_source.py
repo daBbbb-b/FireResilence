@@ -131,11 +131,16 @@ pd.DataFrame(FACTS)
 #
 # For each square and snapshot the four indicators are averaged over the 64 fire samples, and the area under
 # each curve is divided by 120 minutes, so every AUC lies between 0 (lost at once) and 1 (no loss).
-# Vulnerability is `V = 1 − mean(AUC)`. Exposure `P` is the number of residents inside the burned footprint at
-# 120 minutes, averaged over fires. Hazard `H` is the area-weighted CAL FIRE Fire Hazard Severity Zone score.
+# Vulnerability is `V = 1 − mean(AUC)`. Hazard `H` is the area-weighted CAL FIRE Fire Hazard Severity Zone score.
 # A square is "high" on a dimension when it is at or above the mean of that dimension across squares.
 #
-# The cell recomputes all of this from the per-fire tables and checks it against the stored tables.
+# Exposure `P` is the number of residents assigned to road nodes that fire reaches within 120 minutes (within
+# 60 m, the rule that also closes roads), averaged over fires. The V4 tables count residents inside the burned
+# footprint instead, which gives very small numbers because most simulated fires stay in vegetation; that count is
+# kept as `P_burn` and compared in section 6. The node-based count comes from
+# `paper_draft/extensions/extended_egress.py`, which reuses the V4 functions.
+#
+# The cell recomputes everything from the per-fire tables and checks it against the stored V4 tables.
 
 # %%
 curves = fires.groupby(["grid_id", "minute"])[METRICS].mean()
@@ -147,9 +152,15 @@ assert np.allclose(auc, stored_auc[METRICS], equal_nan=True), "AUC differs from 
 
 indicators = pd.read_csv(PROFILE / "square_indicators.csv").set_index("grid_id")
 exposure_by_fire = pd.read_csv(PROFILE / "exposed_population_by_fire.csv")
+EXT = DRAFT / "extension_results"
+fire_table = pd.read_csv(EXT / "reference120_fires.csv").sort_values(["grid_id", "ignition_rank", "wind"])
+per_square = fire_table.groupby("grid_id")[METRICS + ["pop_total", "pop_closed", "pop_unsafe", "pop_unsafe_at_0"]].mean()
+assert np.allclose(per_square[METRICS], auc, equal_nan=True), "extension run differs from the V4 indicators"
+
 scores = auc.copy()
 scores["H"] = indicators.fire_hazard_area_score
-scores["P_people"] = exposure_by_fire.groupby("grid_id").exposed_population_120.mean()
+scores["P_burn"] = exposure_by_fire.groupby("grid_id").exposed_population_120.mean()    # V4 definition
+scores["P_people"] = per_square.pop_closed                                              # definition used here
 scores["P"] = scores.P_people / scores.P_people.max()
 scores["V"] = 1 - scores[METRICS].mean(axis=1, skipna=False)
 scores["Q"] = scores.H * scores.P * scores.V
@@ -161,10 +172,21 @@ scores["class_code"] = (4 * high.H + 2 * high.P + 1 * high.V).where(defined)
 scores["class_label"] = (high.H.map({True: "H", False: "L"}) + high.P.map({True: "H", False: "L"})
                          + high.V.map({True: "H", False: "L"})).where(defined)
 
+
+# Check against the stored V4 table: same V, and the same classes when the V4 exposure definition is used.
 stored = pd.read_csv(PROFILE / "square_composite_scores.csv").set_index("grid_id")
+P_burn_normalised = scores.P_burn / scores.P_burn.max()
+v4_high_P = P_burn_normalised >= P_burn_normalised.mean()
+v4_code = (4 * high.H + 2 * v4_high_P + 1 * high.V).where(defined)
 assert np.allclose(scores.V, stored.vulnerability, equal_nan=True)
-assert np.allclose(scores.P, stored.exposure_normalized)
-assert (scores.class_code.dropna().astype(int) == stored["class"].dropna().astype(int)).all()
+assert np.allclose(P_burn_normalised, stored.exposure_normalized)
+assert (v4_code.dropna().astype(int) == stored["class"].dropna().astype(int)).all()
+scores["class_label_v4"] = (high.H.map({True: "H", False: "L"}) + v4_high_P.map({True: "H", False: "L"})
+                            + high.V.map({True: "H", False: "L"})).where(defined)
+for label, count in scores.class_label_v4.value_counts().items():
+    fact(f"v4_class_{label}_squares", int(count), "classes with the V4 exposure definition (equal to the V4 README)")
+fact("class_agreement_with_v4_exposure", float((scores.class_code[defined] == v4_code[defined]).mean()),
+     "share of squares in the same class under both exposure definitions")
 
 undefined = scores.index[~defined].tolist()
 fact("squares_with_undefined_vulnerability", len(undefined), "efficiency undefined (zero baseline) in " + ",".join(undefined))
@@ -175,9 +197,11 @@ fact("V_median", float(scores.V.median()), "recomputed")
 fact("V_max", float(scores.V.max()), "recomputed")
 fact("V_zero_squares", int((scores.V == 0).sum()), "recomputed")
 fact("H_zero_squares", int((scores.H == 0).sum()), "square_indicators.csv")
-fact("P_people_max", float(scores.P_people.max()), "exposed_population_by_fire.csv")
-fact("P_people_sum_over_squares", float(scores.P_people.sum()), "exposed_population_by_fire.csv")
-fact("P_zero_squares", int((scores.P_people == 0).sum()), "exposed_population_by_fire.csv")
+fact("P_people_max", float(scores.P_people.max()), "extension_results/reference120_fires.csv pop_closed")
+fact("P_people_sum_over_squares", float(scores.P_people.sum()), "extension_results/reference120_fires.csv pop_closed")
+fact("P_zero_squares", int((scores.P_people == 0).sum()), "extension_results/reference120_fires.csv pop_closed")
+fact("P_burn_max", float(scores.P_burn.max()), "exposed_population_by_fire.csv")
+fact("P_burn_sum_over_squares", float(scores.P_burn.sum()), "exposed_population_by_fire.csv")
 for m in METRICS:
     fact(f"min_AUC_{m}", float(scores[m].min()), "recomputed")
 
@@ -239,7 +263,7 @@ def continuous_map(ax, values, title, label, cmap="cividis_r"):
 
 fig, axs = plt.subplots(2, 2, figsize=(7.2, 7.4), layout="constrained")
 continuous_map(axs[0, 0], scores.H, "(a) Hazard H", "CAL FIRE hazard score")
-continuous_map(axs[0, 1], scores.P_people, "(b) Exposure P", "residents in burned area")
+continuous_map(axs[0, 1], scores.P_people, "(b) Exposure P", "residents reached by fire")
 continuous_map(axs[1, 0], scores.V, "(c) Vulnerability V", "1 − mean AUC")
 
 # (d) colour = hazard and vulnerability, dot = high exposure
@@ -269,7 +293,7 @@ plt.show()
 # %% [markdown]
 # **Figure 1.** The 111 study squares (1.5 km) in Berkeley and Oakland, north up. (a) Hazard: share of the square
 # in CAL FIRE Fire Hazard Severity Zones, weighted 1 / 0.67 / 0.33 for very high / high / moderate. (b) Exposure:
-# residents inside the simulated burned area after 120 minutes, mean of 64 fire samples. (c) Vulnerability:
+# residents at road nodes that fire reaches within 120 minutes, mean of 64 fire samples. (c) Vulnerability:
 # one minus the mean normalised area under the Safety, Connectivity, Reliability and Efficiency curves.
 # (d) The eight classes: colour gives hazard and vulnerability (high = at or above the mean of the 111 squares),
 # a dot marks high exposure. Hazard and vulnerability concentrate in the eastern hills, while exposure is
@@ -434,26 +458,29 @@ threshold_table.round(3)
 wide = fires.set_index(["grid_id", "ignition_rank", "wind", "minute"])[METRICS]
 cube = wide.to_numpy().reshape(len(squares), 32, 2, len(MINUTES), 4)
 fire_auc = np.trapezoid(cube, x=MINUTES, axis=3) / 120                       # square, ignition, wind, metric
-exposure_cube = (exposure_by_fire.sort_values(["grid_id", "ignition_rank", "wind"])
-                 .exposed_population_120.to_numpy().reshape(len(squares), 32, 2))
-pairs = np.concatenate([fire_auc.mean(axis=2), exposure_cube.mean(axis=2)[..., None]], axis=2)  # square, ignition, 5
+burn_cube = (exposure_by_fire.sort_values(["grid_id", "ignition_rank", "wind"])
+             .exposed_population_120.to_numpy().reshape(len(squares), 32, 2))
+node_cube = fire_table.pop_closed.to_numpy().reshape(len(squares), 32, 2)
+# square, ignition, [S, C, R, E, exposed residents]; one array per exposure definition
+pairs_v4 = np.concatenate([fire_auc.mean(axis=2), burn_cube.mean(axis=2)[..., None]], axis=2)
+pairs = np.concatenate([fire_auc.mean(axis=2), node_cube.mean(axis=2)[..., None]], axis=2)
 P_MAX = scores.P_people.max()
 HAZARD = scores.H.to_numpy()
 NAMES = METRICS + ["exposed_population_120", "exposure_normalized", "vulnerability", "composite_score"]
 
 
-def derived(x):
+def derived(x, p_max):
     """From (..., 5) means of [S, C, R, E, exposed people] to the eight ranked quantities."""
     vulnerability = 1 - x[..., :4].mean(axis=-1)
-    exposure = x[..., 4] / P_MAX
+    exposure = x[..., 4] / p_max
     return np.stack([*[x[..., i] for i in range(5)], exposure, vulnerability, HAZARD * exposure * vulnerability], axis=-1)
 
 
-def class_of(x):
-    return (4 * (HAZARD >= thresholds.H) + 2 * (x[..., 5] >= thresholds.P) + (x[..., 6] >= thresholds.V))
+def class_of(x, p_threshold):
+    return (4 * (HAZARD >= thresholds.H) + 2 * (x[..., 5] >= p_threshold) + (x[..., 6] >= thresholds.V))
 
 
-def rank_stability(reference, boot, label):
+def rank_stability(reference, boot, label, p_threshold):
     rows = []
     for j, name in enumerate(NAMES):
         valid = np.isfinite(reference[:, j])
@@ -470,29 +497,35 @@ def rank_stability(reference, boot, label):
         rows.append({"metric": name, "sample": label, "spearman_p10": np.nanpercentile(rho, 10),
                      "jaccard_p10": np.percentile(shared / (46 - shared), 10)})
     valid = np.isfinite(reference[:, 6])
-    agree = (class_of(boot)[:, valid] == class_of(reference)[valid]).mean(axis=1)
+    agree = (class_of(boot, p_threshold)[:, valid] == class_of(reference, p_threshold)[valid]).mean(axis=1)
     return rows, np.percentile(agree, 10)
 
 
-stability_rows, class_rows = [], []
-for k in (8, 10, 16, 32, 64):
-    n = k // 2
-    sample = pairs[:, :n]
-    rng = np.random.default_rng(20261106 + k)
-    index = rng.integers(n, size=(len(squares), 2000, n))
-    boot = derived(sample[np.arange(len(squares))[:, None, None], index].mean(axis=2).transpose(1, 0, 2))
-    rows, agreement = rank_stability(derived(sample.mean(axis=1)), boot, k)
-    stability_rows += rows
-    class_rows.append({"fires": k, "agreement_p10": agreement})
-stability = pd.DataFrame(stability_rows).rename(columns={"sample": "fires"})
-class_stability = pd.DataFrame(class_rows)
+def stability_by_sample_size(pair_array, p_max, p_threshold):
+    stability_rows, class_rows = [], []
+    for k in (8, 10, 16, 32, 64):
+        n = k // 2
+        sample = pair_array[:, :n]
+        rng = np.random.default_rng(20261106 + k)
+        index = rng.integers(n, size=(len(squares), 2000, n))
+        boot = derived(sample[np.arange(len(squares))[:, None, None], index].mean(axis=2).transpose(1, 0, 2), p_max)
+        rows, agreement = rank_stability(derived(sample.mean(axis=1), p_max), boot, k, p_threshold)
+        stability_rows += rows
+        class_rows.append({"fires": k, "agreement_p10": agreement})
+    return pd.DataFrame(stability_rows).rename(columns={"sample": "fires"}), pd.DataFrame(class_rows)
 
+
+# Check: with the V4 exposure definition the stored V4 stability tables are reproduced exactly.
+check, check_class = stability_by_sample_size(pairs_v4, scores.P_burn.max(), P_burn_normalised.mean())
 stored_stability = pd.read_csv(PROFILE / "bootstrap_indicator_stability.csv")
-merged = stability.merge(stored_stability, on=["metric", "fires"], suffixes=("", "_stored"))
+merged = check.merge(stored_stability, on=["metric", "fires"], suffixes=("", "_stored"))
 assert len(merged) == len(stored_stability)
 assert np.allclose(merged.spearman_p10, merged.spearman_p10_stored) and np.allclose(merged.jaccard_p10, merged.jaccard_p10_stored)
 stored_class = pd.read_csv(PROFILE / "bootstrap_class_stability.csv")
-assert np.allclose(class_stability.agreement_p10, stored_class.agreement_p10)
+assert np.allclose(check_class.agreement_p10, stored_class.agreement_p10)
+
+# Reported: the same test with the exposure definition used in this paper.
+stability, class_stability = stability_by_sample_size(pairs, P_MAX, thresholds.P)
 
 at64 = stability[stability.fires == 64]
 fact("stability64_spearman_p10_min", float(at64.spearman_p10.min()), "bootstrap, 2000 resamples")
@@ -500,6 +533,12 @@ fact("stability64_spearman_p10_max", float(at64.spearman_p10.max()), "bootstrap,
 fact("stability64_jaccard_p10_min", float(at64.jaccard_p10.min()), "bootstrap, 2000 resamples")
 fact("stability64_jaccard_p10_max", float(at64.jaccard_p10.max()), "bootstrap, 2000 resamples")
 fact("stability64_class_agreement_p10", float(class_stability.agreement_p10.iloc[-1]), "bootstrap, 2000 resamples")
+for name, key in [("vulnerability", "V"), ("exposed_population_120", "P"), ("composite_score", "Q")]:
+    row = at64.set_index("metric").loc[name]
+    fact(f"stability64_{key}_spearman_p10", float(row.spearman_p10), "bootstrap, 2000 resamples")
+    fact(f"stability64_{key}_jaccard_p10", float(row.jaccard_p10), "bootstrap, 2000 resamples")
+fact("stability64_quantities_below_jaccard_level", int((at64.jaccard_p10 < 0.75).sum()), "of eight ranked quantities, level 0.75")
+fact("stability32_quantities_below_spearman_level", int((stability[stability.fires == 32].spearman_p10 < 0.90).sum()), "of eight ranked quantities, level 0.90")
 at64.set_index("metric")[["spearman_p10", "jaccard_p10"]].round(3)
 
 # %% [markdown]
@@ -518,11 +557,13 @@ distinct_boot = np.empty((2000, len(squares), 5))
 for i in range(len(squares)):
     own = pairs[i, is_original[i]]
     distinct_boot[:, i] = own[rng.integers(len(own), size=(2000, len(own)))].mean(axis=1)
-rows, distinct_agreement = rank_stability(derived(distinct_reference), derived(distinct_boot), "distinct")
+rows, distinct_agreement = rank_stability(derived(distinct_reference, P_MAX), derived(distinct_boot, P_MAX),
+                                          "distinct", thresholds.P)
 distinct_stability = pd.DataFrame(rows)
 
-shift = np.abs(derived(distinct_reference)[:, 6] - scores.V.to_numpy())
-changed = (class_of(derived(distinct_reference)) != class_of(derived(pairs.mean(axis=1))))[defined.to_numpy()]
+shift = np.abs(derived(distinct_reference, P_MAX)[:, 6] - scores.V.to_numpy())
+changed = (class_of(derived(distinct_reference, P_MAX), thresholds.P)
+           != class_of(derived(pairs.mean(axis=1), P_MAX), thresholds.P))[defined.to_numpy()]
 fact("distinct_spearman_p10_min", float(distinct_stability.spearman_p10.min()), "distinct-ignition bootstrap")
 fact("distinct_spearman_p10_max", float(distinct_stability.spearman_p10.max()), "distinct-ignition bootstrap")
 fact("distinct_jaccard_p10_min", float(distinct_stability.jaccard_p10.min()), "distinct-ignition bootstrap")
@@ -736,8 +777,7 @@ mitigation.round(2)
 # `paper_draft/extension_results/mitigation_*_fires.csv` hold one row per square and fire.
 
 # %%
-EXT = DRAFT / "extension_results"
-V4_OPTIONS = ["A", "A-arc", "B60", "B30"]
+V4_OPTIONS =["A", "A-arc", "B60", "B30"]
 v4_fires = pd.concat([pd.read_csv(EXT / f"mitigation_{o}_fires.csv").assign(option=o) for o in ["baseline"] + V4_OPTIONS],
                      ignore_index=True)
 v4_fires["V"] = 1 - v4_fires[METRICS].mean(axis=1)
@@ -842,18 +882,15 @@ target_classes
 # %% [markdown]
 # ## 6. How should exposed residents be counted?
 #
-# The main analysis counts residents inside the burned footprint, which gives small numbers because most simulated
-# fires stay in vegetation. `extended_egress.py` also records, for every fire, the residents assigned to road nodes
-# that fire closes (within 60 m, the rule that also closes roads) and the residents left without a route that stays
-# open long enough to leave the square. The table compares the definitions at 120 minutes.
+# The classes above count residents at road nodes that fire reaches. The V4 tables count residents inside the
+# burned footprint, which gives small numbers because most simulated fires stay in vegetation. A third count adds
+# the residents whose node is intact but who have no route that stays open long enough to leave the square.
+# The table compares the definitions at 120 minutes.
 
 # %%
-reference = pd.read_csv(EXT / "reference120_fires.csv")
-per_square = reference.groupby("grid_id")[METRICS + ["pop_total", "pop_closed", "pop_unsafe", "pop_unsafe_at_0"]].mean()
-assert np.allclose(per_square[METRICS], auc, equal_nan=True), "extension run differs from the V4 indicators"
 exposure = pd.DataFrame({
-    "inside burned area (main analysis)": scores.P_people,
-    "at a road node reached by fire": per_square.pop_closed,
+    "at a road node reached by fire (used here)": scores.P_people,
+    "inside burned area (V4 tables)": scores.P_burn,
     "without a safe route": per_square.pop_unsafe - per_square.pop_unsafe_at_0,
     "all residents of the square": per_square.pop_total,
 })
@@ -871,13 +908,13 @@ for name, values in exposure.items():
                  "squares keeping their class": float((code == reference_code).mean()),
                  "squares in class HHH": int((code == 7).sum())})
 exposure_table = pd.DataFrame(rows).set_index("definition")
-for name, key in [("at a road node reached by fire", "node"), ("without a safe route", "unsafe"), ("all residents of the square", "all")]:
+for name, key in [("inside burned area (V4 tables)", "footprint"), ("without a safe route", "unsafe"), ("all residents of the square", "all")]:
     fact(f"exposure_{key}_sum", float(exposure_table.loc[name, "sum over squares"]), "extension_results/reference120_fires.csv")
     fact(f"exposure_{key}_max", float(exposure_table.loc[name, "largest square"]), "extension_results/reference120_fires.csv")
     fact(f"exposure_{key}_spearman_with_main", float(exposure_table.loc[name, "Spearman with main definition"]), "extension_results")
     fact(f"exposure_{key}_class_agreement", float(exposure_table.loc[name, "squares keeping their class"]), "extension_results")
     fact(f"exposure_{key}_HHH_squares", int(exposure_table.loc[name, "squares in class HHH"]), "extension_results")
-cut_off = exposure["without a safe route"].sum() - exposure["at a road node reached by fire"].sum()
+cut_off = exposure["without a safe route"].sum() - scores.P_people.sum()
 fact("residents_cut_off_but_not_reached", float(cut_off), "without a safe route minus reached by fire")
 fact("share_cut_off_among_unsafe", float(cut_off / exposure["without a safe route"].sum()), "extension_results")
 exposure_table.round(2)

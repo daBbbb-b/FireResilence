@@ -85,7 +85,7 @@ streets are an OpenStreetMap extract of October 2026, fuels are LANDFIRE 2024 \c
 \includegraphics[width=0.74\textwidth]{fig1_maps.png}
 \caption{The \fact{n_squares} study squares (1.5\,km) in Berkeley and Oakland, north up. (a) Hazard: share of the
 square in CAL~FIRE Fire Hazard Severity Zones, weighted 1 / 0.67 / 0.33 for very high / high / moderate.
-(b) Exposure: residents inside the simulated burned area after 120 minutes, mean of 64 fire samples.
+(b) Exposure: residents at road nodes that fire reaches within 120 minutes, mean of 64 fire samples.
 (c) Vulnerability: one minus the mean normalised area under the Safety, Connectivity, Reliability and Efficiency
 curves. (d) The eight classes: colour gives hazard and vulnerability (high = at or above the mean of the squares),
 a dot marks high exposure.}
@@ -134,8 +134,8 @@ $\AUC = \tfrac{1}{120}\int_0^{120}(\cdot)\,dt$, so that an early loss counts mor
 \[ V = 1-\tfrac14\left(\AUC_S+\AUC_C+\AUC_R+\AUC_E\right). \]
 
 \paragraph{Hazard, exposure, classes.} Hazard $H$ is the share of the square in hazard zones, weighted 1, 0.67 and
-0.33 for very high, high and moderate. Exposure $P$ is the number of residents inside the burned footprint at
-120 minutes, averaged over fires. A square is ``high'' on a dimension when it is at or above the mean over squares,
+0.33 for very high, high and moderate. Exposure $P$ is the number of residents assigned to road nodes that fire
+reaches within 120 minutes, by the same 60\,m rule that closes roads, averaged over fires. A square is ``high'' on a dimension when it is at or above the mean over squares,
 which yields eight classes. One square has an undefined Efficiency (no demand on connected origin--exit pairs) and
 is left unclassified.
 
@@ -179,8 +179,8 @@ share of the routes; across all squares $V$ falls with the number of origin node
 $\fact[two]{spearman_V_origin_nodes}$). Conversely, \fact{class_HLL_squares} squares in high hazard zones keep their
 egress and expose few residents.
 
-Exposure is a third, nearly independent dimension: its rank correlation is \fact[two]{spearman_H_P} with hazard and
-\fact[two]{spearman_P_V} with vulnerability (Fig.~\ref{fig:dimensions}b). Residents live below the hills, so the squares
+Exposure is a third, nearly independent dimension: its rank correlation is $\fact[two]{spearman_H_P}$ with hazard and
+$\fact[two]{spearman_P_V}$ with vulnerability (Fig.~\ref{fig:dimensions}b). Residents live below the hills, so the squares
 where fire meets housing are not those with the worst hazard grade. The four AUCs, by contrast, are strongly correlated
 with each other (Pearson \fact[two]{pearson_between_AUCs_min} to \fact[two]{pearson_between_AUCs_max}), and their first
 principal component holds \fact[pct]{pca_auc_variance_pc1}\% of the variance: $V$ behaves as one factor.
@@ -188,8 +188,9 @@ principal component holds \fact[pct]{pca_auc_variance_pc1}\% of the variance: $V
 The eight classes are shown in Fig.~\ref{fig:dimensions}c. \fact{class_HHH_squares} squares are high on all three
 dimensions, and \fact{class_LLL_squares} are low on all three. Because all three variables are right-skewed, the count
 depends on the threshold rule: with medians instead of means only \fact[pct]{class_agreement_mean_vs_median}\% of
-squares keep their class, with top-quarter cuts \fact[pct]{class_agreement_mean_vs_top_quarter}\%. The core is robust:
-\fact{HHH_squares_under_all_three_rules} squares are high on all three dimensions under every rule.
+squares keep their class, with top-quarter cuts \fact[pct]{class_agreement_mean_vs_top_quarter}\%. Only
+\fact{HHH_squares_under_all_three_rules} squares are high on all three dimensions under every rule, so the classes
+are a description of relative position, not fixed categories.
 
 \begin{figure*}[t]
 \centering
@@ -202,17 +203,19 @@ with H high and L low.}
 \label{fig:dimensions}
 \end{figure*}
 
-\subsection{The ranking is stable with 64 fire samples}
+\subsection{The ranking is stable with 64 fire samples, the top list less so}
 
-With 8 to 16 fire samples per square the ranking of squares depends on which ignitions were drawn; with 64 it does
-not (Fig.~\ref{fig:stability}). The 10th percentile of the Spearman correlation between resampled and original
-rankings lies between \fact[two]{stability64_spearman_p10_min} and \fact[three]{stability64_spearman_p10_max} for the
-eight ranked quantities, and the overlap of the 23 extreme squares between \fact[two]{stability64_jaccard_p10_min} and
-\fact[two]{stability64_jaccard_p10_max}; a square keeps its class in \fact[pct]{stability64_class_agreement_p10}\% of
-cases at the 10th percentile. Resampling only the distinct ignitions of each square, which is the stricter test for
-the \fact{squares_with_reused_ignitions} squares with fewer than 32 ignition cells, changes little: Spearman
-\fact[two]{distinct_spearman_p10_min} to \fact[three]{distinct_spearman_p10_max}, and
-\fact{distinct_squares_changing_class} squares change class.
+With 8 to 16 fire samples per square the ranking of squares depends on which ignitions were drawn; with 64 the
+ranking as a whole does not (Fig.~\ref{fig:stability}). The 10th percentile of the Spearman correlation between
+resampled and original rankings lies between \fact[two]{stability64_spearman_p10_min} and
+\fact[two]{stability64_spearman_p10_max} for the eight ranked quantities, above the acceptance level of 0.90. The
+list of the 23 most extreme squares is less settled: its overlap is \fact[two]{stability64_V_jaccard_p10} for
+vulnerability and \fact[two]{stability64_Q_jaccard_p10} for the composite score, but
+\fact[two]{stability64_P_jaccard_p10} for exposure, below the 0.75 level. A square keeps its class in
+\fact[pct]{stability64_class_agreement_p10}\% of cases at the 10th percentile. Resampling only the distinct ignitions
+of each square, which is the stricter test for the \fact{squares_with_reused_ignitions} squares with fewer than 32
+ignition cells, changes little: Spearman \fact[two]{distinct_spearman_p10_min} to
+\fact[two]{distinct_spearman_p10_max}, and \fact{distinct_squares_changing_class} squares change class.
 
 \begin{figure*}[t]
 \centering
@@ -278,14 +281,15 @@ loss removed under three measures. (c) Dependence on the assumed distance at whi
 
 \subsection{How many residents are affected}
 
-Counting residents inside the burned footprint gives small numbers, at most \fact[int]{P_people_max} per square and
-\fact[int]{P_people_sum_over_squares} summed over squares, because simulated fires burn mostly vegetation. Counting
-residents whose road node is reached by fire, the rule that closes roads, gives \fact[int]{exposure_node_sum}; adding
-those whose node is intact but who have no route that stays open long enough gives \fact[int]{exposure_unsafe_sum}.
-So about \fact[pct]{share_cut_off_among_unsafe}\% of the residents without a safe route are cut off by the network
-and not reached by fire themselves. The alternative counts rank squares similarly to the footprint count (Spearman
-\fact[two]{exposure_node_spearman_with_main}), and \fact[pct]{exposure_node_class_agreement}\% of squares keep their
-class if the node-based count replaces it.
+A fire reaches the road nodes of at most \fact[int]{P_people_max} residents in a square on average, and of
+\fact[int]{P_people_sum_over_squares} when the square means are summed (one fire in every square). Another
+\fact[int]{residents_cut_off_but_not_reached} residents are not reached themselves but have no route that stays open
+long enough to leave, so \fact[pct]{share_cut_off_among_unsafe}\% of the \fact[int]{exposure_unsafe_sum} residents
+without a safe route are cut off by the network alone. The choice of count matters. Counting only residents inside
+the burned footprint, as the first version of this analysis did, gives \fact[int]{exposure_footprint_sum} in total and at
+most \fact[int]{exposure_footprint_max} per square, because simulated fires burn mostly vegetation. The two counts rank
+squares similarly (Spearman \fact[two]{exposure_footprint_spearman_with_main}), but only
+\fact[pct]{class_agreement_with_v4_exposure}\% of squares fall in the same class under both.
 
 \section{Future work and conclusions}
 
@@ -303,9 +307,10 @@ it is, not how long an evacuation takes. Exposure counts residences, not where p
 the threshold rule.
 
 Before the final presentation we plan to: (1) extend the fires to 240 minutes and add a 45\,mph Diablo scenario, to
-see whether the ranking and the classes hold when fires grow; (2) settle the exposure definition, using the
-node-based count; (3) evaluate the interventions with random-corridor controls under the four indicators; and
-(4) compare the 1991 fire perimeter with the squares the model ranks highest.
+see whether the ranking and the classes hold when fires grow; (2) let routes pass through neighbouring squares,
+to test whether the fragile low-hazard squares are an effect of the square boundary; (3) evaluate the interventions
+with random-corridor controls under the four indicators; and (4) compare the 1991 fire perimeter with the squares
+the model ranks highest.
 
 \paragraph{Contributions.} \textit{[To be completed by the team: one line on what each member did.]}
 

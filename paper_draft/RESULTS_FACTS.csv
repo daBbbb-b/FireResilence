@@ -1,0 +1,148 @@
+key,value,source
+n_squares,111,G1500_*.csv
+study_area_km2,249.8,111 squares of 2.25 km2
+snapshot_rows,92352,G1500_*.csv
+fire_samples_per_square,64,G1500_*.csv
+fire_samples_total,7104,G1500_*.csv
+snapshots_per_fire,13,G1500_*.csv
+distinct_fires_simulated,6276,ignition_draws.csv
+fire_samples_reused,828,ignition_draws.csv
+fires_missing_before_reuse,828,missing_fires.csv
+squares_with_reused_ignitions,26,ignition_draws.csv
+min_distinct_ignitions_in_a_square,3,ignition_draws.csv
+squares_with_under_10_distinct_ignitions,8,ignition_draws.csv
+origin_nodes_total,12923,G1500_*.csv origin_count
+origin_nodes_median_per_square,116,G1500_*.csv origin_count
+origin_nodes_min_max,2-269,G1500_*.csv origin_count
+directed_edges_total,34486,baseline_population_exit_gini.csv edge_count
+directed_edges_median_per_square,296,baseline_population_exit_gini.csv edge_count
+exits_total,3802,gateways.json
+exits_median_per_square,36,gateways.json
+origin_exit_pairs_total,471292,G1500_*.csv baseline_od_count
+residents_total,6.59e+05,grid_population_audit.csv raster_population
+residents_median_per_square,4203,grid_population_audit.csv raster_population
+squares_with_undefined_vulnerability,1,efficiency undefined (zero baseline) in G1500_379_2782
+threshold_H,0.1809,mean over squares
+squares_high_H,28,at or above the mean
+threshold_P,0.1697,mean over squares
+squares_high_P,38,at or above the mean
+threshold_V,0.02615,mean over squares
+squares_high_V,33,at or above the mean
+V_median,0.01264,recomputed
+V_max,0.1713,recomputed
+V_zero_squares,5,recomputed
+H_zero_squares,72,square_indicators.csv
+P_people_max,19.7,exposed_population_by_fire.csv
+P_people_sum_over_squares,371.1,exposed_population_by_fire.csv
+P_zero_squares,8,exposed_population_by_fire.csv
+min_AUC_safety,0.7712,recomputed
+min_AUC_connectivity,0.7266,recomputed
+min_AUC_reliability,0.8569,recomputed
+min_AUC_efficiency,0.7934,recomputed
+class_LLL_squares,43,"hazard / exposure / vulnerability, recomputed"
+class_LLH_squares,14,"hazard / exposure / vulnerability, recomputed"
+class_LHL_squares,23,"hazard / exposure / vulnerability, recomputed"
+class_LHH_squares,2,"hazard / exposure / vulnerability, recomputed"
+class_HLL_squares,8,"hazard / exposure / vulnerability, recomputed"
+class_HLH_squares,7,"hazard / exposure / vulnerability, recomputed"
+class_HHL_squares,3,"hazard / exposure / vulnerability, recomputed"
+class_HHH_squares,10,"hazard / exposure / vulnerability, recomputed"
+safety_at_120min_all_squares_mean,0.9715,G1500_*.csv
+safety_at_120min_top23_mean,0.9085,G1500_*.csv
+safety_at_120min_worst_square,0.7656,G1500_*.csv
+connectivity_at_120min_all_squares_mean,0.932,G1500_*.csv
+connectivity_at_120min_top23_mean,0.8188,G1500_*.csv
+connectivity_at_120min_worst_square,0.584,G1500_*.csv
+reliability_at_120min_all_squares_mean,0.9694,G1500_*.csv
+reliability_at_120min_top23_mean,0.9075,G1500_*.csv
+reliability_at_120min_worst_square,0.7725,G1500_*.csv
+efficiency_at_120min_all_squares_mean,0.9769,G1500_*.csv
+efficiency_at_120min_top23_mean,0.9178,G1500_*.csv
+efficiency_at_120min_worst_square,0.616,G1500_*.csv
+top23_share_of_total_vulnerability,0.6042,recomputed
+spearman_H_V,0.4403,"recomputed, 110 squares"
+pearson_H_V,0.4426,"recomputed, 110 squares"
+spearman_H_P,0.1793,"recomputed, 110 squares"
+pearson_H_P,0.005034,"recomputed, 110 squares"
+spearman_P_V,0.04206,"recomputed, 110 squares"
+pearson_P_V,-0.01618,"recomputed, 110 squares"
+pearson_between_AUCs_min,0.5886,recomputed
+pearson_between_AUCs_max,0.8821,recomputed
+class_agreement_mean_vs_median,0.6273,threshold sensitivity
+HHH_squares_median_rule,17,threshold sensitivity
+class_agreement_mean_vs_top_quarter,0.8727,threshold sensitivity
+HHH_squares_top_quarter_rule,9,threshold sensitivity
+HHH_squares_under_all_three_rules,9,threshold sensitivity
+stability64_spearman_p10_min,0.9508,"bootstrap, 2000 resamples"
+stability64_spearman_p10_max,0.9985,"bootstrap, 2000 resamples"
+stability64_jaccard_p10_min,0.7692,"bootstrap, 2000 resamples"
+stability64_jaccard_p10_max,0.9167,"bootstrap, 2000 resamples"
+stability64_class_agreement_p10,0.9091,"bootstrap, 2000 resamples"
+distinct_spearman_p10_min,0.9273,distinct-ignition bootstrap
+distinct_spearman_p10_max,0.9985,distinct-ignition bootstrap
+distinct_jaccard_p10_min,0.7692,distinct-ignition bootstrap
+distinct_jaccard_p10_max,0.9167,distinct-ignition bootstrap
+distinct_class_agreement_p10,0.9,distinct-ignition bootstrap
+distinct_max_abs_change_in_V,0.003273,distinct ignitions vs 64 samples
+distinct_squares_changing_class,2,distinct ignitions vs 64 samples
+reused_squares_among_top23_V,4,ignition_draws.csv
+pca_auc_variance_pc1,0.8056,PCA of four standardised AUCs
+pca_auc_variance_pc1_pc2,0.9136,PCA of four standardised AUCs
+kmeans_auc_k2_silhouette,0.7422,K-means on four AUCs
+kmeans_auc_k2_sizes,100/10,K-means on four AUCs
+kmeans_auc_k2_seed_ari_min,0.8601,100 seeds
+kmeans_auc_k3_silhouette,0.5873,K-means on four AUCs
+kmeans_auc_k3_sizes,79/26/5,K-means on four AUCs
+kmeans_auc_k3_seed_ari_min,1,100 seeds
+kmeans_auc_k2_small_cluster_in_top_V,10,members of the small cluster among the equally many highest-V squares
+legacy_clusters_sizes,85/25,legacy cluster_results.csv
+ari_new_k2_vs_legacy_k2,0.1702,109 shared squares
+max_abs_spearman_legacy_indicator_vs_V,0.264,109 shared squares
+mitigation_baseline_loss_pct_22,8.934,"held-out fires, 60 m contact"
+mitigation_baseline_residents_22,2947,"held-out fires, 60 m contact"
+mitigation_A_reduction_pp_22,6.159,"held-out fires, 60 m contact"
+mitigation_A_ci_22,4.87-7.44,bootstrap over ignitions
+mitigation_A_residents_22,2014,"held-out fires, 60 m contact"
+mitigation_A-arc_reduction_pp_22,1.748,"held-out fires, 60 m contact"
+mitigation_A-arc_ci_22,0.97-2.62,bootstrap over ignitions
+mitigation_A-arc_residents_22,313.8,"held-out fires, 60 m contact"
+mitigation_A-random_reduction_pp_22,4.683,"held-out fires, 60 m contact"
+mitigation_A-random_ci_22,3.49-5.88,bootstrap over ignitions
+mitigation_A-random_residents_22,1232,"held-out fires, 60 m contact"
+mitigation_A-random-arc_reduction_pp_22,1.416,"held-out fires, 60 m contact"
+mitigation_A-random-arc_ci_22,0.67-2.23,bootstrap over ignitions
+mitigation_A-random-arc_residents_22,178.9,"held-out fires, 60 m contact"
+mitigation_B60_reduction_pp_22,5.434,"held-out fires, 60 m contact"
+mitigation_B60_ci_22,4.32-6.56,bootstrap over ignitions
+mitigation_B60_residents_22,1877,"held-out fires, 60 m contact"
+mitigation_B30_reduction_pp_22,0.2719,"held-out fires, 60 m contact"
+mitigation_B30_ci_22,-0.03-0.58,bootstrap over ignitions
+mitigation_B30_residents_22,214.2,"held-out fires, 60 m contact"
+share_of_A_effect_from_junctions,0.7162,"A-arc vs A, 22 squares"
+share_of_A_residents_from_junctions,0.8442,"A-arc vs A, 22 squares"
+mitigation_baseline_loss_pct_T1,14.73,held-out fires
+mitigation_A_reduction_pp_T1,10.04,held-out fires
+mitigation_A-arc_reduction_pp_T1,3.029,held-out fires
+mitigation_A-random-arc_reduction_pp_T1,2.524,held-out fires
+mitigation_B60_reduction_pp_T1,8.832,held-out fires
+mitigation_baseline_loss_pct_T2,4.47,held-out fires
+mitigation_A_reduction_pp_T2,2.282,held-out fires
+mitigation_A-arc_reduction_pp_T2,0.5176,held-out fires
+mitigation_A-random-arc_reduction_pp_T2,0.208,held-out fires
+mitigation_B60_reduction_pp_T2,2.543,held-out fires
+mitigation_A-arc_reduction_pp_22_contact30m,2.5,held-out fires
+mitigation_A-arc_reduction_pp_22_contact60m,1.748,held-out fires
+mitigation_A-arc_reduction_pp_22_contact90m,1.533,held-out fires
+mitigation_A-arc_reduction_pp_22_contact120m,1.242,held-out fires
+mitigation_B30_reduction_pp_22_contact30m,3.481,held-out fires
+mitigation_B30_reduction_pp_22_contact60m,0.2719,held-out fires
+mitigation_B30_reduction_pp_22_contact90m,0.3623,held-out fires
+mitigation_B30_reduction_pp_22_contact120m,0.4562,held-out fires
+mitigation_B60_reduction_pp_22_contact30m,4.043,held-out fires
+mitigation_B60_reduction_pp_22_contact60m,5.434,held-out fires
+mitigation_B60_reduction_pp_22_contact90m,2.015,held-out fires
+mitigation_B60_reduction_pp_22_contact120m,2.243,held-out fires
+high_loss_targets_with_high_V,12,12 high-loss targets
+most_affected_targets_with_high_V,3,12 most-affected targets
+most_affected_targets_with_high_P,9,12 most-affected targets
+spearman_V_vs_node_loss,0.8665,V against the node-loss indicator of the mitigation experiment

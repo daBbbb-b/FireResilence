@@ -21,8 +21,20 @@ restricts the whole-array statement to that box.
    single-cell assignments to HRR_TRANSIENT_MAP. They are zero outside the box of cells written since the last
    reset, so zeroing the box leaves them zero everywhere.
 
-No statement of the fire physics is changed. Checked by rerunning finished fires and comparing the arrival-time
+3. UNTAG_CELLS_WUI scanned the whole window of a burning cell to learn whether any cell in it is unburned; it now
+   stops at the first one.
+
+No formula of the fire physics is changed. Checked by rerunning finished fires and comparing the arrival-time
 rasters bit for bit.
+
+Validation (2026-11-17): 48 finished 240-minute fires (24 large Diablo, 14 extreme-wind, 10 small) rerun with
+the patched build gave bit-identical arrival rasters. An unpatched rebuild with the same toolchain was
+byte-identical to the installed binary.
+
+Tried and rejected: tabulating SQRT and ATAN2 of the cell offset in CALC_WUI_HEATFLUX. With that change 12 of
+the 48 validation fires differed in arrival times (same burned cells); without it all 48 match. The likely
+reason is that removing the calls let the compiler arrange the remaining floating-point arithmetic of the loop
+differently, but this was not investigated. Anything that touches that loop has to be validated the same way.
 """
 import re
 import sys
@@ -62,7 +74,7 @@ BOX2 = "(bb2_ix0:bb2_ix1,bb2_iy0:bb2_iy1)"
 
 
 def patch_level_set(lines):
-    out, n = [], dict.fromkeys(("contains", "decl", "reset", "reset2", "fold", "check", "copy", "phip", "hrr", "wui"), 0)
+    out, n = [], dict.fromkeys(("contains", "decl", "reset", "reset2", "fold", "check", "copy", "phip", "hrr", "wui", "untag"), 0)
     i = 0
     while i < len(lines):
         line = lines[i]
@@ -120,6 +132,19 @@ def patch_level_set(lines):
             out += [pad + "ENDIF", pad + "bb2_ix0 = HUGE(0); bb2_ix1 = 0; bb2_iy0 = HUGE(0); bb2_iy1 = 0"]
             n["wui"] += 1
             i += 4
+        elif s == "IF (PHIP(IX, IY) .GT. 0.) UNBURNED_IN_BANDTHICKNESS_WUI = .TRUE.":
+            # one unburned cell settles the question: leave both loops instead of scanning the rest of the window
+            if lines[i + 1].strip() != "ENDDO" or lines[i + 2].strip() != "ENDDO":
+                sys.exit("unexpected loop structure in UNTAG_CELLS_WUI")
+            pad = line[:len(line) - len(line.lstrip())]
+            out += [pad + "IF (PHIP(IX, IY) .GT. 0.) THEN",
+                    pad + "   UNBURNED_IN_BANDTHICKNESS_WUI = .TRUE.",
+                    pad + "   EXIT",
+                    pad + "ENDIF",
+                    lines[i + 1],
+                    lines[i + 1].replace("ENDDO", "IF (UNBURNED_IN_BANDTHICKNESS_WUI) EXIT")]
+            n["untag"] += 1
+            i += 1
         else:
             out.append(line)
             m = single_phip.match(line)
@@ -131,16 +156,17 @@ def patch_level_set(lines):
                 out.append(f"{m.group(1)}CALL BB2_INCLUDE({m.group(2)},{m.group(3)})")
                 n["hrr"] += 1
         i += 1
-    expected = dict(contains=1, decl=1, reset=1, reset2=1, fold=1, check=1, copy=1, phip=8, hrr=3, wui=1)
+    expected = dict(contains=1, decl=1, reset=1, reset2=1, fold=1, check=1, copy=1, phip=8, hrr=3, wui=1, untag=1)
     if n != expected:
         sys.exit(f"elmfire_level_set.f90 does not look like ELMFIRE 1.1: {n} != {expected}")
     return out
 
 
 def patch_spread_rate(lines):
-    out, n = [], dict.fromkeys(("contains", "window", "hrr"), 0)
+    out, n = [], dict.fromkeys(("contains", "window", "hrr", "radius", "angle"), 0)
     for line in lines:
         s = line.strip()
+        pad = line[:len(line) - len(line.lstrip())]
         if s == "CONTAINS" and n["contains"] == 0:
             out += ["INTEGER :: bb2_ix0 = HUGE(0), bb2_ix1 = 0, bb2_iy0 = HUGE(0), bb2_iy1 = 0", line] + BB2_INCLUDE
             n["contains"] += 1
@@ -155,7 +181,7 @@ def patch_spread_rate(lines):
             if m:
                 out.append(f"{m.group(1)}CALL BB2_INCLUDE({m.group(2)},{m.group(3)})")
                 n["hrr"] += 1
-    expected = dict(contains=1, window=1, hrr=3)
+    expected = dict(contains=1, window=1, hrr=3, radius=0, angle=0)
     if n != expected:
         sys.exit(f"elmfire_spread_rate.f90 does not look like ELMFIRE 1.1: {n} != {expected}")
     return out

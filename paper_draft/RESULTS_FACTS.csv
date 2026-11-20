@@ -639,3 +639,22 @@ safe_spearman_H_V,0.5074,110 squares
 safe_squares_V_higher,15,squares that lose more under safe destinations
 safe240_spearman_with_V240,0.9344,240 minutes
 safe240_mean_V,0.04015,240 minutes
+closure30_mean_v,0.01498,corrected_results/closure30_fires.csv
+closure30_spearman_with_60_m,0.9134,corrected_results/closure30_fires.csv
+closure30_top_23_overlap_with_60_m,20,corrected_results/closure30_fires.csv
+closure30_squares_keeping_their_class,0.7636,corrected_results/closure30_fires.csv
+closure30_residents_reached_sum,4353,corrected_results/closure30_fires.csv
+closure30_residents_without_a_safe_route_sum,5195,corrected_results/closure30_fires.csv
+closure90_mean_v,0.046,corrected_results/closure90_fires.csv
+closure90_spearman_with_60_m,0.9529,corrected_results/closure90_fires.csv
+closure90_top_23_overlap_with_60_m,21,corrected_results/closure90_fires.csv
+closure90_squares_keeping_their_class,0.9364,corrected_results/closure90_fires.csv
+closure90_residents_reached_sum,1.599e+04,corrected_results/closure90_fires.csv
+closure90_residents_without_a_safe_route_sum,1.77e+04,corrected_results/closure90_fires.csv
+closure120_mean_v,0.06045,corrected_results/closure120_fires.csv
+closure120_spearman_with_60_m,0.9257,corrected_results/closure120_fires.csv
+closure120_top_23_overlap_with_60_m,21,corrected_results/closure120_fires.csv
+closure120_squares_keeping_their_class,0.8636,corrected_results/closure120_fires.csv
+closure120_residents_reached_sum,2.237e+04,corrected_results/closure120_fires.csv
+closure120_residents_without_a_safe_route_sum,2.435e+04,corrected_results/closure120_fires.csv
+closure_mean_V_ratio_120_to_30,4.037,mean V at 120 m over mean V at 30 m

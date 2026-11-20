@@ -196,6 +196,8 @@ For one fire a node is safe if it lies at least 1{,}500\,m from every cell the f
 residents at safe nodes need not leave, and all others have to reach some safe node, with the same closure rule on
 every link. The indicators keep their definitions, with the safe nodes as the only destination, and a square's value
 is weighted by the share of its origins that have to leave.
+(f) \emph{Closure distance.} The reference fires are evaluated again with links and nodes closing at 30, 90 and
+120\,m from the fire instead of 60\,m.
 
 \paragraph{Correction of the building inputs.} The comparison in (d) was first made with fires that covered a few
 percent of the 1991 perimeter. Tracing the difference led to two errors in the inputs our fire runs gave to the
@@ -557,6 +559,32 @@ and on counting origin--exit pairs. The negative relation of $V$
 with network size remains (Spearman \fact[two]{safe_spearman_V_origin_nodes}), and so does the moderate relation
 with hazard (\fact[two]{safe_spearman_H_V}).
 
+\subsection{The closure distance sets the level, not the order}
+
+The 60\,m at which fire closes a road is an assumption. With 30, 90 and 120\,m (Table~\ref{tab:closure}) the mean
+$V$ and the residents reached by fire grow almost in proportion to the distance, by a factor of
+\fact[one]{closure_mean_V_ratio_120_to_30} between 30 and 120\,m. The order of the squares stays: the Spearman
+correlation with the 60\,m ranking is \fact[two]{closure30_spearman_with_60_m} to
+\fact[two]{closure90_spearman_with_60_m}, and at least \fact{closure30_top_23_overlap_with_60_m} of the 23 most
+vulnerable squares are the same.
+
+\begin{table}[h]
+\centering\small
+\caption{Reference fires evaluated with other closure distances (120 minutes).}
+\label{tab:closure}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Distance & Mean $V$ & Residents & Spearman & Top 23 \\
+(m) & & reached & with 60\,m & shared \\
+\midrule
+30 & \fact[three]{closure30_mean_v} & \fact[int]{closure30_residents_reached_sum} & \fact[two]{closure30_spearman_with_60_m} & \fact{closure30_top_23_overlap_with_60_m} \\
+60 & \fact[three]{safe_mean_V_local} & \fact[int]{P_people_sum_over_squares} & 1 & 23 \\
+90 & \fact[three]{closure90_mean_v} & \fact[int]{closure90_residents_reached_sum} & \fact[two]{closure90_spearman_with_60_m} & \fact{closure90_top_23_overlap_with_60_m} \\
+120 & \fact[three]{closure120_mean_v} & \fact[int]{closure120_residents_reached_sum} & \fact[two]{closure120_spearman_with_60_m} & \fact{closure120_top_23_overlap_with_60_m} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{fig12_safe_destinations.png}
@@ -585,8 +613,8 @@ It is not an evacuation time, a measure of congestion, a casualty estimate or an
 conditional on ignition and are not fought; every square is ignited by construction, so nothing here is a
 probability. Set against the 1991 fire they reach a plausible extent but far too slowly in the first hour, so the
 closure times are optimistic. Urban cells without a building do not burn, the wind is uniform, and the fuels are
-those of 2024. The 60\,m closure rule is a geometric proxy, and results that depend on it (the 30\,m clearing in
-particular) are not identified. In the main design routing stops at the square boundary; the regional variant with
+those of 2024. The 60\,m closure rule is a geometric proxy: every level scales with the distance, and results that
+hinge on it (the 30\,m clearing in particular) are not identified. In the main design routing stops at the square boundary; the regional variant with
 safe destinations gives a similar ranking, but neither represents capacity where it binds, on the routes out of the
 hills. Exposure counts residences, not where people are. The class counts depend on the threshold rule.
 
@@ -595,8 +623,8 @@ destinations, where queues form, with departures spread in time; (2) give vegeta
 urban cells a fuel from canopy and imperviousness data and the fire a terrain-adjusted, time-varying wind, scoring
 each addition against the 1991 record, including the progression maps of the official reviews, without tuning to it;
 (3) repeat the fire comparison on a second event with time-stamped observations, the 2018 Camp Fire
-\cite{nist2023}; and (4) vary the closure distance and the snapshot interval, and add random-corridor controls under
-the four indicators.
+\cite{nist2023}; and (4) tie the closure of a road to fire intensity instead of a fixed distance, shorten the
+snapshot interval, and add random-corridor controls under the four indicators.
 
 \paragraph{Contributions.} \textit{[To be completed by the team: one line on what each member did.]}
 

@@ -46,14 +46,14 @@ def closure(flat, lookup, horizon):
     return result
 
 
-def load_context(root, gateways_path, population_path):
+def load_context(root, gateways_path, population_path, contacts_path=None):
     """Road network, contact index, exits and origin populations shared by all squares."""
     with population_path.open() as f:
         populations = {}
         for row in csv.DictReader(f):
             populations.setdefault(row["grid_id"], []).append((int(row["node_id"]), float(row["population"])))
     gateways = {r["grid_id"]: r["exits"] for r in json.loads(gateways_path.read_text())}
-    idx = load_road_exposure_index(root / "roads/fire_contacts_60m.npz")
+    idx = load_road_exposure_index(contacts_path or root / "roads/fire_contacts_60m.npz")
     roads = gpd.read_file(root / "roads/osm_drive_5km.gpkg", layer="edges",
                           ignore_geometry=True).set_index(["u", "v", "key"]).loc[list(idx.edge_ids)]
     velocity = roads.maxspeed.map(speed)
@@ -165,6 +165,7 @@ def main():
     p.add_argument("--resample-missing", action="store_true")
     p.add_argument("--protect", type=Path, help='JSON {"square": [[osm_u, osm_v], ...]}')
     p.add_argument("--protect-nodes", action="store_true")
+    p.add_argument("--contacts", type=Path, help="contact index for another closure distance (build_contact_index.py); default 60 m")
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
 
@@ -176,7 +177,7 @@ def main():
     wanted = set(args.grids.split(",")) if args.grids else None
     protected = json.loads(args.protect.read_text()) if args.protect else {}
     args.out.mkdir(parents=True, exist_ok=True)
-    ctx = load_context(root, args.gateways, args.population)
+    ctx = load_context(root, args.gateways, args.population, args.contacts)
 
     # Same reuse rule and random stream as V4: squares with fewer than 32 ignitions reuse complete pairs.
     files = {}

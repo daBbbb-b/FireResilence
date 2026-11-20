@@ -1656,7 +1656,42 @@ safe_table.round(3)
 # counts residents who can still get out, not origin–exit pairs.
 
 # %% [markdown]
-# ## 14. Register of numbers quoted in the paper
+# ## 14. How much depends on the 60 m closure distance?
+#
+# A link or node closes when fire arrives within 60 m of it. The distance is an assumption. The contact index was
+# rebuilt for 30, 90 and 120 m (`paper_draft/extensions/build_contact_index.py`; the rebuilt 60 m index is
+# byte-identical to the V4 file) and the reference fires were evaluated again (`extended_egress.py --contacts`).
+
+# %%
+rows = [{"closure distance (m)": 60, "mean V": scores.V.mean(), "Spearman with 60 m": 1.0, "top-23 overlap with 60 m": 23,
+         "squares keeping their class": 1.0, "residents reached (sum)": scores.P_people.sum(),
+         "residents without a safe route (sum)": unsafe_after.sum()}]
+for metres in (30, 90, 120):
+    table = pd.read_csv(EXT / f"closure{metres}_fires.csv")
+    v = square_V(table, 120)
+    reached = table.groupby("grid_id").pop_closed.mean()
+    stranded = (table.pop_unsafe - table.pop_unsafe_at_0).groupby(table.grid_id).mean()
+    both_defined = defined & v.notna()
+    row = {"closure distance (m)": metres, "mean V": v.mean(),
+           "Spearman with 60 m": spearmanr(v[both_defined], scores.V[both_defined])[0],
+           "top-23 overlap with 60 m": len(set(v.nlargest(23).index) & set(scores.V.nlargest(23).index)),
+           "squares keeping their class": float((classes_from(v, reached) == scores.class_code)[both_defined].mean()),
+           "residents reached (sum)": reached.sum(), "residents without a safe route (sum)": stranded.sum()}
+    rows.append(row)
+    for key, value in row.items():
+        if key != "closure distance (m)":
+            fact(f"closure{metres}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"corrected_results/closure{metres}_fires.csv")
+closure_table = pd.DataFrame(rows).set_index("closure distance (m)").sort_index()
+fact("closure_mean_V_ratio_120_to_30", float(closure_table.loc[120, "mean V"] / closure_table.loc[30, "mean V"]), "mean V at 120 m over mean V at 30 m")
+closure_table.round(3)
+
+# %% [markdown]
+# The level of every result scales with the closure distance: mean V and the residents reached grow about fourfold
+# from 30 m to 120 m. The order of the squares does not: the Spearman correlation with the 60 m ranking stays above
+# 0.9 and 20 or 21 of the 23 most vulnerable squares are the same.
+
+# %% [markdown]
+# ## 15. Register of numbers quoted in the paper
 
 # %%
 def tex_forms(value):

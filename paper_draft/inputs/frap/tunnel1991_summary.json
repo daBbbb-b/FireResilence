@@ -1,0 +1,61 @@
+{
+  "anchor_epsg26910_x": 568423.624683254,
+  "anchor_epsg26910_y": 4190689.7690832443,
+  "anchor_frozen": {
+    "address_input": "7151 Buckingham Boulevard, Oakland, California, USA",
+    "candidate_count": 1,
+    "historical_location_role": "Proxy geocoded 7151 Buckingham Boulevard vicinity, not a surveyed October 1991 ignition",
+    "latitude": 37.8611066,
+    "longitude": -122.2221347,
+    "not_a_fire_validation": true,
+    "original_crs_epsg": 4326,
+    "osm_place_id_at_retrieval": 323388792,
+    "prior_failed_source": {
+      "match_count": 0,
+      "provider": "US Census Geocoder",
+      "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=7151%20Buckingham%20Blvd%2C%20Oakland%2C%20CA&benchmark=Public_AR_Current&format=json"
+    },
+    "protocol": "METHOD-008",
+    "reproducibility": "Frozen input from an at-the-time unique public building geocoder result; do not re-geocode to tune overlap. OSM data under ODbL 1.0.",
+    "retrieved_utc_date": "2026-11-01",
+    "source_class": "building",
+    "source_display_name": "7151, Buckingham Boulevard, Oakland, Alameda County, California, 94618, United States",
+    "source_provider": "OpenStreetMap Nominatim search",
+    "source_query_url": "https://nominatim.openstreetmap.org/search?street=7151%20Buckingham%20Boulevard&city=Oakland&state=California&country=USA&format=json&addressdetails=1&limit=5",
+    "source_type": "yes"
+  },
+  "available": true,
+  "case_rows": 21,
+  "caveat": "1991 final FRAP polygon with unknown collection method and administrative October 22 alarm date; 2024 wildland surface fire omits 1991 ember/structures. No time-calibrated or observed road/evacuation comparison.",
+  "historical_source_to_centroid_bearing_deg": 196.75589749429764,
+  "ignition": {
+    "anchor_displacement_m": 4.96343138789871,
+    "available": true,
+    "col": 596,
+    "distance_to_final_perimeter_m": 0.0,
+    "row": 333,
+    "x_center_m": 568425.0,
+    "y_center_m": 4190685.0
+  },
+  "method": "METHOD-008",
+  "original_frap_alarm_date_is_not_fire_clock": true,
+  "perimeter_2024_nontraversable_class_cells": 4076,
+  "perimeter_nontraversable_class_counts": {
+    "91": 4024,
+    "92": 0,
+    "93": 0,
+    "98": 48,
+    "99": 4
+  },
+  "perimeter_traversable_and_dem_cells": 3212,
+  "perimeter_traversable_fraction": 0.4407244785949506,
+  "primary_case_iou": 0.031558726673984634,
+  "primary_gross_discordance": true,
+  "raster_minus_vector_perimeter_km2": -0.003356434765019678,
+  "raster_perimeter_cells_outside_model_domain": 0,
+  "raster_perimeter_cells_within_model_domain": 7288,
+  "raster_perimeter_km2": 6.5592,
+  "retained_source_fuel_vintage": "LF2024 FBFM40",
+  "vector_final_perimeter_km2": 6.562556434765019,
+  "wall_seconds": 7.71242159997928
+}

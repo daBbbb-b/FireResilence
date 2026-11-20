@@ -20,6 +20,10 @@
 # | `paper_draft/inputs/mitigation/heldout_fires_by_radius.csv` | held-out fires of the road-protection and fuel-clearing experiment |
 # | `contrib_priority_mitigation/fire_results/targets.csv` | the 22 target squares of that experiment |
 # | `paper_draft/inputs/legacy_clustering/cluster_results.csv` | earlier K-means result on the previous indicator set (branch `gcliu/vulnerability-analysis`) |
+# | `paper_draft/corrected_results/` | the same tables recomputed from the fires rerun with corrected building inputs (`FIRESET = "corrected"`, the default): per-snapshot indicators in `snapshots/`, per-fire summaries of the 120- and 240-minute, 45 mph, gusty-wind, cross-boundary, regional and intervention runs, and the 1991 Tunnel Fire comparisons |
+# | `paper_draft/extension_results/*.csv` | per-fire summaries from the fires before the correction (used for the before/after comparison in section 11) and the evaluation of the mapped historical perimeters |
+# | `paper_draft/inputs/regional/ignition_manifest.json` | ignition design of the earlier regional panel (research repository, Line A) |
+# | `paper_draft/inputs/frap/` | CAL FIRE FRAP perimeters that intersect the study area, and the 1991 Tunnel Fire proxy ignition |
 #
 # **Outputs.** `paper_figures/fig*.png` and `paper_draft/RESULTS_FACTS.csv` (one row per number quoted in the paper).
 #
@@ -44,10 +48,16 @@ from sklearn.metrics import silhouette_score, adjusted_rand_score
 ROOT = Path.cwd()
 if ROOT.name == "notebooks":
     ROOT = ROOT.parent
+# "corrected": fires rerun on 2026-11-19 with the corrected building inputs (paper_draft/extensions/corrected_inputs.py).
+# "v4": the fires behind experiment_v4 and the first extension runs, in which no building could spread fire.
+FIRESET = "corrected"
 V4 = ROOT / "experiment_v4" / "output"
 RES = V4 / "strict_local_v2_resampled"
 PROFILE = RES / "square_profile"
 DRAFT = ROOT / "paper_draft"
+EXT_V4 = DRAFT / "extension_results"
+EXT = DRAFT / "corrected_results" if FIRESET == "corrected" else EXT_V4
+SNAPSHOTS = EXT / "snapshots" if FIRESET == "corrected" else RES
 FIGDIR = ROOT / "paper_figures"
 FIGDIR.mkdir(exist_ok=True)
 
@@ -81,8 +91,9 @@ def fact(key, value, source):
 # evaluated every 10 minutes. This section counts what the tables contain.
 
 # %%
-fires = pd.concat([pd.read_csv(p) for p in sorted(RES.glob("G1500_*.csv"))], ignore_index=True)
+fires = pd.concat([pd.read_csv(p) for p in sorted(SNAPSHOTS.glob("G1500_*.csv"))], ignore_index=True)
 fires = fires.sort_values(["grid_id", "ignition_rank", "wind", "minute"]).reset_index(drop=True)
+fact("fire_set", FIRESET, "corrected building inputs, or the fires of experiment_v4")
 squares = sorted(fires.grid_id.unique())
 draws = pd.read_csv(RES / "ignition_draws.csv")
 missing = pd.read_csv(RES / "missing_fires.csv")
@@ -148,11 +159,15 @@ auc = pd.DataFrame(
     {m: curves[m].unstack("minute").apply(lambda row: np.trapezoid(row.to_numpy(), x=MINUTES) / 120, axis=1)
      for m in METRICS})
 stored_auc = pd.read_csv(RES / "square_auc.csv").set_index("grid_id")
-assert np.allclose(auc, stored_auc[METRICS], equal_nan=True), "AUC differs from square_auc.csv"
+if FIRESET == "v4":
+    assert np.allclose(auc, stored_auc[METRICS], equal_nan=True), "AUC differs from square_auc.csv"
 
-indicators = pd.read_csv(PROFILE / "square_indicators.csv").set_index("grid_id")
-exposure_by_fire = pd.read_csv(PROFILE / "exposed_population_by_fire.csv")
-EXT = DRAFT / "extension_results"
+indicators = pd.read_csv(PROFILE / "square_indicators.csv").set_index("grid_id")      # hazard: independent of the fires
+if FIRESET == "v4":
+    exposure_by_fire = pd.read_csv(PROFILE / "exposed_population_by_fire.csv")
+else:                                                                                 # same computation, corrected fires
+    exposure_by_fire = pd.read_csv(EXT / "exposure_ref240.csv").query("horizon == 120").rename(
+        columns={"exposed_population": "exposed_population_120", "burned_area_m2": "burned_area_m2_120"})
 fire_table = pd.read_csv(EXT / "reference120_fires.csv").sort_values(["grid_id", "ignition_rank", "wind"])
 per_square = fire_table.groupby("grid_id")[METRICS + ["pop_total", "pop_closed", "pop_unsafe", "pop_unsafe_at_0"]].mean()
 assert np.allclose(per_square[METRICS], auc, equal_nan=True), "extension run differs from the V4 indicators"
@@ -178,9 +193,10 @@ stored = pd.read_csv(PROFILE / "square_composite_scores.csv").set_index("grid_id
 P_burn_normalised = scores.P_burn / scores.P_burn.max()
 v4_high_P = P_burn_normalised >= P_burn_normalised.mean()
 v4_code = (4 * high.H + 2 * v4_high_P + 1 * high.V).where(defined)
-assert np.allclose(scores.V, stored.vulnerability, equal_nan=True)
-assert np.allclose(P_burn_normalised, stored.exposure_normalized)
-assert (v4_code.dropna().astype(int) == stored["class"].dropna().astype(int)).all()
+if FIRESET == "v4":
+    assert np.allclose(scores.V, stored.vulnerability, equal_nan=True)
+    assert np.allclose(P_burn_normalised, stored.exposure_normalized)
+    assert (v4_code.dropna().astype(int) == stored["class"].dropna().astype(int)).all()
 scores["class_label_v4"] = (high.H.map({True: "H", False: "L"}) + v4_high_P.map({True: "H", False: "L"})
                             + high.V.map({True: "H", False: "L"})).where(defined)
 for label, count in scores.class_label_v4.value_counts().items():
@@ -320,7 +336,7 @@ for ax, m in zip(axs, METRICS):
     ax.set_xlabel("Minutes after ignition")
     ax.grid(alpha=0.25, linewidth=0.5)
 axs[0].set_ylabel("Share retained")
-axs[0].set_ylim(0.78, 1.005)
+axs[0].set_ylim(0.72, 1.005)
 axs[0].legend(handles=[
     Line2D([], [], color=BLACK, linewidth=1.6, label="all squares, mean"),
     Patch(color=GREY, alpha=0.35, label="all squares, 10–90%"),
@@ -517,12 +533,13 @@ def stability_by_sample_size(pair_array, p_max, p_threshold):
 
 # Check: with the V4 exposure definition the stored V4 stability tables are reproduced exactly.
 check, check_class = stability_by_sample_size(pairs_v4, scores.P_burn.max(), P_burn_normalised.mean())
-stored_stability = pd.read_csv(PROFILE / "bootstrap_indicator_stability.csv")
-merged = check.merge(stored_stability, on=["metric", "fires"], suffixes=("", "_stored"))
-assert len(merged) == len(stored_stability)
-assert np.allclose(merged.spearman_p10, merged.spearman_p10_stored) and np.allclose(merged.jaccard_p10, merged.jaccard_p10_stored)
-stored_class = pd.read_csv(PROFILE / "bootstrap_class_stability.csv")
-assert np.allclose(check_class.agreement_p10, stored_class.agreement_p10)
+if FIRESET == "v4":
+    stored_stability = pd.read_csv(PROFILE / "bootstrap_indicator_stability.csv")
+    merged = check.merge(stored_stability, on=["metric", "fires"], suffixes=("", "_stored"))
+    assert len(merged) == len(stored_stability)
+    assert np.allclose(merged.spearman_p10, merged.spearman_p10_stored) and np.allclose(merged.jaccard_p10, merged.jaccard_p10_stored)
+    stored_class = pd.read_csv(PROFILE / "bootstrap_class_stability.csv")
+    assert np.allclose(check_class.agreement_p10, stored_class.agreement_p10)
 
 # Reported: the same test with the exposure definition used in this paper.
 stability, class_stability = stability_by_sample_size(pairs, P_MAX, thresholds.P)
@@ -778,26 +795,37 @@ mitigation.round(2)
 
 # %%
 V4_OPTIONS =["A", "A-arc", "B60", "B30"]
-v4_fires = pd.concat([pd.read_csv(EXT / f"mitigation_{o}_fires.csv").assign(option=o) for o in ["baseline"] + V4_OPTIONS],
-                     ignore_index=True)
-v4_fires["V"] = 1 - v4_fires[METRICS].mean(axis=1)
-v4_fires["residents"] = v4_fires.pop_unsafe - v4_fires.pop_unsafe_at_0       # residents who lost every safe route
 
-rows = []
-for set_name, members in TARGET_SETS.items():
-    sub = v4_fires[v4_fires.grid_id.isin(members)]
-    base = sub[sub.option == "baseline"].groupby("grid_id")[["V", "residents"]].mean()
-    for option in V4_OPTIONS:
-        effect, low, high_ = paired_effect(sub, option, "V")
-        after = sub[sub.option == option].groupby("grid_id")[["V", "residents"]].mean()
-        rows.append({"squares": set_name, "option": option, "baseline V x100": 100 * base.V.mean(),
-                     "reduction of V x100": effect, "low": low, "high": high_,
-                     "share of V removed": effect / (100 * base.V.mean()),
-                     "baseline residents without safe route": base.residents.sum(),
-                     "residents regaining a safe route": (base.residents - after.residents).sum(),
-                     "share of residents": (base.residents - after.residents).sum() / base.residents.sum()})
-mitigation_v4 = pd.DataFrame(rows).set_index(["squares", "option"])
+
+def indicator_mitigation(folder):
+    table = pd.concat([pd.read_csv(folder / f"mitigation_{o}_fires.csv").assign(option=o) for o in ["baseline"] + V4_OPTIONS],
+                      ignore_index=True)
+    table["V"] = 1 - table[METRICS].mean(axis=1)
+    table["residents"] = table.pop_unsafe - table.pop_unsafe_at_0       # residents who lost every safe route
+    rows = []
+    for set_name, members in TARGET_SETS.items():
+        sub = table[table.grid_id.isin(members)]
+        base = sub[sub.option == "baseline"].groupby("grid_id")[["V", "residents"]].mean()
+        for option in V4_OPTIONS:
+            effect, low, high_ = paired_effect(sub, option, "V")
+            after = sub[sub.option == option].groupby("grid_id")[["V", "residents"]].mean()
+            rows.append({"squares": set_name, "option": option, "baseline V x100": 100 * base.V.mean(),
+                         "reduction of V x100": effect, "low": low, "high": high_,
+                         "share of V removed": effect / (100 * base.V.mean()),
+                         "share low": low / (100 * base.V.mean()), "share high": high_ / (100 * base.V.mean()),
+                         "baseline residents without safe route": base.residents.sum(),
+                         "residents regaining a safe route": (base.residents - after.residents).sum(),
+                         "share of residents": (base.residents - after.residents).sum() / base.residents.sum()})
+    return pd.DataFrame(rows).set_index(["squares", "option"])
+
+
+mitigation_v4 = indicator_mitigation(EXT)
 union_v4 = mitigation_v4.loc["all 22 squares"]
+union_v4_before = indicator_mitigation(EXT_V4).loc["all 22 squares"]      # same experiment with the fires before the correction
+for option in V4_OPTIONS:
+    fact(f"mitigation_before_{option}_share_of_V_removed_22", float(union_v4_before.loc[option, "share of V removed"]), "fires before the correction")
+    fact(f"mitigation_before_{option}_share_of_residents_22", float(union_v4_before.loc[option, "share of residents"]), "fires before the correction")
+    fact(f"mitigation_v4_{option}_share_of_V_ci_22", f"{100 * union_v4.loc[option, 'share low']:.0f}-{100 * union_v4.loc[option, 'share high']:.0f}", "bootstrap over ignitions, percent")
 fact("mitigation_v4_baseline_V_22", float(union_v4["baseline V x100"].iloc[0] / 100), "extension_results/mitigation_baseline_fires.csv")
 fact("mitigation_v4_baseline_residents_22", float(union_v4["baseline residents without safe route"].iloc[0]), "extension_results/mitigation_baseline_fires.csv")
 for option in V4_OPTIONS:
@@ -813,57 +841,45 @@ mitigation_v4.round(3)
 OPTION_STYLE = {"A": ("10 chosen corridors\n+ their junctions", BLUE, ""), "A-arc": ("10 chosen corridors,\nroads only", BLUE, "///"),
                 "A-random": ("10 random corridors\n+ their junctions", GREY, ""), "A-random-arc": ("10 random corridors,\nroads only", GREY, "///"),
                 "B60": ("Clear fuel within 60 m", GREEN, ""), "B30": ("Clear fuel within 30 m", GREEN, "///")}
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained", width_ratios=[1.1, 1.1, 0.9])
-y = np.arange(len(OPTIONS))[::-1]
-ax = axs[0]
-for position, option in zip(y, OPTIONS):
-    row = union.loc[option]
-    label, colour, hatch = OPTION_STYLE[option]
-    ax.barh(position, row["reduction pp"], color=colour if not hatch else "white", edgecolor=colour, hatch=hatch, linewidth=1)
-    ax.errorbar(row["reduction pp"], position, xerr=[[row["reduction pp"] - row["low"]], [row["high"] - row["reduction pp"]]],
-                color=BLACK, linewidth=0.9, capsize=2)
-ax.set_yticks(y, [OPTION_STYLE[o][0] for o in OPTIONS], fontsize=7)
-ax.axvline(union["baseline loss %"].iloc[0], color=RED, linewidth=0.9, linestyle="--")
-ax.text(union["baseline loss %"].iloc[0] - 0.15, y[-1] - 0.45, "loss without intervention", color=RED, fontsize=6.5,
-        rotation=90, ha="right", va="bottom")
-ax.set_xlabel("Loss reduction (pp)"); ax.set_title("(a) Road nodes", loc="left")
-
-ax = axs[1]   # share of the baseline removed, under three ways of measuring the loss
-measures_shown = [
-    ("road nodes", GREY, (union["reduction pp"] / union["baseline loss %"]).reindex(V4_OPTIONS)),
-    ("V (four indicators)", BLACK, union_v4["share of V removed"].reindex(V4_OPTIONS)),
-    ("residents", ORANGE, union_v4["share of residents"].reindex(V4_OPTIONS)),
-]
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained", width_ratios=[1.15, 1.0, 0.9])
 positions = np.arange(len(V4_OPTIONS))[::-1]
-for k, (label, colour, values) in enumerate(measures_shown):
-    ax.barh(positions + 0.26 * (1 - k), 100 * values.to_numpy(), height=0.24, color=colour, label=label)
-ax.set_yticks(positions, ["corridors\n+ junctions", "corridors,\nroads only", "clear 60 m", "clear 30 m"], fontsize=7)
-ax.set_xlabel("Share of baseline loss removed (%)"); ax.set_xlim(0, 100)
-ax.legend(frameon=False, fontsize=6.5, loc="lower right")
-ax.set_title("(b) Three loss measures", loc="left")
+for ax, column, title, xlabel in [(axs[0], "share of V removed", "(a) Vulnerability V", "Share of V removed (%)"),
+                                  (axs[1], "share of residents", "(b) Residents", "Share regaining a safe route (%)")]:
+    for position, option in zip(positions, V4_OPTIONS):
+        label, colour, hatch = OPTION_STYLE[option]
+        value = 100 * union_v4.loc[option, column]
+        ax.barh(position, value, color=colour if not hatch else "white", edgecolor=colour, hatch=hatch, linewidth=1)
+        if column == "share of V removed":
+            ax.errorbar(value, position, xerr=[[value - 100 * union_v4.loc[option, "share low"]],
+                                               [100 * union_v4.loc[option, "share high"] - value]],
+                        color=BLACK, linewidth=0.9, capsize=2)
+        ax.plot(100 * union_v4_before.loc[option, column], position, marker="D", color=BLACK, markersize=4,
+                markerfacecolor="white", linestyle="")
+    ax.set_xlim(0, 100); ax.set_xlabel(xlabel); ax.set_title(title, loc="left")
+    ax.set_yticks(positions, [OPTION_STYLE[o][0] for o in V4_OPTIONS] if ax is axs[0] else [], fontsize=7)
+axs[1].legend(handles=[Line2D([], [], marker="D", color=BLACK, markerfacecolor="white", linestyle="", markersize=4,
+                              label="fires before\nthe correction")], frameon=False, fontsize=6.5, loc="lower right")
 
 ax = axs[2]
 for option, colour, marker, style, label in [("A-arc", BLUE, "o", "-", "roads only"), ("B60", GREEN, "s", "-", "clear 60 m"),
                                              ("B30", GREEN, "s", ":", "clear 30 m")]:
     ax.plot(by_radius.columns, by_radius.loc[option], color=colour, marker=marker, markersize=4, linestyle=style, label=label)
 ax.set_xticks([30, 60, 90, 120]); ax.set_xlabel("Contact distance (m)")
-ax.set_ylabel("Loss reduction (pp)"); ax.set_ylim(0, None); ax.grid(alpha=0.25, linewidth=0.5)
-ax.legend(frameon=False, fontsize=6.5, loc="upper right"); ax.set_title("(c) Sensitivity", loc="left")
+ax.set_ylabel("Reduction of road nodes lost (pp)"); ax.set_ylim(0, None); ax.grid(alpha=0.25, linewidth=0.5)
+ax.legend(frameon=False, fontsize=6.5, loc="upper right"); ax.set_title("(c) Earlier fires", loc="left")
 fig.savefig(FIGDIR / "fig6_mitigation.png")
 plt.show()
 by_radius.round(2)
 
 # %% [markdown]
 # **Figure 6.** Effect of idealised interventions in the 22 target squares, measured on fires that were not used to
-# choose the corridors. (a) Reduction of the loss (share of road nodes burned or cut off from every exit within 120
-# minutes) with 95% bootstrap intervals; the dashed line is the loss without intervention. Filled bars protect
+# choose the corridors (120 minutes, corrected fires). (a) Share of the vulnerability V removed, with 95% bootstrap
+# intervals over ignitions. (b) Share of the residents left without a safe route who regain one. Filled bars protect
 # corridors together with their end junctions or clear a 60 m band; hatched bars protect the road only or clear a
-# 30 m band. (b) Share of the baseline loss removed under three measures: road nodes lost, the vulnerability V built
-# from the four egress indicators, and residents left without a safe route. (c) Dependence on the assumed distance
-# at which fire closes a road. Most of the benefit of "protecting a corridor" comes from keeping its end junctions,
-# which are themselves origins, from burning; protecting the road alone removes between a tenth and a third of the
-# loss, depending on the measure. Fuel clearing works when the cleared band is at least as wide as the contact
-# distance.
+# 30 m band; diamonds give the same quantity for the fires simulated before the building inputs were corrected.
+# (c) The node-loss experiment of the team's ELMFIRE line (fires before the correction): dependence on the assumed
+# distance at which fire closes a road. Protecting the road alone removes about a quarter of V and almost none of
+# the residents' loss; a 60 m cleared band removes about half of both, and a 30 m band almost nothing.
 
 # %% [markdown]
 # ### Where do the target squares fall in the eight classes?
@@ -920,7 +936,647 @@ fact("share_cut_off_among_unsafe", float(cut_off / exposure["without a safe rout
 exposure_table.round(2)
 
 # %% [markdown]
-# ## 7. Register of numbers quoted in the paper
+# ## 7. Longer fires and a stronger wind
+#
+# The same ignitions were simulated again for 240 minutes, under the two reference winds and under a 45 mph Diablo
+# wind (same direction as the 25 mph reference Diablo). `extended_egress.py` evaluated them with the V4 networks;
+# `summarize_fires.py` reduced them to one row per square, fire sample and horizon (normalised AUC over 0–120,
+# 0–180 and 0–240 minutes). V at 120 minutes from the 240-minute fires is compared with the main result first.
+
+# %%
+def square_V(table, horizon, winds=None):
+    part = table[table.horizon == horizon]
+    if winds is not None:
+        part = part[part.wind.isin(winds)]
+    return 1 - part.groupby("grid_id")[METRICS].mean().mean(axis=1, skipna=False)
+
+
+def classes_from(V, P):
+    """Eight classes with the hazard of the main analysis and the given V and P (high = at or above the mean)."""
+    hp = (P / P.max()) >= (P / P.max()).mean()
+    hv = V >= V.mean()
+    return (4 * high.H + 2 * hp + 1 * hv).where(defined)
+
+
+long_fires = pd.read_csv(EXT / "ref240_fires.csv")
+strong_fires = pd.read_csv(EXT / "extreme240_fires.csv")
+HORIZONS = [120, 180, 240]
+V_h = pd.DataFrame({h: square_V(long_fires, h) for h in HORIZONS})
+P_h = pd.DataFrame({h: long_fires[long_fires.horizon == h].groupby("grid_id").pop_closed.mean() for h in HORIZONS})
+fact("long_fires_V120_max_abs_difference", float((V_h[120] - scores.V).abs().max()),
+     "V at 120 min from the 240-minute fires against the main V (fires rerun with a later stop time)")
+class_h = pd.DataFrame({h: classes_from(V_h[h], P_h[h]) for h in HORIZONS})
+horizon_rows = []
+for h in HORIZONS:
+    row = {"horizon (min)": h, "median V": V_h[h].median(), "largest V": V_h[h].max(),
+           "Spearman with V at 120": spearmanr(V_h[120][defined], V_h[h][defined])[0],
+           "top-23 overlap with 120": len(set(V_h[120].nlargest(23).index) & set(V_h[h].nlargest(23).index)),
+           "squares keeping their class": float((class_h[h] == class_h[120])[defined].mean()),
+           "residents reached by fire (sum)": P_h[h].sum()}
+    horizon_rows.append(row)
+    for key, value in row.items():
+        if key != "horizon (min)":
+            fact(f"horizon{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "extension_results/ref240_fires.csv")
+horizon_table = pd.DataFrame(horizon_rows).set_index("horizon (min)")
+
+wind_rows = []
+for h in (120, 240):
+    v25, v45 = square_V(long_fires, h, ["diablo"]), square_V(strong_fires, h, ["diablo_extreme"])
+    row = {"horizon (min)": h, "mean V, 25 mph": v25.mean(), "mean V, 45 mph": v45.mean(),
+           "median ratio 45/25": float((v45 / v25)[v25 > 0].median()),
+           "Spearman 25 vs 45 mph": spearmanr(v25[defined], v45[defined])[0],
+           "top-23 overlap": len(set(v25.nlargest(23).index) & set(v45.nlargest(23).index))}
+    wind_rows.append(row)
+    for key, value in row.items():
+        if key != "horizon (min)":
+            fact(f"wind45_h{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "extension_results/extreme240_fires.csv")
+wind_table = pd.DataFrame(wind_rows).set_index("horizon (min)")
+display(horizon_table.round(3))
+wind_table.round(3)
+
+# %% [markdown]
+# ### Each reference wind on its own, and gusty instead of steady wind
+#
+# V averages 32 fires under the Diablo wind and 32 under the onshore wind. The onshore profile keeps the dry fuel of
+# the Diablo profile and, like every fire here, is not fought; under it a fire in a built-up area spreads slowly in
+# all directions. The first table shows what each wind contributes. The second repeats the reference fires with the
+# wind fluctuations of ELMFIRE's validation cases (direction ±15 %, speed ±10 %, redrawn every 30 seconds, one
+# seeded realisation per fire) instead of a steady wind.
+
+# %%
+rows = []
+V_by_wind = {w: square_V(long_fires, 120, [w]) for w in ("diablo", "onshore")}
+P_by_wind = {w: long_fires[(long_fires.horizon == 120) & (long_fires.wind == w)].groupby("grid_id").pop_closed.mean()
+             for w in ("diablo", "onshore")}
+for w in ("diablo", "onshore"):
+    row = {"wind": w, "mean V": V_by_wind[w].mean(), "median V": V_by_wind[w].median(),
+           "Spearman with V (both winds)": spearmanr(V_by_wind[w][defined], scores.V[defined])[0],
+           "top-23 overlap with V": len(set(V_by_wind[w].nlargest(23).index) & set(scores.V.nlargest(23).index)),
+           "squares keeping their class": float((classes_from(V_by_wind[w], P_by_wind[w]) == scores.class_code)[defined].mean()),
+           "residents reached (sum)": P_by_wind[w].sum()}
+    rows.append(row)
+    for key, value in row.items():
+        if key != "wind":
+            fact(f"bywind_{w}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "reference120 fires of one wind")
+fact("bywind_spearman_diablo_onshore", float(spearmanr(V_by_wind["diablo"][defined], V_by_wind["onshore"][defined])[0]),
+     "V from Diablo fires against V from onshore fires")
+by_wind_table = pd.DataFrame(rows).set_index("wind")
+
+gusty = pd.read_csv(EXT / "fluct240_fires.csv") if (EXT / "fluct240_fires.csv").is_file() else None
+if gusty is not None:
+    rows = []
+    for h in (120, 240):
+        vs, vg = square_V(long_fires, h), square_V(gusty, h)
+        ps = long_fires[long_fires.horizon == h].groupby("grid_id").pop_closed.mean()
+        pg = gusty[gusty.horizon == h].groupby("grid_id").pop_closed.mean()
+        row = {"horizon (min)": h, "mean V, steady": vs.mean(), "mean V, gusty": vg.mean(),
+               "Spearman steady vs gusty": spearmanr(vs[defined], vg[defined])[0],
+               "top-23 overlap": len(set(vs.nlargest(23).index) & set(vg.nlargest(23).index)),
+               "squares keeping their class": float((classes_from(vg, pg) == classes_from(vs, ps))[defined].mean()),
+               "residents reached, steady": ps.sum(), "residents reached, gusty": pg.sum()}
+        rows.append(row)
+        for key, value in row.items():
+            if key != "horizon (min)":
+                fact(f"gusty_h{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "corrected_results/fluct240_fires.csv")
+    display(pd.DataFrame(rows).set_index("horizon (min)").round(3))
+by_wind_table.round(3)
+
+# %% [markdown]
+# ### Figure 7: rankings under longer fires and a stronger wind
+
+# %%
+v25_240, v45_240 = square_V(long_fires, 240, ["diablo"]), square_V(strong_fires, 240, ["diablo_extreme"])
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.1), layout="constrained")
+ax = axs[0]
+ax.scatter(V_h[120], V_h[180], s=10, color=SKY, label="180 min", zorder=3)
+ax.scatter(V_h[120], V_h[240], s=10, color=BLUE, label="240 min", zorder=3)
+lim = float(np.nanmax(V_h.to_numpy())) * 1.05
+ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--", label="equal")
+ax.set_xlabel("V over the first 120 minutes"); ax.set_ylabel("V over a longer horizon")
+ax.set_title("(a) Longer fires, reference winds", loc="left"); ax.legend(frameon=False, loc="upper left")
+ax.grid(alpha=0.25, linewidth=0.5)
+ax = axs[1]
+ax.scatter(v25_240, v45_240, s=10, color=RED, zorder=3)
+lim = float(np.nanmax(np.r_[v25_240.to_numpy(), v45_240.to_numpy()])) * 1.05
+ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
+ax.set_xlabel("V, Diablo 25 mph (240 min)"); ax.set_ylabel("V, Diablo 45 mph (240 min)")
+ax.set_title("(b) Stronger Diablo wind", loc="left"); ax.grid(alpha=0.25, linewidth=0.5)
+fig.savefig(FIGDIR / "fig7_horizon_wind.png")
+plt.show()
+
+# %% [markdown]
+# **Figure 7.** Vulnerability V of the 111 squares (one dot per square) under (a) longer evaluation horizons and
+# (b) a 45 mph instead of a 25 mph Diablo wind, both over 240 minutes. Points above the dashed line lose more.
+# Longer fires and the stronger wind raise V but barely change which squares are most vulnerable.
+
+# %% [markdown]
+# ## 8. Fires that cross square boundaries
+#
+# V4 evaluates each fire on the roads of the square where it started, but the simulated fires spread over the whole
+# study area. `regional_egress.py` evaluates every fire on every square whose roads it reaches, with the same
+# networks and rules. For a receiving square `s` and a fire `f`, the loss is the mean over the four indicators of
+# (AUC without fire − AUC with fire). The flow from square `o` to square `s` is the mean loss in `s` over the 64 fire
+# samples of `o` (fires reused in squares with few ignition cells keep their V4 weight). Then
+#
+# - own loss of `s`: the flow from `s` to itself; it equals V minus the baseline deficit of the square (checked);
+# - imported loss of `s`: the sum of the flows from all other squares, i.e. the expected loss in `s` if one fire
+#   started in every other square under the V4 ignition design.
+#
+# The comparison of imported with own loss is therefore a statement about that design (one fire per square), not
+# about how often fires start in each square.
+
+# %%
+def flow_matrix(pairs, nofire, horizon, winds):
+    part = pairs[(pairs.horizon == horizon) & pairs.wind.isin(winds)].copy()
+    base = nofire[nofire.horizon == horizon].set_index("grid_id")
+    part["loss"] = (base.loc[part.grid_id, METRICS].to_numpy() - part[METRICS].to_numpy()).mean(axis=1)
+    weight = draws.groupby(["grid_id", "source_ignition_rank"]).size().rename("samples")
+    part = part.join(weight, on=["unit", "rank"])
+    part["weighted"] = part.loss * part.samples / (32 * len(winds))
+    flows = part.groupby(["unit", "grid_id"]).weighted.sum().unstack(fill_value=0.0)
+    return flows.reindex(index=squares, columns=squares, fill_value=0.0), base
+
+
+def split_flows(flows):
+    own = pd.Series(np.diag(flows.to_numpy()), index=squares)
+    received = flows.sum(axis=0)
+    sent = flows.sum(axis=1) - own
+    return own, received - own, sent
+
+
+spill = pd.read_csv(EXT / "spill120_pairs.csv")
+spill_nofire = pd.read_csv(EXT / "spill120_nofire.csv")
+flows120, base120 = flow_matrix(spill, spill_nofire, 120, ["diablo", "onshore"])
+own, imported, sent = split_flows(flows120)
+deficit = 1 - base120[METRICS].mean(axis=1)
+assert np.allclose(own[defined], (scores.V - deficit)[defined], atol=1e-9), "own loss differs from V"
+own, imported, sent = own.where(defined), imported.where(defined), sent.where(defined)
+received = own + imported
+share_imported = (imported / received).where(received > 0)
+V_with_spill = scores.V + imported
+fact("spill_fire_square_pairs", int(len(spill)), "extension_results/spill120_pairs.csv")
+fact("spill_fires_reaching_other_squares", int(spill.loc[spill.unit != spill.grid_id, "fire"].nunique()), "distinct fires")
+fact("spill_squares_receiving", int((imported > 0).sum()), "squares with any loss from fires started elsewhere")
+fact("spill_imported_to_own_ratio", float(imported.sum() / own.sum()), "sum over squares, 120 min, reference winds")
+fact("spill_share_imported_median", float(share_imported.median()), "squares with any loss")
+fact("spill_squares_mostly_imported", int((share_imported > 0.5).sum()), "more than half of the loss from other squares")
+fact("spill_spearman_own_total", float(spearmanr(own[defined], received[defined])[0]), "own loss against own plus imported")
+fact("spill_top23_overlap", len(set(own.nlargest(23).index) & set(received.nlargest(23).index)), "top 23 by own loss and by own plus imported")
+spill_class = classes_from(V_with_spill, scores.P_people)
+fact("spill_class_agreement", float((spill_class == scores.class_code)[defined].mean()), "class with V + imported loss against the main class")
+fact("spill_high_V_squares", int((V_with_spill >= V_with_spill.mean())[defined].sum()), "high V when imported loss is added")
+
+long_spill = pd.read_csv(EXT / "spill240_pairs.csv")
+long_spill_nofire = pd.read_csv(EXT / "spill240_nofire.csv")
+spill_rows = []
+for label, winds in [("reference winds", ["diablo", "onshore"]), ("Diablo 25 mph", ["diablo"]),
+                     ("Diablo 45 mph", ["diablo_extreme"]), ("onshore 12 mph", ["onshore"])]:
+    for h in (120, 240):
+        o, i, _ = split_flows(flow_matrix(long_spill, long_spill_nofire, h, winds)[0])
+        o, i = o.where(defined), i.where(defined)
+        spill_rows.append({"winds": label, "horizon (min)": h, "imported / own": i.sum() / o.sum(),
+                           "median share imported": (i / (o + i)).where(o + i > 0).median()})
+        key = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
+        fact(f"spill_ratio_{key}_h{h}", float(i.sum() / o.sum()), "extension_results/spill240_pairs.csv")
+spill_table = pd.DataFrame(spill_rows)
+display(share_imported.describe().round(3).to_frame("share of loss imported"))
+spill_table.round(3)
+
+# %% [markdown]
+# ### Figure 8: how much of a square's loss comes from fires started elsewhere
+
+# %%
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6), layout="constrained")
+continuous_map(axs[0], share_imported, "(a) Share of loss imported", "from fires started in other squares", cmap="viridis_r")
+ax = axs[1]
+positive = (own > 0) | (imported > 0)
+floor = 1e-5
+ax.scatter(np.maximum(own[positive], floor), np.maximum(imported[positive], floor), s=10, color=GREY, zorder=2)
+top = scores.V.nlargest(23).index
+ax.scatter(np.maximum(own.reindex(top), floor), np.maximum(imported.reindex(top), floor), s=14, color=RED, zorder=3,
+           label="23 most vulnerable (own V)")
+ax.plot([floor, 0.3], [floor, 0.3], color=GREY, linewidth=0.8, linestyle="--", label="imported = own")
+ax.set_xscale("log"); ax.set_yscale("log")
+ax.set_xlabel("Own loss (fires started in the square)"); ax.set_ylabel("Imported loss (one fire in every other square)")
+ax.set_title("(b) Own against imported loss", loc="left"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+ax.grid(alpha=0.25, linewidth=0.5)
+fig.savefig(FIGDIR / "fig8_spillover.png")
+plt.show()
+
+# %% [markdown]
+# **Figure 8.** Loss of egress from fires that started in other squares, 120 minutes, reference winds. (a) Share of
+# each square's loss (own plus imported) that comes from other squares; grey squares lose nothing. (b) Own loss
+# against imported loss on log scales (values below 10⁻⁵ drawn at 10⁻⁵); red marks the 23 squares with the highest V
+# of the main analysis. For many squares more of the loss comes from fires that started in other squares than from
+# their own; the most vulnerable squares lie near the line where the two sources are equal.
+
+# %% [markdown]
+# ## 9. Fires that start anywhere in the two cities
+#
+# The V4 design gives every square the same number of ignitions inside it. The earlier regional design of the team
+# (Line A of the research repository) instead draws ignitions anywhere: every traversable fuel cell within 1 km of
+# Berkeley or Oakland is a candidate, each city gets the same number of ignitions, in a fixed random order. We
+# simulated the first 2,048 ignitions of each city with ELMFIRE (the first 256 are the stored Line A panel) for 240
+# minutes under the two reference winds and the 45 mph Diablo wind (`build_regional_manifest.py`, `run_fires.py`),
+# and evaluated them on every square (`regional_egress.py`). The regional loss of a square is its mean loss over all
+# regional fires of a wind set, counting fires that do not reach it as zero.
+
+# %%
+regional = pd.read_csv(EXT / "regional120_pairs.csv")
+regional_nofire = pd.read_csv(EXT / "regional120_nofire.csv")
+regional_log = pd.read_csv(EXT / "regional_fires_log.csv")
+N_PER_CITY = int(regional_log.loc[regional_log.unit.str.startswith("LA_"), "rank"].max())
+fact("regional_ignitions_per_city", N_PER_CITY, "extension_results/regional_fires_log.csv")
+fact("regional_fires_simulated", int(regional_log.unit.str.startswith("LA_").sum()), "three winds")
+fact("regional_fires_failed", int((~regional_log.ok).sum()), "ELMFIRE runs that failed")
+for wind, part in regional_log[regional_log.unit.str.startswith("LA_")].groupby("wind"):
+    fact(f"regional_burned_cells_median_{wind}", float(part.reached_cells.median()), "cells reached at 240 min")
+    fact(f"regional_burned_cells_p90_{wind}", float(part.reached_cells.quantile(0.9)), "cells reached at 240 min")
+
+
+def regional_matrix(pairs, nofire, horizon, winds):
+    """Loss per square for every regional ignition (rows city/rank), summed over the winds of the set."""
+    part = pairs[(pairs.horizon == horizon) & pairs.wind.isin(winds) & pairs.unit.str.startswith("LA_")].copy()
+    base = nofire[nofire.horizon == horizon].set_index("grid_id")
+    part["loss"] = (base.loc[part.grid_id, METRICS].to_numpy() - part[METRICS].to_numpy()).mean(axis=1)
+    index = pd.MultiIndex.from_product([["LA_Berkeley", "LA_Oakland"], range(1, N_PER_CITY + 1)], names=["unit", "rank"])
+    return part.groupby(["unit", "rank", "grid_id"]).loss.sum().unstack(fill_value=0.0).reindex(
+        index=index, columns=squares, fill_value=0.0)
+
+
+REF = ["diablo", "onshore"]
+loss_ref = regional_matrix(regional, regional_nofire, 120, REF)
+R = (loss_ref.mean(axis=0) / len(REF)).where(defined)        # mean over ignitions and winds
+fact("regional_squares_positive", int((R > 0).sum()), "squares with any regional loss, 120 min, reference winds")
+fact("regional_squares_reached_share", float(((loss_ref > 0).any(axis=0))[defined].mean()), "share of squares ever losing egress")
+fact("regional_spearman_with_V", float(spearmanr(R[defined], scores.V[defined])[0]), "regional loss against own V")
+fact("regional_spearman_with_V_spill", float(spearmanr(R[defined], V_with_spill[defined])[0]), "regional loss against V plus imported")
+fact("regional_spearman_with_H", float(spearmanr(R[defined], scores.H[defined])[0]), "regional loss against hazard")
+fact("regional_top23_overlap_with_V", len(set(R.nlargest(23).index) & set(scores.V.nlargest(23).index)), "top 23")
+fact("regional_top23_share", float(R.nlargest(23).sum() / R.sum()), "share of summed regional loss in the top 23 squares")
+city_share = {u: loss_ref.loc[u].sum().sum() / loss_ref.sum().sum() for u in ("LA_Berkeley", "LA_Oakland")}
+fact("regional_loss_share_from_oakland_ignitions", float(city_share["LA_Oakland"]), "balanced 50/50 design")
+
+# Stability: resample ignitions within each city (both winds kept together) and compare with the full ranking.
+rng = np.random.default_rng(20261119)
+blocks = {u: loss_ref.loc[u].to_numpy() for u in ("LA_Berkeley", "LA_Oakland")}
+full_top = set(R.nlargest(23).index)
+stability_rows = []
+for n in (256, 512, 1024, 2048):
+    if n > N_PER_CITY:
+        continue
+    rho, jac = [], []
+    for _ in range(200):
+        sample = np.vstack([blocks[u][rng.integers(0, N_PER_CITY, n)] for u in blocks]).mean(axis=0)
+        boot = pd.Series(sample, index=squares).where(defined)
+        rho.append(spearmanr(boot[defined], R[defined])[0])
+        top_b = set(boot.nlargest(23).index)
+        jac.append(len(top_b & full_top) / len(top_b | full_top))
+    stability_rows.append({"ignitions per city": n, "Spearman p10": np.quantile(rho, 0.1),
+                           "top-23 Jaccard p10": np.quantile(jac, 0.1)})
+    fact(f"regional_stability_n{n}_spearman_p10", float(np.quantile(rho, 0.1)), "200 bootstrap draws")
+    fact(f"regional_stability_n{n}_jaccard_p10", float(np.quantile(jac, 0.1)), "200 bootstrap draws")
+regional_stability = pd.DataFrame(stability_rows).set_index("ignitions per city")
+
+loss_45 = regional_matrix(regional, regional_nofire, 120, ["diablo_extreme"])
+R45 = loss_45.mean(axis=0).where(defined)
+R25 = regional_matrix(regional, regional_nofire, 120, ["diablo"]).mean(axis=0).where(defined)
+fact("regional_wind45_to_25_ratio", float(R45.sum() / R25.sum()), "summed regional loss, Diablo 45 vs 25 mph")
+fact("regional_wind45_spearman_25", float(spearmanr(R45[defined], R25[defined])[0]), "Diablo 45 vs 25 mph")
+regional_stability.round(3)
+
+# %% [markdown]
+# ### Figure 9: where fires that start anywhere cut egress
+
+# %%
+fig, axs = plt.subplots(1, 2, figsize=(7.2, 3.6), layout="constrained", gridspec_kw={"width_ratios": [1.25, 1]})
+continuous_map(axs[0], R.where(R > 0), "(a) Regional loss", "mean loss per regional fire", cmap="cividis_r")
+ax = axs[1]
+ax.scatter(scores.V[defined], R[defined], s=10, color=GREY, zorder=2)
+both = list(set(R.nlargest(23).index) & set(scores.V.nlargest(23).index))
+ax.scatter(scores.V[both], R[both], s=14, color=RED, zorder=3, label="top 23 under both")
+ax.set_xscale("symlog", linthresh=1e-3); ax.set_yscale("symlog", linthresh=1e-5)
+ax.set_xlabel("V (fires inside each square)"); ax.set_ylabel("Regional loss (fires anywhere)")
+ax.set_title("(b) Two designs compared", loc="left"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+ax.grid(alpha=0.25, linewidth=0.5)
+fig.savefig(FIGDIR / "fig9_regional.png")
+plt.show()
+
+# %% [markdown]
+# **Figure 9.** Loss of egress from fires that start anywhere in Berkeley or Oakland (city-stratified ignitions, 120
+# minutes, reference winds). (a) Mean loss per regional fire; grey squares are never affected (or, for one square,
+# have no defined V). (b) Regional loss
+# against the vulnerability V of the per-square design (symmetric log scales); red marks squares in the top 23 under
+# both. The regional design concentrates loss in the few squares that fires actually reach.
+
+# %% [markdown]
+# ## 10. Real fires: the mapped 1991 Tunnel Fire perimeter
+#
+# CAL FIRE's historical perimeter database (FRAP, firep25_1, downloaded for the study area) contains three fires
+# that touch the study squares: the 1991 Tunnel Fire (6.56 km²), the 1998 Sibley #2 fire (0.81 km²) and the 2024
+# Peak fire (0.0015 km²). The perimeters have no time course, so two checks are possible:
+#
+# 1. **End state.** Every 30 m cell inside a perimeter is treated as burned before evacuation starts and the
+#    networks are evaluated as for a simulated fire (`historical_fires.py`, `regional_egress.py`).
+# 2. **Simulation against the outline.** ELMFIRE fires started at a proxy of the 1991 ignition (a geocode of 7151
+#    Buckingham Blvd and its 3 × 3 neighbourhood, from the research repository) are compared with the perimeter
+#    (`tunnel_overlap.py`).
+
+# %%
+hist = pd.read_csv(EXT_V4 / "historical120_pairs.csv")           # mapped perimeters: no fire model involved
+hist_nofire = pd.read_csv(EXT_V4 / "historical120_nofire.csv").set_index("grid_id")
+hist["loss"] = (hist_nofire.loc[hist.grid_id, METRICS].to_numpy() - hist[METRICS].to_numpy()).mean(axis=1)
+tunnel = hist[hist.fire.str.startswith("FRAP-TUNNEL")].set_index("grid_id")
+fact("frap_fires_touching_squares", 3, "FRAP perimeters intersecting the 111 squares")
+fact("tunnel_squares_affected", len(tunnel), "squares whose roads the 1991 perimeter reaches within 60 m")
+fact("tunnel_residents_at_closed_nodes", float(tunnel.pop_closed.sum()), "end state")
+fact("tunnel_residents_without_route", float(tunnel.pop_unsafe.sum()), "end state")
+fact("tunnel_residents_total", float(tunnel.pop_total.sum()), "affected squares")
+fact("tunnel_worst_square_connectivity", float(tunnel.connectivity.min()), "end state")
+fact("tunnel_squares_high_V", int(high.V.reindex(tunnel.index).fillna(False).sum()), "affected squares with high V")
+fact("tunnel_squares_high_H", int(high.H.reindex(tunnel.index).sum()), "affected squares with high H")
+fact("tunnel_squares_in_top23_V", len(set(tunnel.index) & set(scores.V.nlargest(23).index)), "")
+fact("sibley_squares_affected", int(hist.fire.str.startswith("FRAP-SIBLEY").sum()), "the 1998 perimeter reaches no road")
+tunnel_table = tunnel[["connectivity", "loss", "origin_count", "n_closed", "pop_total", "pop_closed", "pop_unsafe"]].join(
+    scores[["V", "class_label"]]).join(scores.V.rank(ascending=False).rename("V rank"))
+fact("tunnel_end_state_loss_to_mean_simulated_ratio",
+     float(tunnel.loss.mean() / own.reindex(tunnel.index).mean()), "end-state loss against own V4 loss, same squares")
+
+def read_overlap(folder):
+    table = pd.read_csv(folder / "tunnel_overlap.csv")
+    table["wind"] = table.case.str.extract(r"_(diablo_extreme|diablo|onshore)_W$")[0]
+    return table
+
+
+overlap = read_overlap(EXT)
+overlap_before = read_overlap(EXT_V4)                 # fires simulated before the building inputs were corrected
+for label, table in [("", overlap), ("before_", overlap_before)]:
+    for (wind, sim, minute), part in table.groupby(["wind", "simulated_minutes", "minute"]):
+        if minute in (240, 480) and sim == minute:
+            fact(f"tunnel_{label}recall_{wind}_{minute}_max", float(part.recall.max()), "share of the 1991 perimeter burned")
+            fact(f"tunnel_{label}recall_{wind}_{minute}_median", float(part.recall.median()), "share of the 1991 perimeter burned")
+            fact(f"tunnel_{label}precision_{wind}_{minute}_min", float(part.precision.min()), "share of burned cells inside the perimeter")
+            fact(f"tunnel_{label}burned_km2_{wind}_{minute}_max", float(part.burned_cells.max() * 0.0009), "")
+            fact(f"tunnel_{label}burned_km2_{wind}_{minute}_median", float(part.burned_cells.median() * 0.0009), "")
+fact("tunnel_perimeter_km2", float(overlap.perimeter_cells.iloc[0] * 0.0009), "7,288 cells of 30 m")
+
+# Step-by-step correction of the building inputs, same six ignition cells (tunnel_input_ablation.py)
+ablation = pd.read_csv(EXT / "tunnel_input_ablation.csv")
+steps = {"pilot": "as run before", "tab": "+ 16-column building table", "tab_m": "+ building size in metres"}
+ablation_table = (ablation[ablation.t.isin([60, 480])].groupby(["variant", "wind", "t"])[["km2", "recall", "precision", "bldgs"]]
+                  .median().unstack("t").reindex(index=[(v, w) for v in steps for w in ("diablo", "diablo_extreme")]))
+for (variant, wind), row in ablation_table.iterrows():
+    fact(f"ablation_{variant}_{wind}_km2_480", float(row[("km2", 480)]), "median of six ignition cells, 480 min")
+    fact(f"ablation_{variant}_{wind}_recall_480", float(row[("recall", 480)]), "median of six ignition cells, 480 min")
+    fact(f"ablation_{variant}_{wind}_buildings_480", float(row[("bldgs", 480)]), "estimated buildings in burned building cells")
+    fact(f"ablation_{variant}_{wind}_buildings_60", float(row[("bldgs", 60)]), "estimated buildings in burned building cells")
+
+# Wind-speed sweep from the same cells (north-east wind, corrected inputs, tunnel_wind_sweep.py)
+sweep = pd.read_csv(EXT / "tunnel_wind_sweep.csv")
+sweep["recall"] = sweep.overlap_cells / sweep.perimeter_cells
+sweep["precision"] = sweep.overlap_cells / sweep.burned_cells.clip(lower=1)
+sweep["km2"] = sweep.burned_cells * 0.0009
+sweep_table = sweep.groupby(["mode", "wind_mph", "minute"])[["km2", "recall", "precision", "buildings", "reach_m"]].median()
+for (mode, mph, minute), row in sweep_table.iterrows():
+    if minute in (60, 480):
+        fact(f"sweep_{mode}_{mph}mph_{minute}_km2", float(row.km2), "median of six ignition cells")
+        fact(f"sweep_{mode}_{mph}mph_{minute}_recall", float(row.recall), "median of six ignition cells")
+        fact(f"sweep_{mode}_{mph}mph_{minute}_buildings", float(row.buildings), "median of six ignition cells")
+        fact(f"sweep_{mode}_{mph}mph_{minute}_precision", float(row.precision), "median of six ignition cells")
+steady480 = sweep_table.loc["steady"].xs(480, level="minute")
+fact("sweep_steady_recall_480_min_8_to_35mph", float(steady480.recall.loc[8:35].min()), "steady wind, 8 to 35 mph")
+fact("sweep_steady_recall_480_max_8_to_35mph", float(steady480.recall.loc[8:35].max()), "steady wind, 8 to 35 mph")
+fact("sweep_steady_buildings_60_max", float(sweep_table.loc["steady"].xs(60, level="minute").buildings.max()), "any wind speed, first hour")
+# 1991 record: 3,354 structures destroyed (USFA-TR-060, p. 2); 790 homes consumed in the first hour (NFPA, p. 4);
+# the fire spread more than a mile in the first hour and three quarters of a mile in the next seven (USFA, p. 49).
+BUILDINGS_1991, FIRST_HOUR_1991, FIRST_HOUR_REACH_M_1991 = 3354, 790, 1609
+fact("tunnel_1991_structures", BUILDINGS_1991, "USFA-TR-060, summary of key issues")
+fact("tunnel_1991_first_hour_homes", FIRST_HOUR_1991, "NFPA investigation report, abstract")
+for mode, mph in [("steady", 25), ("steady", 45), ("fluct", 25), ("fluct", 45)]:
+    row60, row480 = sweep_table.loc[(mode, mph, 60)], sweep_table.loc[(mode, mph, 480)]
+    fact(f"benchmark_{mode}_{mph}mph_first_hour_buildings_share", float(row60.buildings / FIRST_HOUR_1991), "model over record, first hour")
+    fact(f"benchmark_{mode}_{mph}mph_first_hour_reach_m", float(row60.reach_m), "furthest burned cell from the ignition after 60 min")
+    fact(f"benchmark_{mode}_{mph}mph_total_buildings_share", float(row480.buildings / BUILDINGS_1991), "model at 8 h over record")
+    fact(f"benchmark_{mode}_{mph}mph_reach_480_m", float(row480.reach_m), "furthest burned cell from the ignition after 480 min")
+display(ablation_table.round(3))
+display(sweep_table.loc["steady"].xs(480, level="minute").round(3))
+tunnel_table.round(3)
+
+# %% [markdown]
+# ### Figure 10: the 1991 Tunnel Fire on today's road network
+
+# %%
+import geopandas as gpd
+
+frap = gpd.read_file(DRAFT / "inputs/frap/frap_domain_26910.geojson").to_crs(26910)
+outline = frap.loc[frap.FIRE_NAME == "TUNNEL"].geometry.iloc[0]
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.9), layout="constrained", gridspec_kw={"width_ratios": [1.1, 1, 1]})
+ax = axs[0]
+end_loss = tunnel.loss.reindex(squares)
+cm = plt.get_cmap("magma_r")
+draw_squares(ax, {g: (cm(v / end_loss.max()) if np.isfinite(v) else "#eeeeee") for g, v in end_loss.items()},
+             "(a) End-state loss")
+for poly in getattr(outline, "geoms", [outline]):
+    x, y = poly.exterior.xy
+    ax.plot(np.asarray(x) / 1000 - X0, np.asarray(y) / 1000 - Y0, color=BLUE, linewidth=1.0)
+xs = [square_corner_km(g)[0] - X0 for g in tunnel.index]; ys = [square_corner_km(g)[1] - Y0 for g in tunnel.index]
+ax.set_xlim(min(xs) - 2.5, max(xs) + 4); ax.set_ylim(min(ys) - 2.5, max(ys) + 4)
+plt.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, end_loss.max()), cmap=cm), ax=ax, shrink=0.6, label="loss")
+ax.plot([], [], color=BLUE, label="1991 perimeter"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+
+ax = axs[1]
+for wind, colour, name in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
+    for table, style, suffix in [(overlap, "-", ""), (overlap_before, "--", ", before")]:
+        part = table[table.wind == wind]
+        part = part[part.simulated_minutes == part.simulated_minutes.max()]
+        g = part.groupby("minute").recall
+        ax.plot(g.median().index, 100 * g.median(), color=colour, linestyle=style, marker="o" if style == "-" else None,
+                markersize=3, linewidth=1.2, label=name + suffix)
+        if style == "-":
+            ax.fill_between(g.min().index, 100 * g.min(), 100 * g.max(), color=colour, alpha=0.18, linewidth=0)
+ax.set_xlabel("Minutes after ignition"); ax.set_ylabel("Share of 1991 perimeter burned (%)")
+ax.set_title("(b) Before and after", loc="left"); ax.legend(frameon=False, fontsize=6.5, loc="upper left")
+ax.grid(alpha=0.25, linewidth=0.5)
+
+ax = axs[2]
+for mode, colour, marker in [("steady", BLACK, "o"), ("fluct", ORANGE, "s")]:
+    part = sweep_table.loc[mode]
+    for minute, style in [(480, "-"), (60, ":")]:
+        values = part.xs(minute, level="minute").buildings
+        ax.plot(values.index, values, color=colour, marker=marker, markersize=3, linestyle=style, linewidth=1.1,
+                label={"steady": "steady wind", "fluct": "gusty wind"}[mode] if minute == 480 else None)
+ax.axhline(BUILDINGS_1991, color=BLUE, linewidth=0.9, linestyle="--"); ax.text(7, BUILDINGS_1991 * 1.12, "1991 total", color=BLUE, fontsize=6)
+ax.axhline(FIRST_HOUR_1991, color=BLUE, linewidth=0.9, linestyle=":"); ax.text(7, FIRST_HOUR_1991 * 1.12, "1991, hour 1", color=BLUE, fontsize=6)
+ax.set_yscale("log"); ax.set_ylim(5, 12000); ax.set_xlabel("North-east wind (mph)"); ax.set_ylabel("Buildings burned (estimate)")
+ax.set_title("(c) Wind speed", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right", title="solid 8 h, dotted 1 h", title_fontsize=6)
+ax.grid(alpha=0.25, linewidth=0.5)
+fig.savefig(FIGDIR / "fig10_tunnel.png")
+plt.show()
+
+# %% [markdown]
+# **Figure 10.** (a) Loss of egress in the squares reached by the mapped 1991 Tunnel Fire perimeter (blue), if the
+# whole area had burned before evacuation (end state, 120-minute evaluation). (b) Share of the 1991 perimeter burned
+# by ELMFIRE fires started at the six fuel cells around the proxy ignition, with the corrected building inputs
+# (solid; line: median, band: range) and before the correction (dashed). (c) Buildings burned in those fires after
+# one hour (dotted) and eight hours (solid) for north-east winds of 8 to 55 mph, steady and with wind fluctuations;
+# blue lines are the 1991 record (790 homes in the first hour, 3,354 structures in all). After
+# the correction the fires reach a quarter to two fifths of the mapped area in eight hours and, at 40 to 45 mph, the
+# recorded number of buildings, but the first hour remains several times too slow at every wind speed.
+
+# %% [markdown]
+# ## 11. What the correction of the building inputs changed
+#
+# Until 19 November every fire of this project was simulated with two wrong building inputs (see
+# `paper_draft/extensions/corrected_inputs.py`): a building fuel table in a format that ELMFIRE 1.1 could not read, so
+# that burning buildings released no heat and never ignited a neighbour, and a building-size raster in square metres
+# where the model expects metres. All fires were rerun with both corrected. The results above use the corrected
+# fires; this section compares them with the earlier ones (`experiment_v4/output` and the first extension runs in
+# `paper_draft/extension_results`), for the same ignitions, winds and networks.
+
+# %%
+before_fires = pd.read_csv(EXT_V4 / "reference120_fires.csv")
+V_before = square_V(before_fires, 120)
+P_before = before_fires.groupby("grid_id").pop_closed.mean()
+unsafe_before = (before_fires.pop_unsafe - before_fires.pop_unsafe_at_0).groupby(before_fires.grid_id).mean()
+unsafe_after = per_square.pop_unsafe - per_square.pop_unsafe_at_0
+class_before = classes_from(V_before, P_before)
+log_before = pd.read_csv(EXT_V4 / "ref240_fires_log.csv").set_index("case")
+log_after = pd.read_csv(EXT / "ref240_fires_log.csv").set_index("case")
+both = log_before.join(log_after, lsuffix="_before", rsuffix="_after", how="inner")
+
+rows = []
+for name, a, b in [("median V", V_before.median(), scores.V.median()), ("mean V", V_before.mean(), scores.V.mean()),
+                   ("largest V", V_before.max(), scores.V.max()),
+                   ("residents at nodes reached by fire (sum)", P_before.sum(), scores.P_people.sum()),
+                   ("residents without a safe route (sum)", unsafe_before.sum(), unsafe_after.sum()),
+                   ("Spearman of H and V", spearmanr(scores.H[defined], V_before[defined])[0], spearmanr(scores.H[defined], scores.V[defined])[0]),
+                   ("Spearman of P and V", spearmanr(P_before[defined], V_before[defined])[0], spearmanr(scores.P_people[defined], scores.V[defined])[0]),
+                   ("squares with high V", int((V_before >= V_before.mean())[defined].sum()), int(high.V[defined].sum()))]:
+    rows.append({"quantity (120 min, reference winds)": name, "before": a, "after": b})
+    key = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
+    fact(f"correction_{key}_before", float(a), "fires before the correction")
+    fact(f"correction_{key}_after", float(b), "corrected fires")
+for wind in ("diablo", "onshore", "diablo_extreme"):
+    part = both[both.wind_after == wind]
+    rows.append({"quantity (120 min, reference winds)": f"cells burned in 240 min, median, {wind}",
+                 "before": part.reached_cells_before.median(), "after": part.reached_cells_after.median()})
+    rows.append({"quantity (120 min, reference winds)": f"cells burned in 240 min, mean, {wind}",
+                 "before": part.reached_cells_before.mean(), "after": part.reached_cells_after.mean()})
+    fact(f"correction_cells_median_{wind}_before", float(part.reached_cells_before.median()), "30 m cells burned in 240 min")
+    fact(f"correction_cells_median_{wind}_after", float(part.reached_cells_after.median()), "30 m cells burned in 240 min")
+    fact(f"correction_cells_mean_{wind}_before", float(part.reached_cells_before.mean()), "30 m cells burned in 240 min")
+    fact(f"correction_cells_mean_{wind}_after", float(part.reached_cells_after.mean()), "30 m cells burned in 240 min")
+    fact(f"correction_fires_larger_{wind}", float((part.reached_cells_after > part.reached_cells_before).mean()), "same ignition and wind")
+    fact(f"correction_fires_smaller_{wind}", float((part.reached_cells_after < part.reached_cells_before).mean()), "same ignition and wind")
+fact("correction_fires_compared", int(len(both)), "fires with the same ignition and wind before and after")
+fact("correction_spearman_V", float(spearmanr(V_before[defined], scores.V[defined])[0]), "V before against V after, 110 squares")
+fact("correction_top23_overlap", len(set(V_before.nlargest(23).index) & set(scores.V.nlargest(23).index)), "top 23 by V")
+fact("correction_class_agreement", float((class_before == scores.class_code)[defined].mean()), "squares in the same class")
+fact("correction_squares_V_higher", int((scores.V > V_before + 1e-9)[defined].sum()), "squares whose V rose")
+fact("correction_squares_V_lower", int((scores.V < V_before - 1e-9)[defined].sum()), "squares whose V fell")
+fact("correction_spearman_P", float(spearmanr(P_before, scores.P_people)[0]), "residents reached, before against after")
+fact("correction_P_ratio", float(scores.P_people.sum() / P_before.sum()), "residents reached, after over before")
+fact("correction_V_ratio_of_means", float(scores.V.mean() / V_before.mean()), "mean V, after over before")
+correction_table = pd.DataFrame(rows).set_index("quantity (120 min, reference winds)")
+
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7), layout="constrained")
+ax = axs[0]
+ax.scatter(V_before[defined], scores.V[defined], s=10, color=RED, zorder=3)
+lim = float(max(V_before.max(), scores.V.max())) * 1.05
+ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
+ax.set_xlabel("V before the correction"); ax.set_ylabel("V after")
+ax.set_title("(a) Vulnerability", loc="left"); ax.grid(alpha=0.25, linewidth=0.5)
+ax = axs[1]
+floor = 0.5
+ax.scatter(np.maximum(P_before, floor), np.maximum(scores.P_people, floor), s=10, color=BLUE, zorder=3)
+ax.plot([floor, 1000], [floor, 1000], color=GREY, linewidth=0.8, linestyle="--")
+ax.set_xscale("log"); ax.set_yscale("log")
+ax.set_xlabel("Residents reached, before"); ax.set_ylabel("Residents reached, after")
+ax.set_title("(b) Exposure", loc="left"); ax.grid(alpha=0.25, linewidth=0.5)
+ax = axs[2]
+for wind, colour, name in [("diablo", RED, "Diablo 25 mph"), ("onshore", SKY, "onshore 12 mph")]:
+    part = both[both.wind_after == wind]
+    for column, style in [("reached_cells_before", "--"), ("reached_cells_after", "-")]:
+        values = np.sort(part[column].to_numpy())
+        ax.plot(values, np.arange(1, len(values) + 1) / len(values), color=colour, linestyle=style, linewidth=1.2,
+                label=name + (", before" if style == "--" else ", after"))
+ax.set_xscale("log"); ax.set_xlabel("Cells burned in 240 min (30 m)"); ax.set_ylabel("Share of fires")
+ax.set_title("(c) Fire size", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right")
+ax.grid(alpha=0.25, linewidth=0.5)
+fig.savefig(FIGDIR / "fig11_correction.png")
+plt.show()
+correction_table.round(4)
+
+# %% [markdown]
+# **Figure 11.** The same ignitions, winds and networks before and after the building inputs were corrected.
+# (a) Vulnerability V of each square (120 minutes). (b) Residents at road nodes reached by fire, per square (values
+# below 0.5 drawn at 0.5). (c) Cumulative distribution of the area burned in 240 minutes, per fire. Fires that reach
+# buildings now keep spreading through them: the typical fire burns several times more cells, about two and a half
+# times as many residents are reached, and V rises in most squares, while the order of the squares changes little.
+
+# %% [markdown]
+# ## 12. Does road capacity bind inside a square?
+#
+# The four indicators use free-flow travel times: a street carries any number of vehicles until fire closes it.
+# `paper_draft/extensions/clearance.py` adds capacity. Every origin node holds 0.6 vehicles per resident at minute 0;
+# a link carries at most lanes × capacity per lane (by road class, lanes from OpenStreetMap) per 10-minute step and
+# only until it or one of its end nodes closes; the largest number of vehicles that can have left the square by each
+# step is a maximum flow in the time-expanded network. This is an upper bound: drivers are perfectly informed and
+# nothing holds them up beyond the square's boundary. Vehicles are ready at minute 0, or in equal shares over the
+# first 30, 60 or 90 minutes.
+
+# %%
+clearance_all = pd.read_csv(EXT / "clearance120.csv")
+clearance = clearance_all[clearance_all.departure_minutes == 0]
+left_columns = [f"left_{m}" for m in range(10, 121, 10)]
+no_fire = clearance[clearance.wind == "none"].set_index("grid_id")
+with_fire = clearance[clearance.wind != "none"]
+share_left = no_fire[left_columns].div(no_fire.vehicles.where(no_fire.vehicles > 0), axis=0)
+minutes_to_95 = share_left.apply(lambda row: next((int(k[5:]) for k, v in row.items() if v >= 0.95), np.nan), axis=1)
+shortfall = (with_fire.set_index("grid_id").left_120.rsub(no_fire.left_120.reindex(with_fire.grid_id).to_numpy())
+             .groupby(level=0).mean())
+lane_demand = no_fire.vehicles / no_fire.exit_lanes
+fact("clearance_vehicles_per_resident", 0.6, "assumption of clearance.py")
+fact("clearance_exit_lanes_median", float(no_fire.exit_lanes.median()), "exit lanes per square")
+fact("clearance_exit_lanes_min", float(no_fire.exit_lanes.min()), "exit lanes per square")
+fact("clearance_vehicles_per_exit_lane_median", float(lane_demand.median()), "vehicles per exit lane")
+fact("clearance_vehicles_per_exit_lane_max", float(lane_demand.max()), "vehicles per exit lane")
+fact("clearance_squares_95pct_within_20min", int((minutes_to_95 <= 20).sum()), "no fire")
+fact("clearance_squares_95pct_within_30min", int((minutes_to_95 <= 30).sum()), "no fire")
+fact("clearance_slowest_square_minutes", float(minutes_to_95.max()), "no fire, minutes until 95% can have left")
+fact("clearance_fire_shortfall_vehicles", float(shortfall.sum()), "vehicles that cannot leave within 120 min, mean over fires, summed over squares")
+fact("clearance_fire_shortfall_share", float(shortfall.sum() / no_fire.vehicles.sum()), "of all vehicles")
+fact("clearance_fire_shortfall_largest_square_share", float((shortfall / no_fire.vehicles).max()), "largest square")
+departure_rows = []
+for minutes, part in clearance_all.groupby("departure_minutes"):       # vehicles become ready over this many minutes
+    base = part[part.wind == "none"].set_index("grid_id")
+    burning = part[part.wind != "none"]
+    lost = pd.Series(base.left_120.reindex(burning.grid_id).to_numpy() - burning.left_120.to_numpy(),
+                     index=burning.grid_id.to_numpy()).groupby(level=0).mean()
+    departure_rows.append({"departures spread over (min)": minutes, "vehicles that cannot leave": lost.sum(),
+                           "share of all vehicles": lost.sum() / base.vehicles.sum(),
+                           "largest share in a square": (lost / base.vehicles).max()})
+    fact(f"clearance_departure{minutes}_shortfall_share", float(lost.sum() / base.vehicles.sum()), "vehicles ready in equal shares over this time")
+    fact(f"clearance_departure{minutes}_shortfall_vehicles", float(lost.sum()), "mean over fires, summed over squares")
+display(pd.DataFrame(departure_rows).set_index("departures spread over (min)").round(4))
+unsafe_share = (unsafe_after / per_square.pop_total)
+fact("clearance_spearman_shortfall_vs_unsafe", float(spearmanr((shortfall / no_fire.vehicles)[defined], unsafe_share[defined])[0]),
+     "share of vehicles that cannot leave against share of residents without a safe route")
+pd.DataFrame({"exit lanes": no_fire.exit_lanes, "vehicles per exit lane": lane_demand,
+              "minutes until 95% can leave, no fire": minutes_to_95,
+              "share that cannot leave in 120 min, with fire": shortfall / no_fire.vehicles}).describe().T.round(3)
+
+# %% [markdown]
+# Inside a 1.5 km square capacity does not bind: with a median of 43 exit lanes almost every square can empty within
+# half an hour, and fire keeps on average a third of a percent of the vehicles from leaving. Spreading the
+# departures over 90 minutes instead of letting everyone leave at once more than doubles that share: when people
+# leave matters more than how many lanes there are. The exits of a square are
+# mostly local streets that lead into the neighbouring square, whose residents use the same arterials further on. The
+# places where an evacuation of the hills is known to queue lie beyond the square boundary, so a statement about
+# clearance time needs the regional network and destinations outside the fire area, not more detail inside the square.
+
+# %% [markdown]
+# ## 13. Register of numbers quoted in the paper
 
 # %%
 def tex_forms(value):
@@ -928,6 +1584,8 @@ def tex_forms(value):
     if isinstance(value, str):
         return {"": re.sub(r"(?<=\d)-(?=\d)", "--", value)}      # ranges get an en dash
     v = float(value)
+    if not np.isfinite(v):
+        return dict.fromkeys(["", "int", "one", "two", "three", "pct", "pctone"], "n/a")
     return {"": f"{v:.4g}", "int": f"{round(v):,}", "one": f"{v:.1f}", "two": f"{v:.2f}", "three": f"{v:.3f}",
             "pct": f"{100 * v:.0f}", "pctone": f"{100 * v:.1f}"}
 

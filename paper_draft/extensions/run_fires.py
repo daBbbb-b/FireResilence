@@ -20,6 +20,9 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 class LinkedScratch:
@@ -56,9 +59,12 @@ def prepare_bsq_cache(common, cache, winds):
 
 
 def one(task):
-    pilot_dir, work, case, row, col, wind, elmfire, tstop, cache = task
+    pilot_dir, work, case, row, col, wind, elmfire, tstop, cache, corrected, fluctuations = task
     sys.path.insert(0, pilot_dir)
     import elm_pilot
+    if corrected:
+        import corrected_inputs
+        corrected_inputs.apply(elm_pilot, fluctuations, zlib.crc32(case.encode()) % 1000000)
     if cache:
         elm_pilot.subprocess = LinkedScratch(Path(cache), wind)
     try:
@@ -81,9 +87,18 @@ def main():
     p.add_argument("--bsq-cache", type=Path, help="folder for rasters converted once and reused by every fire")
     p.add_argument("--cases", type=Path, help="CSV with a 'case' column: run only these fires (validation)")
     p.add_argument("--elmfire", default=str(Path.home() / "elmfire_work/elmfire/build/linux/bin/elmfire_1.1"))
+    p.add_argument("--worker-cap", type=int, default=8,
+                   help="upper limit for --workers; 8 on the shared boxA host, raise it only on a dedicated machine")
+    p.add_argument("--corrected", action="store_true",
+                   help="use the 16-column building fuel table (see corrected_inputs.py); WORK/common must come from "
+                        "corrected_inputs.py so that the building size raster is in metres")
+    p.add_argument("--fluctuations", action="store_true",
+                   help="with --corrected: wind fluctuations as in ELMFIRE's validation cases, seeded by the fire name")
     args = p.parse_args()
-    if args.workers > 8:
-        p.error("at most 8 workers on the shared host")
+    if args.fluctuations and not args.corrected:
+        p.error("--fluctuations needs --corrected")
+    if args.workers > args.worker_cap:
+        p.error(f"at most {args.worker_cap} workers (see --worker-cap)")
     (args.work / "arrivals").mkdir(parents=True, exist_ok=True)
     ignitions = json.loads(args.manifest.read_text(encoding="utf-8"))["ignitions"]
     with args.squares.open(newline="", encoding="utf-8") as f:
@@ -109,7 +124,7 @@ def main():
                 if not (args.work / "arrivals" / f"{case}.npz").is_file():
                     tasks.append((str(args.pilot_dir), str(args.work), case, int(ignition["row"]),
                                   int(ignition["col"]), wind, args.elmfire, 60 * args.minutes,
-                                  str(args.bsq_cache) if args.bsq_cache else ""))
+                                  str(args.bsq_cache) if args.bsq_cache else "", args.corrected, args.fluctuations))
     print(json.dumps({"squares": len(squares), "todo": len(tasks), "minutes": args.minutes}), flush=True)
     started, done, failed = time.perf_counter(), 0, 0
     with ProcessPoolExecutor(args.workers) as pool, (args.work / "fires.jsonl").open("a", encoding="utf-8") as log:

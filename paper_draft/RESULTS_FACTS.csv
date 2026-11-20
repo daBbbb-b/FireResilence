@@ -1,4 +1,5 @@
 key,value,source
+fire_set,corrected,"corrected building inputs, or the fires of experiment_v4"
 n_squares,111,G1500_*.csv
 study_area_km2,249.8,111 squares of 2.25 km2
 snapshot_rows,92352,G1500_*.csv
@@ -21,111 +22,111 @@ exits_median_per_square,36,gateways.json
 origin_exit_pairs_total,471292,G1500_*.csv baseline_od_count
 residents_total,6.59e+05,grid_population_audit.csv raster_population
 residents_median_per_square,4203,grid_population_audit.csv raster_population
-v4_class_LLL_squares,43,classes with the V4 exposure definition (equal to the V4 README)
-v4_class_LHL_squares,23,classes with the V4 exposure definition (equal to the V4 README)
-v4_class_LLH_squares,14,classes with the V4 exposure definition (equal to the V4 README)
-v4_class_HHH_squares,10,classes with the V4 exposure definition (equal to the V4 README)
-v4_class_HLL_squares,8,classes with the V4 exposure definition (equal to the V4 README)
-v4_class_HLH_squares,7,classes with the V4 exposure definition (equal to the V4 README)
-v4_class_HHL_squares,3,classes with the V4 exposure definition (equal to the V4 README)
+v4_class_LLL_squares,44,classes with the V4 exposure definition (equal to the V4 README)
+v4_class_LHL_squares,25,classes with the V4 exposure definition (equal to the V4 README)
+v4_class_HLH_squares,14,classes with the V4 exposure definition (equal to the V4 README)
+v4_class_LLH_squares,11,classes with the V4 exposure definition (equal to the V4 README)
+v4_class_HLL_squares,7,classes with the V4 exposure definition (equal to the V4 README)
+v4_class_HHH_squares,6,classes with the V4 exposure definition (equal to the V4 README)
 v4_class_LHH_squares,2,classes with the V4 exposure definition (equal to the V4 README)
-class_agreement_with_v4_exposure,0.7545,share of squares in the same class under both exposure definitions
+v4_class_HHL_squares,1,classes with the V4 exposure definition (equal to the V4 README)
+class_agreement_with_v4_exposure,0.8273,share of squares in the same class under both exposure definitions
 squares_with_undefined_vulnerability,1,efficiency undefined (zero baseline) in G1500_379_2782
 threshold_H,0.1809,mean over squares
 squares_high_H,28,at or above the mean
-threshold_P,0.148,mean over squares
+threshold_P,0.1443,mean over squares
 squares_high_P,39,at or above the mean
-threshold_V,0.02615,mean over squares
+threshold_V,0.03156,mean over squares
 squares_high_V,33,at or above the mean
-V_median,0.01264,recomputed
-V_max,0.1713,recomputed
+V_median,0.01888,recomputed
+V_max,0.1774,recomputed
 V_zero_squares,5,recomputed
 H_zero_squares,72,square_indicators.csv
-P_people_max,257.2,extension_results/reference120_fires.csv pop_closed
-P_people_sum_over_squares,4226,extension_results/reference120_fires.csv pop_closed
-P_zero_squares,14,extension_results/reference120_fires.csv pop_closed
-P_burn_max,19.7,exposed_population_by_fire.csv
-P_burn_sum_over_squares,371.1,exposed_population_by_fire.csv
+P_people_max,626.2,extension_results/reference120_fires.csv pop_closed
+P_people_sum_over_squares,1.003e+04,extension_results/reference120_fires.csv pop_closed
+P_zero_squares,12,extension_results/reference120_fires.csv pop_closed
+P_burn_max,317.1,exposed_population_by_fire.csv
+P_burn_sum_over_squares,3336,exposed_population_by_fire.csv
 min_AUC_safety,0.7712,recomputed
-min_AUC_connectivity,0.7266,recomputed
+min_AUC_connectivity,0.7196,recomputed
 min_AUC_reliability,0.8569,recomputed
-min_AUC_efficiency,0.7934,recomputed
-class_LLL_squares,38,"hazard / exposure / vulnerability, recomputed"
-class_LLH_squares,14,"hazard / exposure / vulnerability, recomputed"
-class_LHL_squares,28,"hazard / exposure / vulnerability, recomputed"
+min_AUC_efficiency,0.7843,recomputed
+class_LLL_squares,39,"hazard / exposure / vulnerability, recomputed"
+class_LLH_squares,11,"hazard / exposure / vulnerability, recomputed"
+class_LHL_squares,30,"hazard / exposure / vulnerability, recomputed"
 class_LHH_squares,2,"hazard / exposure / vulnerability, recomputed"
-class_HLL_squares,10,"hazard / exposure / vulnerability, recomputed"
-class_HLH_squares,9,"hazard / exposure / vulnerability, recomputed"
+class_HLL_squares,7,"hazard / exposure / vulnerability, recomputed"
+class_HLH_squares,14,"hazard / exposure / vulnerability, recomputed"
 class_HHL_squares,1,"hazard / exposure / vulnerability, recomputed"
-class_HHH_squares,8,"hazard / exposure / vulnerability, recomputed"
-LLH_median_origin_nodes,56.5,"low hazard, low exposure, high vulnerability squares"
-LLH_median_exits,16.5,"low hazard, low exposure, high vulnerability squares"
-HHH_residents,1.086e+04,residents of the squares high on all three
-highV_residents,5.888e+04,residents of the squares with high V
-spearman_V_origin_nodes,-0.3935,110 squares
-spearman_V_exits,-0.4156,110 squares
-spearman_V_residents,-0.3983,110 squares
-safety_at_120min_all_squares_mean,0.9715,G1500_*.csv
-safety_at_120min_top23_mean,0.9085,G1500_*.csv
+class_HHH_squares,6,"hazard / exposure / vulnerability, recomputed"
+LLH_median_origin_nodes,41,"low hazard, low exposure, high vulnerability squares"
+LLH_median_exits,18,"low hazard, low exposure, high vulnerability squares"
+HHH_residents,1.226e+04,residents of the squares high on all three
+highV_residents,6.345e+04,residents of the squares with high V
+spearman_V_origin_nodes,-0.3585,110 squares
+spearman_V_exits,-0.3865,110 squares
+spearman_V_residents,-0.3722,110 squares
+safety_at_120min_all_squares_mean,0.9603,G1500_*.csv
+safety_at_120min_top23_mean,0.8859,G1500_*.csv
 safety_at_120min_worst_square,0.7656,G1500_*.csv
-connectivity_at_120min_all_squares_mean,0.932,G1500_*.csv
-connectivity_at_120min_top23_mean,0.8188,G1500_*.csv
-connectivity_at_120min_worst_square,0.584,G1500_*.csv
-reliability_at_120min_all_squares_mean,0.9694,G1500_*.csv
-reliability_at_120min_top23_mean,0.9075,G1500_*.csv
-reliability_at_120min_worst_square,0.7725,G1500_*.csv
-efficiency_at_120min_all_squares_mean,0.9769,G1500_*.csv
-efficiency_at_120min_top23_mean,0.9178,G1500_*.csv
-efficiency_at_120min_worst_square,0.616,G1500_*.csv
-top23_share_of_total_vulnerability,0.6042,recomputed
-spearman_H_V,0.4403,"recomputed, 110 squares"
-pearson_H_V,0.4426,"recomputed, 110 squares"
-spearman_H_P,-0.05974,"recomputed, 110 squares"
-pearson_H_P,-0.1773,"recomputed, 110 squares"
-spearman_P_V,-0.01381,"recomputed, 110 squares"
-pearson_P_V,-0.1307,"recomputed, 110 squares"
-pearson_between_AUCs_min,0.5886,recomputed
-pearson_between_AUCs_max,0.8821,recomputed
-class_agreement_mean_vs_median,0.6364,threshold sensitivity
-HHH_squares_median_rule,17,threshold sensitivity
+connectivity_at_120min_all_squares_mean,0.9067,G1500_*.csv
+connectivity_at_120min_top23_mean,0.7747,G1500_*.csv
+connectivity_at_120min_worst_square,0.5645,G1500_*.csv
+reliability_at_120min_all_squares_mean,0.9568,G1500_*.csv
+reliability_at_120min_top23_mean,0.8854,G1500_*.csv
+reliability_at_120min_worst_square,0.7584,G1500_*.csv
+efficiency_at_120min_all_squares_mean,0.9661,G1500_*.csv
+efficiency_at_120min_top23_mean,0.8945,G1500_*.csv
+efficiency_at_120min_worst_square,0.5745,G1500_*.csv
+top23_share_of_total_vulnerability,0.5593,recomputed
+spearman_H_V,0.5124,"recomputed, 110 squares"
+pearson_H_V,0.5126,"recomputed, 110 squares"
+spearman_H_P,-0.07866,"recomputed, 110 squares"
+pearson_H_P,-0.2066,"recomputed, 110 squares"
+spearman_P_V,0.01267,"recomputed, 110 squares"
+pearson_P_V,-0.1389,"recomputed, 110 squares"
+pearson_between_AUCs_min,0.5817,recomputed
+pearson_between_AUCs_max,0.8828,recomputed
+class_agreement_mean_vs_median,0.6091,threshold sensitivity
+HHH_squares_median_rule,16,threshold sensitivity
 class_agreement_mean_vs_top_quarter,0.8727,threshold sensitivity
-HHH_squares_top_quarter_rule,4,threshold sensitivity
-HHH_squares_under_all_three_rules,4,threshold sensitivity
-stability64_spearman_p10_min,0.9508,"bootstrap, 2000 resamples"
-stability64_spearman_p10_max,0.9883,"bootstrap, 2000 resamples"
-stability64_jaccard_p10_min,0.7037,"bootstrap, 2000 resamples"
+HHH_squares_top_quarter_rule,2,threshold sensitivity
+HHH_squares_under_all_three_rules,2,threshold sensitivity
+stability64_spearman_p10_min,0.9549,"bootstrap, 2000 resamples"
+stability64_spearman_p10_max,0.9978,"bootstrap, 2000 resamples"
+stability64_jaccard_p10_min,0.7692,"bootstrap, 2000 resamples"
 stability64_jaccard_p10_max,0.84,"bootstrap, 2000 resamples"
-stability64_class_agreement_p10,0.8727,"bootstrap, 2000 resamples"
-stability64_V_spearman_p10,0.9718,"bootstrap, 2000 resamples"
+stability64_class_agreement_p10,0.8818,"bootstrap, 2000 resamples"
+stability64_V_spearman_p10,0.9719,"bootstrap, 2000 resamples"
 stability64_V_jaccard_p10,0.7692,"bootstrap, 2000 resamples"
-stability64_P_spearman_p10,0.9804,"bootstrap, 2000 resamples"
-stability64_P_jaccard_p10,0.7037,"bootstrap, 2000 resamples"
-stability64_Q_spearman_p10,0.9883,"bootstrap, 2000 resamples"
+stability64_P_spearman_p10,0.9815,"bootstrap, 2000 resamples"
+stability64_P_jaccard_p10,0.7692,"bootstrap, 2000 resamples"
+stability64_Q_spearman_p10,0.9978,"bootstrap, 2000 resamples"
 stability64_Q_jaccard_p10,0.84,"bootstrap, 2000 resamples"
-stability64_quantities_below_jaccard_level,2,"of eight ranked quantities, level 0.75"
-stability32_quantities_below_spearman_level,1,"of eight ranked quantities, level 0.90"
-distinct_spearman_p10_min,0.9273,distinct-ignition bootstrap
-distinct_spearman_p10_max,0.9883,distinct-ignition bootstrap
+stability64_quantities_below_jaccard_level,0,"of eight ranked quantities, level 0.75"
+stability32_quantities_below_spearman_level,0,"of eight ranked quantities, level 0.90"
+distinct_spearman_p10_min,0.9198,distinct-ignition bootstrap
+distinct_spearman_p10_max,0.9978,distinct-ignition bootstrap
 distinct_jaccard_p10_min,0.7037,distinct-ignition bootstrap
 distinct_jaccard_p10_max,0.84,distinct-ignition bootstrap
-distinct_class_agreement_p10,0.8727,distinct-ignition bootstrap
-distinct_max_abs_change_in_V,0.003273,distinct ignitions vs 64 samples
-distinct_squares_changing_class,3,distinct ignitions vs 64 samples
-reused_squares_among_top23_V,4,ignition_draws.csv
-kmeans_hpv_silhouette_min_k2_to_5,0.4225,"K-means on H, P, V"
-kmeans_hpv_silhouette_max_k2_to_5,0.5456,"K-means on H, P, V"
-pca_auc_variance_pc1,0.8056,PCA of four standardised AUCs
-pca_auc_variance_pc1_pc2,0.9136,PCA of four standardised AUCs
-kmeans_auc_k2_silhouette,0.7422,K-means on four AUCs
-kmeans_auc_k2_sizes,100/10,K-means on four AUCs
-kmeans_auc_k2_seed_ari_min,0.8601,100 seeds
-kmeans_auc_k3_silhouette,0.5873,K-means on four AUCs
-kmeans_auc_k3_sizes,79/26/5,K-means on four AUCs
+distinct_class_agreement_p10,0.8818,distinct-ignition bootstrap
+distinct_max_abs_change_in_V,0.004936,distinct ignitions vs 64 samples
+distinct_squares_changing_class,0,distinct ignitions vs 64 samples
+reused_squares_among_top23_V,3,ignition_draws.csv
+kmeans_hpv_silhouette_min_k2_to_5,0.4757,"K-means on H, P, V"
+kmeans_hpv_silhouette_max_k2_to_5,0.5334,"K-means on H, P, V"
+pca_auc_variance_pc1,0.8008,PCA of four standardised AUCs
+pca_auc_variance_pc1_pc2,0.9101,PCA of four standardised AUCs
+kmeans_auc_k2_silhouette,0.7506,K-means on four AUCs
+kmeans_auc_k2_sizes,102/8,K-means on four AUCs
+kmeans_auc_k2_seed_ari_min,1,100 seeds
+kmeans_auc_k3_silhouette,0.5806,K-means on four AUCs
+kmeans_auc_k3_sizes,80/25/5,K-means on four AUCs
 kmeans_auc_k3_seed_ari_min,1,100 seeds
-kmeans_auc_k2_small_cluster_in_top_V,10,members of the small cluster among the equally many highest-V squares
+kmeans_auc_k2_small_cluster_in_top_V,8,members of the small cluster among the equally many highest-V squares
 legacy_clusters_sizes,85/25,legacy cluster_results.csv
-ari_new_k2_vs_legacy_k2,0.1702,109 shared squares
-max_abs_spearman_legacy_indicator_vs_V,0.264,109 shared squares
+ari_new_k2_vs_legacy_k2,0.09927,109 shared squares
+max_abs_spearman_legacy_indicator_vs_V,0.2535,109 shared squares
 mitigation_baseline_loss_pct_22,8.934,"held-out fires, 60 m contact"
 mitigation_baseline_residents_22,2947,"held-out fires, 60 m contact"
 mitigation_A_reduction_pp_22,6.159,"held-out fires, 60 m contact"
@@ -170,44 +171,439 @@ mitigation_B60_reduction_pp_22_contact30m,4.043,held-out fires
 mitigation_B60_reduction_pp_22_contact60m,5.434,held-out fires
 mitigation_B60_reduction_pp_22_contact90m,2.015,held-out fires
 mitigation_B60_reduction_pp_22_contact120m,2.243,held-out fires
-mitigation_v4_baseline_V_22,0.05785,extension_results/mitigation_baseline_fires.csv
-mitigation_v4_baseline_residents_22,1477,extension_results/mitigation_baseline_fires.csv
-mitigation_v4_A_share_of_V_removed_22,0.6261,extension_results
-mitigation_v4_A_share_of_residents_22,0.721,extension_results
-mitigation_v4_A_residents_22,1065,extension_results
-mitigation_v4_A-arc_share_of_V_removed_22,0.2807,extension_results
-mitigation_v4_A-arc_share_of_residents_22,0.1196,extension_results
-mitigation_v4_A-arc_residents_22,176.6,extension_results
-mitigation_v4_B60_share_of_V_removed_22,0.5544,extension_results
-mitigation_v4_B60_share_of_residents_22,0.6419,extension_results
-mitigation_v4_B60_residents_22,947.9,extension_results
-mitigation_v4_B30_share_of_V_removed_22,0.04354,extension_results
-mitigation_v4_B30_share_of_residents_22,0.08808,extension_results
-mitigation_v4_B30_residents_22,130.1,extension_results
-mitigation_v4_A_share_of_V_removed_T1,0.6541,extension_results
-mitigation_v4_A-arc_share_of_V_removed_T1,0.3131,extension_results
-mitigation_v4_B60_share_of_V_removed_T1,0.5636,extension_results
-mitigation_v4_A_share_of_V_removed_T2,0.4271,extension_results
-mitigation_v4_A-arc_share_of_V_removed_T2,0.1688,extension_results
-mitigation_v4_B60_share_of_V_removed_T2,0.437,extension_results
+mitigation_before_A_share_of_V_removed_22,0.6261,fires before the correction
+mitigation_before_A_share_of_residents_22,0.721,fires before the correction
+mitigation_v4_A_share_of_V_ci_22,48-68,"bootstrap over ignitions, percent"
+mitigation_before_A-arc_share_of_V_removed_22,0.2807,fires before the correction
+mitigation_before_A-arc_share_of_residents_22,0.1196,fires before the correction
+mitigation_v4_A-arc_share_of_V_ci_22,20-30,"bootstrap over ignitions, percent"
+mitigation_before_B60_share_of_V_removed_22,0.5544,fires before the correction
+mitigation_before_B60_share_of_residents_22,0.6419,fires before the correction
+mitigation_v4_B60_share_of_V_ci_22,45-62,"bootstrap over ignitions, percent"
+mitigation_before_B30_share_of_V_removed_22,0.04354,fires before the correction
+mitigation_before_B30_share_of_residents_22,0.08808,fires before the correction
+mitigation_v4_B30_share_of_V_ci_22,2-7,"bootstrap over ignitions, percent"
+mitigation_v4_baseline_V_22,0.06506,extension_results/mitigation_baseline_fires.csv
+mitigation_v4_baseline_residents_22,3209,extension_results/mitigation_baseline_fires.csv
+mitigation_v4_A_share_of_V_removed_22,0.575,extension_results
+mitigation_v4_A_share_of_residents_22,0.3641,extension_results
+mitigation_v4_A_residents_22,1168,extension_results
+mitigation_v4_A-arc_share_of_V_removed_22,0.2479,extension_results
+mitigation_v4_A-arc_share_of_residents_22,0.04242,extension_results
+mitigation_v4_A-arc_residents_22,136.1,extension_results
+mitigation_v4_B60_share_of_V_removed_22,0.5308,extension_results
+mitigation_v4_B60_share_of_residents_22,0.6209,extension_results
+mitigation_v4_B60_residents_22,1992,extension_results
+mitigation_v4_B30_share_of_V_removed_22,0.04587,extension_results
+mitigation_v4_B30_share_of_residents_22,0.1518,extension_results
+mitigation_v4_B30_residents_22,487.1,extension_results
+mitigation_v4_A_share_of_V_removed_T1,0.6139,extension_results
+mitigation_v4_A-arc_share_of_V_removed_T1,0.2827,extension_results
+mitigation_v4_B60_share_of_V_removed_T1,0.5406,extension_results
+mitigation_v4_A_share_of_V_removed_T2,0.3605,extension_results
+mitigation_v4_A-arc_share_of_V_removed_T2,0.1357,extension_results
+mitigation_v4_B60_share_of_V_removed_T2,0.4112,extension_results
 high_loss_targets_with_high_V,12,12 high-loss targets
 most_affected_targets_with_high_V,3,12 most-affected targets
-most_affected_targets_with_high_P,12,12 most-affected targets
-spearman_V_vs_node_loss,0.8665,V against the node-loss indicator of the mitigation experiment
-exposure_footprint_sum,371.1,extension_results/reference120_fires.csv
-exposure_footprint_max,19.7,extension_results/reference120_fires.csv
-exposure_footprint_spearman_with_main,0.7343,extension_results
-exposure_footprint_class_agreement,0.7545,extension_results
-exposure_footprint_HHH_squares,10,extension_results
-exposure_unsafe_sum,5191,extension_results/reference120_fires.csv
-exposure_unsafe_max,257.2,extension_results/reference120_fires.csv
-exposure_unsafe_spearman_with_main,0.9583,extension_results
-exposure_unsafe_class_agreement,0.9364,extension_results
-exposure_unsafe_HHH_squares,9,extension_results
+most_affected_targets_with_high_P,10,12 most-affected targets
+spearman_V_vs_node_loss,0.845,V against the node-loss indicator of the mitigation experiment
+exposure_footprint_sum,3336,extension_results/reference120_fires.csv
+exposure_footprint_max,317.1,extension_results/reference120_fires.csv
+exposure_footprint_spearman_with_main,0.8883,extension_results
+exposure_footprint_class_agreement,0.8273,extension_results
+exposure_footprint_HHH_squares,6,extension_results
+exposure_unsafe_sum,1.142e+04,extension_results/reference120_fires.csv
+exposure_unsafe_max,687.7,extension_results/reference120_fires.csv
+exposure_unsafe_spearman_with_main,0.9764,extension_results
+exposure_unsafe_class_agreement,0.9636,extension_results
+exposure_unsafe_HHH_squares,7,extension_results
 exposure_all_sum,6.59e+05,extension_results/reference120_fires.csv
 exposure_all_max,2.178e+04,extension_results/reference120_fires.csv
-exposure_all_spearman_with_main,0.7164,extension_results
+exposure_all_spearman_with_main,0.7749,extension_results
 exposure_all_class_agreement,0.7091,extension_results
 exposure_all_HHH_squares,0,extension_results
-residents_cut_off_but_not_reached,965.5,without a safe route minus reached by fire
-share_cut_off_among_unsafe,0.186,extension_results
+residents_cut_off_but_not_reached,1390,without a safe route minus reached by fire
+share_cut_off_among_unsafe,0.1217,extension_results
+long_fires_V120_max_abs_difference,1.713e-05,V at 120 min from the 240-minute fires against the main V (fires rerun with a later stop time)
+horizon120_median_v,0.01889,extension_results/ref240_fires.csv
+horizon120_largest_v,0.1774,extension_results/ref240_fires.csv
+horizon120_spearman_with_v_at_120,1,extension_results/ref240_fires.csv
+horizon120_top_23_overlap_with_120,23,extension_results/ref240_fires.csv
+horizon120_squares_keeping_their_class,1,extension_results/ref240_fires.csv
+horizon120_residents_reached_by_fire_sum,1.003e+04,extension_results/ref240_fires.csv
+horizon180_median_v,0.02506,extension_results/ref240_fires.csv
+horizon180_largest_v,0.2305,extension_results/ref240_fires.csv
+horizon180_spearman_with_v_at_120,0.9804,extension_results/ref240_fires.csv
+horizon180_top_23_overlap_with_120,20,extension_results/ref240_fires.csv
+horizon180_squares_keeping_their_class,0.8636,extension_results/ref240_fires.csv
+horizon180_residents_reached_by_fire_sum,1.668e+04,extension_results/ref240_fires.csv
+horizon240_median_v,0.02934,extension_results/ref240_fires.csv
+horizon240_largest_v,0.2765,extension_results/ref240_fires.csv
+horizon240_spearman_with_v_at_120,0.942,extension_results/ref240_fires.csv
+horizon240_top_23_overlap_with_120,18,extension_results/ref240_fires.csv
+horizon240_squares_keeping_their_class,0.8182,extension_results/ref240_fires.csv
+horizon240_residents_reached_by_fire_sum,2.481e+04,extension_results/ref240_fires.csv
+wind45_h120_mean_v_25_mph,0.03559,extension_results/extreme240_fires.csv
+wind45_h120_mean_v_45_mph,0.05469,extension_results/extreme240_fires.csv
+wind45_h120_median_ratio_45_25,1.569,extension_results/extreme240_fires.csv
+wind45_h120_spearman_25_vs_45_mph,0.9007,extension_results/extreme240_fires.csv
+wind45_h120_top_23_overlap,19,extension_results/extreme240_fires.csv
+wind45_h240_mean_v_25_mph,0.06336,extension_results/extreme240_fires.csv
+wind45_h240_mean_v_45_mph,0.1092,extension_results/extreme240_fires.csv
+wind45_h240_median_ratio_45_25,1.795,extension_results/extreme240_fires.csv
+wind45_h240_spearman_25_vs_45_mph,0.869,extension_results/extreme240_fires.csv
+wind45_h240_top_23_overlap,18,extension_results/extreme240_fires.csv
+bywind_diablo_mean_v,0.03559,reference120 fires of one wind
+bywind_diablo_median_v,0.02116,reference120 fires of one wind
+bywind_diablo_spearman_with_v_both_winds,0.9498,reference120 fires of one wind
+bywind_diablo_top_23_overlap_with_v,20,reference120 fires of one wind
+bywind_diablo_squares_keeping_their_class,0.8091,reference120 fires of one wind
+bywind_diablo_residents_reached_sum,1.333e+04,reference120 fires of one wind
+bywind_onshore_mean_v,0.02752,reference120 fires of one wind
+bywind_onshore_median_v,0.0166,reference120 fires of one wind
+bywind_onshore_spearman_with_v_both_winds,0.902,reference120 fires of one wind
+bywind_onshore_top_23_overlap_with_v,17,reference120 fires of one wind
+bywind_onshore_squares_keeping_their_class,0.8182,reference120 fires of one wind
+bywind_onshore_residents_reached_sum,6732,reference120 fires of one wind
+bywind_spearman_diablo_onshore,0.7688,V from Diablo fires against V from onshore fires
+gusty_h120_mean_v_steady,0.03156,corrected_results/fluct240_fires.csv
+gusty_h120_mean_v_gusty,0.03312,corrected_results/fluct240_fires.csv
+gusty_h120_spearman_steady_vs_gusty,0.996,corrected_results/fluct240_fires.csv
+gusty_h120_top_23_overlap,22,corrected_results/fluct240_fires.csv
+gusty_h120_squares_keeping_their_class,0.9636,corrected_results/fluct240_fires.csv
+gusty_h120_residents_reached_steady,1.003e+04,corrected_results/fluct240_fires.csv
+gusty_h120_residents_reached_gusty,1.108e+04,corrected_results/fluct240_fires.csv
+gusty_h240_mean_v_steady,0.05179,corrected_results/fluct240_fires.csv
+gusty_h240_mean_v_gusty,0.05546,corrected_results/fluct240_fires.csv
+gusty_h240_spearman_steady_vs_gusty,0.9938,corrected_results/fluct240_fires.csv
+gusty_h240_top_23_overlap,21,corrected_results/fluct240_fires.csv
+gusty_h240_squares_keeping_their_class,0.9182,corrected_results/fluct240_fires.csv
+gusty_h240_residents_reached_steady,2.481e+04,corrected_results/fluct240_fires.csv
+gusty_h240_residents_reached_gusty,2.822e+04,corrected_results/fluct240_fires.csv
+spill_fire_square_pairs,9149,extension_results/spill120_pairs.csv
+spill_fires_reaching_other_squares,2760,distinct fires
+spill_squares_receiving,100,squares with any loss from fires started elsewhere
+spill_imported_to_own_ratio,0.8809,"sum over squares, 120 min, reference winds"
+spill_share_imported_median,0.3643,squares with any loss
+spill_squares_mostly_imported,35,more than half of the loss from other squares
+spill_spearman_own_total,0.8974,own loss against own plus imported
+spill_top23_overlap,19,top 23 by own loss and by own plus imported
+spill_class_agreement,0.9,class with V + imported loss against the main class
+spill_high_V_squares,30,high V when imported loss is added
+spill_ratio_reference_winds_h120,0.8809,extension_results/spill240_pairs.csv
+spill_ratio_reference_winds_h240,1.183,extension_results/spill240_pairs.csv
+spill_ratio_diablo_25_mph_h120,0.6607,extension_results/spill240_pairs.csv
+spill_ratio_diablo_25_mph_h240,0.8564,extension_results/spill240_pairs.csv
+spill_ratio_diablo_45_mph_h120,0.8053,extension_results/spill240_pairs.csv
+spill_ratio_diablo_45_mph_h240,1.096,extension_results/spill240_pairs.csv
+spill_ratio_onshore_12_mph_h120,1.168,extension_results/spill240_pairs.csv
+spill_ratio_onshore_12_mph_h240,1.702,extension_results/spill240_pairs.csv
+regional_ignitions_per_city,2048,extension_results/regional_fires_log.csv
+regional_fires_simulated,12288,three winds
+regional_fires_failed,0,ELMFIRE runs that failed
+regional_burned_cells_median_diablo,201.5,cells reached at 240 min
+regional_burned_cells_p90_diablo,1574,cells reached at 240 min
+regional_burned_cells_median_diablo_extreme,736,cells reached at 240 min
+regional_burned_cells_p90_diablo_extreme,2578,cells reached at 240 min
+regional_burned_cells_median_onshore,1859,cells reached at 240 min
+regional_burned_cells_p90_onshore,6288,cells reached at 240 min
+regional_squares_positive,90,"squares with any regional loss, 120 min, reference winds"
+regional_squares_reached_share,0.8182,share of squares ever losing egress
+regional_spearman_with_V,0.6159,regional loss against own V
+regional_spearman_with_V_spill,0.7117,regional loss against V plus imported
+regional_spearman_with_H,0.7975,regional loss against hazard
+regional_top23_overlap_with_V,14,top 23
+regional_top23_share,0.8262,share of summed regional loss in the top 23 squares
+regional_loss_share_from_oakland_ignitions,0.6331,balanced 50/50 design
+regional_stability_n256_spearman_p10,0.9308,200 bootstrap draws
+regional_stability_n256_jaccard_p10,0.7037,200 bootstrap draws
+regional_stability_n512_spearman_p10,0.9538,200 bootstrap draws
+regional_stability_n512_jaccard_p10,0.7692,200 bootstrap draws
+regional_stability_n1024_spearman_p10,0.9714,200 bootstrap draws
+regional_stability_n1024_jaccard_p10,0.84,200 bootstrap draws
+regional_stability_n2048_spearman_p10,0.9854,200 bootstrap draws
+regional_stability_n2048_jaccard_p10,0.84,200 bootstrap draws
+regional_wind45_to_25_ratio,1.783,"summed regional loss, Diablo 45 vs 25 mph"
+regional_wind45_spearman_25,0.9803,Diablo 45 vs 25 mph
+frap_fires_touching_squares,3,FRAP perimeters intersecting the 111 squares
+tunnel_squares_affected,11,squares whose roads the 1991 perimeter reaches within 60 m
+tunnel_residents_at_closed_nodes,9650,end state
+tunnel_residents_without_route,1.029e+04,end state
+tunnel_residents_total,3.784e+04,affected squares
+tunnel_worst_square_connectivity,0.04243,end state
+tunnel_squares_high_V,8,affected squares with high V
+tunnel_squares_high_H,6,affected squares with high H
+tunnel_squares_in_top23_V,6,
+sibley_squares_affected,0,the 1998 perimeter reaches no road
+tunnel_end_state_loss_to_mean_simulated_ratio,7.705,"end-state loss against own V4 loss, same squares"
+tunnel_recall_diablo_240_max,0.1074,share of the 1991 perimeter burned
+tunnel_recall_diablo_240_median,0.07862,share of the 1991 perimeter burned
+tunnel_precision_diablo_240_min,0.9964,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_240_max,0.7065,
+tunnel_burned_km2_diablo_240_median,0.5161,
+tunnel_recall_diablo_480_max,0.2547,share of the 1991 perimeter burned
+tunnel_recall_diablo_480_median,0.232,share of the 1991 perimeter burned
+tunnel_precision_diablo_480_min,0.9661,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_480_max,1.706,
+tunnel_burned_km2_diablo_480_median,1.551,
+tunnel_recall_diablo_extreme_240_max,0.2168,share of the 1991 perimeter burned
+tunnel_recall_diablo_extreme_240_median,0.1816,share of the 1991 perimeter burned
+tunnel_precision_diablo_extreme_240_min,0.9564,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_extreme_240_max,1.487,
+tunnel_burned_km2_diablo_extreme_240_median,1.237,
+tunnel_recall_diablo_extreme_480_max,0.3813,share of the 1991 perimeter burned
+tunnel_recall_diablo_extreme_480_median,0.3238,share of the 1991 perimeter burned
+tunnel_precision_diablo_extreme_480_min,0.615,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_extreme_480_max,4.041,
+tunnel_burned_km2_diablo_extreme_480_median,3.257,
+tunnel_recall_onshore_240_max,0.05475,share of the 1991 perimeter burned
+tunnel_recall_onshore_240_median,0.05296,share of the 1991 perimeter burned
+tunnel_precision_onshore_240_min,0.05869,share of burned cells inside the perimeter
+tunnel_burned_km2_onshore_240_max,6.072,
+tunnel_burned_km2_onshore_240_median,5.649,
+tunnel_before_recall_diablo_240_max,0.02209,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_240_median,0.02086,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_240_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_240_max,0.1449,
+tunnel_before_burned_km2_diablo_240_median,0.1368,
+tunnel_before_recall_diablo_480_max,0.03938,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_480_median,0.03849,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_480_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_480_max,0.2583,
+tunnel_before_burned_km2_diablo_480_median,0.2525,
+tunnel_before_recall_diablo_extreme_240_max,0.03403,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_extreme_240_median,0.02847,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_extreme_240_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_extreme_240_max,0.2232,
+tunnel_before_burned_km2_diablo_extreme_240_median,0.1867,
+tunnel_before_recall_diablo_extreme_480_max,0.08932,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_extreme_480_median,0.07855,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_extreme_480_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_extreme_480_max,0.5859,
+tunnel_before_burned_km2_diablo_extreme_480_median,0.5152,
+tunnel_before_recall_onshore_240_max,0.05036,share of the 1991 perimeter burned
+tunnel_before_recall_onshore_240_median,0.04912,share of the 1991 perimeter burned
+tunnel_before_precision_onshore_240_min,0.05598,share of burned cells inside the perimeter
+tunnel_before_burned_km2_onshore_240_max,5.676,
+tunnel_before_burned_km2_onshore_240_median,5.408,
+tunnel_perimeter_km2,6.559,"7,288 cells of 30 m"
+ablation_pilot_diablo_km2_480,0.2524,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_recall_480,0.03849,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_buildings_480,9.962,estimated buildings in burned building cells
+ablation_pilot_diablo_buildings_60,5.217,estimated buildings in burned building cells
+ablation_pilot_diablo_extreme_km2_480,0.5152,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_extreme_recall_480,0.07855,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_extreme_buildings_480,52.71,estimated buildings in burned building cells
+ablation_pilot_diablo_extreme_buildings_60,3.282,estimated buildings in burned building cells
+ablation_tab_diablo_km2_480,1.549,"median of six ignition cells, 480 min"
+ablation_tab_diablo_recall_480,0.2314,"median of six ignition cells, 480 min"
+ablation_tab_diablo_buildings_480,954.7,estimated buildings in burned building cells
+ablation_tab_diablo_buildings_60,35.56,estimated buildings in burned building cells
+ablation_tab_diablo_extreme_km2_480,1.427,"median of six ignition cells, 480 min"
+ablation_tab_diablo_extreme_recall_480,0.2138,"median of six ignition cells, 480 min"
+ablation_tab_diablo_extreme_buildings_480,969.4,estimated buildings in burned building cells
+ablation_tab_diablo_extreme_buildings_60,83.97,estimated buildings in burned building cells
+ablation_tab_m_diablo_km2_480,1.551,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_recall_480,0.232,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_buildings_480,960.7,estimated buildings in burned building cells
+ablation_tab_m_diablo_buildings_60,33.57,estimated buildings in burned building cells
+ablation_tab_m_diablo_extreme_km2_480,3.257,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_extreme_recall_480,0.3238,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_extreme_buildings_480,3211,estimated buildings in burned building cells
+ablation_tab_m_diablo_extreme_buildings_60,131,estimated buildings in burned building cells
+sweep_fluct_20mph_60_km2,0.06705,median of six ignition cells
+sweep_fluct_20mph_60_recall,0.01022,median of six ignition cells
+sweep_fluct_20mph_60_buildings,34.3,median of six ignition cells
+sweep_fluct_20mph_60_precision,1,median of six ignition cells
+sweep_fluct_20mph_480_km2,1.255,median of six ignition cells
+sweep_fluct_20mph_480_recall,0.1893,median of six ignition cells
+sweep_fluct_20mph_480_buildings,702.2,median of six ignition cells
+sweep_fluct_20mph_480_precision,0.9871,median of six ignition cells
+sweep_fluct_25mph_60_km2,0.07155,median of six ignition cells
+sweep_fluct_25mph_60_recall,0.01091,median of six ignition cells
+sweep_fluct_25mph_60_buildings,38.85,median of six ignition cells
+sweep_fluct_25mph_60_precision,1,median of six ignition cells
+sweep_fluct_25mph_480_km2,1.681,median of six ignition cells
+sweep_fluct_25mph_480_recall,0.2508,median of six ignition cells
+sweep_fluct_25mph_480_buildings,1042,median of six ignition cells
+sweep_fluct_25mph_480_precision,0.9746,median of six ignition cells
+sweep_fluct_35mph_60_km2,0.1129,median of six ignition cells
+sweep_fluct_35mph_60_recall,0.01722,median of six ignition cells
+sweep_fluct_35mph_60_buildings,94.05,median of six ignition cells
+sweep_fluct_35mph_60_precision,1,median of six ignition cells
+sweep_fluct_35mph_480_km2,2.077,median of six ignition cells
+sweep_fluct_35mph_480_recall,0.2849,median of six ignition cells
+sweep_fluct_35mph_480_buildings,1358,median of six ignition cells
+sweep_fluct_35mph_480_precision,0.9005,median of six ignition cells
+sweep_fluct_45mph_60_km2,0.1746,median of six ignition cells
+sweep_fluct_45mph_60_recall,0.02662,median of six ignition cells
+sweep_fluct_45mph_60_buildings,143.8,median of six ignition cells
+sweep_fluct_45mph_60_precision,1,median of six ignition cells
+sweep_fluct_45mph_480_km2,4.82,median of six ignition cells
+sweep_fluct_45mph_480_recall,0.3797,median of six ignition cells
+sweep_fluct_45mph_480_buildings,5322,median of six ignition cells
+sweep_fluct_45mph_480_precision,0.5231,median of six ignition cells
+sweep_steady_8mph_60_km2,0.05535,median of six ignition cells
+sweep_steady_8mph_60_recall,0.008439,median of six ignition cells
+sweep_steady_8mph_60_buildings,9.6,median of six ignition cells
+sweep_steady_8mph_60_precision,1,median of six ignition cells
+sweep_steady_8mph_480_km2,0.9158,median of six ignition cells
+sweep_steady_8mph_480_recall,0.1396,median of six ignition cells
+sweep_steady_8mph_480_buildings,279,median of six ignition cells
+sweep_steady_8mph_480_precision,1,median of six ignition cells
+sweep_steady_12mph_60_km2,0.0621,median of six ignition cells
+sweep_steady_12mph_60_recall,0.009468,median of six ignition cells
+sweep_steady_12mph_60_buildings,16.7,median of six ignition cells
+sweep_steady_12mph_60_precision,1,median of six ignition cells
+sweep_steady_12mph_480_km2,1.015,median of six ignition cells
+sweep_steady_12mph_480_recall,0.1547,median of six ignition cells
+sweep_steady_12mph_480_buildings,378.1,median of six ignition cells
+sweep_steady_12mph_480_precision,1,median of six ignition cells
+sweep_steady_16mph_60_km2,0.06075,median of six ignition cells
+sweep_steady_16mph_60_recall,0.009262,median of six ignition cells
+sweep_steady_16mph_60_buildings,25.85,median of six ignition cells
+sweep_steady_16mph_60_precision,1,median of six ignition cells
+sweep_steady_16mph_480_km2,0.8505,median of six ignition cells
+sweep_steady_16mph_480_recall,0.1286,median of six ignition cells
+sweep_steady_16mph_480_buildings,370.5,median of six ignition cells
+sweep_steady_16mph_480_precision,0.9952,median of six ignition cells
+sweep_steady_20mph_60_km2,0.06255,median of six ignition cells
+sweep_steady_20mph_60_recall,0.009536,median of six ignition cells
+sweep_steady_20mph_60_buildings,30.6,median of six ignition cells
+sweep_steady_20mph_60_precision,1,median of six ignition cells
+sweep_steady_20mph_480_km2,1.032,median of six ignition cells
+sweep_steady_20mph_480_recall,0.1562,median of six ignition cells
+sweep_steady_20mph_480_buildings,566.2,median of six ignition cells
+sweep_steady_20mph_480_precision,0.9912,median of six ignition cells
+sweep_steady_25mph_60_km2,0.06615,median of six ignition cells
+sweep_steady_25mph_60_recall,0.01009,median of six ignition cells
+sweep_steady_25mph_60_buildings,33.6,median of six ignition cells
+sweep_steady_25mph_60_precision,1,median of six ignition cells
+sweep_steady_25mph_480_km2,1.551,median of six ignition cells
+sweep_steady_25mph_480_recall,0.232,median of six ignition cells
+sweep_steady_25mph_480_buildings,960.7,median of six ignition cells
+sweep_steady_25mph_480_precision,0.9807,median of six ignition cells
+sweep_steady_30mph_60_km2,0.0603,median of six ignition cells
+sweep_steady_30mph_60_recall,0.009193,median of six ignition cells
+sweep_steady_30mph_60_buildings,33.05,median of six ignition cells
+sweep_steady_30mph_60_precision,1,median of six ignition cells
+sweep_steady_30mph_480_km2,1.421,median of six ignition cells
+sweep_steady_30mph_480_recall,0.2114,median of six ignition cells
+sweep_steady_30mph_480_buildings,831.9,median of six ignition cells
+sweep_steady_30mph_480_precision,0.9678,median of six ignition cells
+sweep_steady_35mph_60_km2,0.0603,median of six ignition cells
+sweep_steady_35mph_60_recall,0.009193,median of six ignition cells
+sweep_steady_35mph_60_buildings,37.8,median of six ignition cells
+sweep_steady_35mph_60_precision,1,median of six ignition cells
+sweep_steady_35mph_480_km2,1.342,median of six ignition cells
+sweep_steady_35mph_480_recall,0.1998,median of six ignition cells
+sweep_steady_35mph_480_buildings,806.5,median of six ignition cells
+sweep_steady_35mph_480_precision,0.9747,median of six ignition cells
+sweep_steady_40mph_60_km2,0.108,median of six ignition cells
+sweep_steady_40mph_60_recall,0.01647,median of six ignition cells
+sweep_steady_40mph_60_buildings,92.15,median of six ignition cells
+sweep_steady_40mph_60_precision,1,median of six ignition cells
+sweep_steady_40mph_480_km2,3.025,median of six ignition cells
+sweep_steady_40mph_480_recall,0.3068,median of six ignition cells
+sweep_steady_40mph_480_buildings,2861,median of six ignition cells
+sweep_steady_40mph_480_precision,0.6591,median of six ignition cells
+sweep_steady_45mph_60_km2,0.1278,median of six ignition cells
+sweep_steady_45mph_60_recall,0.01948,median of six ignition cells
+sweep_steady_45mph_60_buildings,113.5,median of six ignition cells
+sweep_steady_45mph_60_precision,1,median of six ignition cells
+sweep_steady_45mph_480_km2,3.132,median of six ignition cells
+sweep_steady_45mph_480_recall,0.3109,median of six ignition cells
+sweep_steady_45mph_480_buildings,3182,median of six ignition cells
+sweep_steady_45mph_480_precision,0.6283,median of six ignition cells
+sweep_steady_55mph_60_km2,0.09045,median of six ignition cells
+sweep_steady_55mph_60_recall,0.01379,median of six ignition cells
+sweep_steady_55mph_60_buildings,32,median of six ignition cells
+sweep_steady_55mph_60_precision,1,median of six ignition cells
+sweep_steady_55mph_480_km2,0.1881,median of six ignition cells
+sweep_steady_55mph_480_recall,0.02868,median of six ignition cells
+sweep_steady_55mph_480_buildings,103.2,median of six ignition cells
+sweep_steady_55mph_480_precision,1,median of six ignition cells
+sweep_steady_recall_480_min_8_to_35mph,0.1286,"steady wind, 8 to 35 mph"
+sweep_steady_recall_480_max_8_to_35mph,0.232,"steady wind, 8 to 35 mph"
+sweep_steady_buildings_60_max,113.5,"any wind speed, first hour"
+tunnel_1991_structures,3354,"USFA-TR-060, summary of key issues"
+tunnel_1991_first_hour_homes,790,"NFPA investigation report, abstract"
+benchmark_steady_25mph_first_hour_buildings_share,0.04253,"model over record, first hour"
+benchmark_steady_25mph_first_hour_reach_m,341.5,furthest burned cell from the ignition after 60 min
+benchmark_steady_25mph_total_buildings_share,0.2864,model at 8 h over record
+benchmark_steady_25mph_reach_480_m,1751,furthest burned cell from the ignition after 480 min
+benchmark_steady_45mph_first_hour_buildings_share,0.1437,"model over record, first hour"
+benchmark_steady_45mph_first_hour_reach_m,967,furthest burned cell from the ignition after 60 min
+benchmark_steady_45mph_total_buildings_share,0.9486,model at 8 h over record
+benchmark_steady_45mph_reach_480_m,3529,furthest burned cell from the ignition after 480 min
+benchmark_fluct_25mph_first_hour_buildings_share,0.04918,"model over record, first hour"
+benchmark_fluct_25mph_first_hour_reach_m,331,furthest burned cell from the ignition after 60 min
+benchmark_fluct_25mph_total_buildings_share,0.3106,model at 8 h over record
+benchmark_fluct_25mph_reach_480_m,1774,furthest burned cell from the ignition after 480 min
+benchmark_fluct_45mph_first_hour_buildings_share,0.182,"model over record, first hour"
+benchmark_fluct_45mph_first_hour_reach_m,1188,furthest burned cell from the ignition after 60 min
+benchmark_fluct_45mph_total_buildings_share,1.587,model at 8 h over record
+benchmark_fluct_45mph_reach_480_m,4068,furthest burned cell from the ignition after 480 min
+correction_median_v_before,0.01264,fires before the correction
+correction_median_v_after,0.01888,corrected fires
+correction_mean_v_before,0.02615,fires before the correction
+correction_mean_v_after,0.03156,corrected fires
+correction_largest_v_before,0.1713,fires before the correction
+correction_largest_v_after,0.1774,corrected fires
+correction_residents_at_nodes_reached_by_fire_sum_before,4226,fires before the correction
+correction_residents_at_nodes_reached_by_fire_sum_after,1.003e+04,corrected fires
+correction_residents_without_a_safe_route_sum_before,5191,fires before the correction
+correction_residents_without_a_safe_route_sum_after,1.142e+04,corrected fires
+correction_spearman_of_h_and_v_before,0.4403,fires before the correction
+correction_spearman_of_h_and_v_after,0.5124,corrected fires
+correction_spearman_of_p_and_v_before,-0.01381,fires before the correction
+correction_spearman_of_p_and_v_after,0.01267,corrected fires
+correction_squares_with_high_v_before,33,fires before the correction
+correction_squares_with_high_v_after,33,corrected fires
+correction_cells_median_diablo_before,13,30 m cells burned in 240 min
+correction_cells_median_diablo_after,60,30 m cells burned in 240 min
+correction_cells_mean_diablo_before,152.9,30 m cells burned in 240 min
+correction_cells_mean_diablo_after,335.3,30 m cells burned in 240 min
+correction_fires_larger_diablo,0.6424,same ignition and wind
+correction_fires_smaller_diablo,0.05927,same ignition and wind
+correction_cells_median_onshore_before,15,30 m cells burned in 240 min
+correction_cells_median_onshore_after,56,30 m cells burned in 240 min
+correction_cells_mean_onshore_before,756.2,30 m cells burned in 240 min
+correction_cells_mean_onshore_after,1185,30 m cells burned in 240 min
+correction_fires_larger_onshore,0.5637,same ignition and wind
+correction_fires_smaller_onshore,0.1396,same ignition and wind
+correction_cells_median_diablo_extreme_before,16,30 m cells burned in 240 min
+correction_cells_median_diablo_extreme_after,174,30 m cells burned in 240 min
+correction_cells_mean_diablo_extreme_before,223.9,30 m cells burned in 240 min
+correction_cells_mean_diablo_extreme_after,649.2,30 m cells burned in 240 min
+correction_fires_larger_diablo_extreme,0.6597,same ignition and wind
+correction_fires_smaller_diablo_extreme,0.05386,same ignition and wind
+correction_fires_compared,9414,fires with the same ignition and wind before and after
+correction_spearman_V,0.9566,"V before against V after, 110 squares"
+correction_top23_overlap,21,top 23 by V
+correction_class_agreement,0.7727,squares in the same class
+correction_squares_V_higher,94,squares whose V rose
+correction_squares_V_lower,3,squares whose V fell
+correction_spearman_P,0.8826,"residents reached, before against after"
+correction_P_ratio,2.374,"residents reached, after over before"
+correction_V_ratio_of_means,1.207,"mean V, after over before"
+clearance_vehicles_per_resident,0.6,assumption of clearance.py
+clearance_exit_lanes_median,43,exit lanes per square
+clearance_exit_lanes_min,1,exit lanes per square
+clearance_vehicles_per_exit_lane_median,67.48,vehicles per exit lane
+clearance_vehicles_per_exit_lane_max,392.1,vehicles per exit lane
+clearance_squares_95pct_within_20min,95,no fire
+clearance_squares_95pct_within_30min,106,no fire
+clearance_slowest_square_minutes,60,"no fire, minutes until 95% can have left"
+clearance_fire_shortfall_vehicles,1291,"vehicles that cannot leave within 120 min, mean over fires, summed over squares"
+clearance_fire_shortfall_share,0.003264,of all vehicles
+clearance_fire_shortfall_largest_square_share,0.05637,largest square
+clearance_departure0_shortfall_share,0.003264,vehicles ready in equal shares over this time
+clearance_departure0_shortfall_vehicles,1291,"mean over fires, summed over squares"
+clearance_departure30_shortfall_share,0.004455,vehicles ready in equal shares over this time
+clearance_departure30_shortfall_vehicles,1761,"mean over fires, summed over squares"
+clearance_departure60_shortfall_share,0.006086,vehicles ready in equal shares over this time
+clearance_departure60_shortfall_vehicles,2407,"mean over fires, summed over squares"
+clearance_departure90_shortfall_share,0.007861,vehicles ready in equal shares over this time
+clearance_departure90_shortfall_vehicles,3108,"mean over fires, summed over squares"
+clearance_spearman_shortfall_vs_unsafe,0.4223,share of vehicles that cannot leave against share of residents without a safe route

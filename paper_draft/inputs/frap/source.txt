@@ -1,0 +1,1 @@
+https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/ArcGIS/rest/services/California_Historic_Fire_Perimeters/FeatureServer/0/query (envelope 550530,4160160,583080,4200690 EPSG:26910, outFields=*, outSR=26910)

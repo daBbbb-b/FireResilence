@@ -19,7 +19,7 @@ END = ["origin_count", "pop_total", "pop_closed", "pop_unsafe", "n_closed", "n_u
 def reduce(table, keys, horizon):
     part = table[table.minute <= horizon].sort_values(keys + ["minute"])
     auc = part.groupby(keys)[METRICS].agg(lambda s: np.trapezoid(s.to_numpy(), dx=1.0) / (len(s) - 1))
-    end = part[part.minute == horizon].set_index(keys)[END]
+    end = part[part.minute == horizon].set_index(keys)[END + [c for c in ("n_leaving", "pop_leaving") if c in part.columns]]
     return auc.join(end).assign(horizon=horizon).reset_index()
 
 

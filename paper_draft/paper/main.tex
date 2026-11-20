@@ -36,7 +36,9 @@ with 64 fire samples per square. Fires run for four hours or under a 45\,mph Dia
 squares only moderately (Spearman \fact[two]{horizon240_spearman_with_v_at_120} and
 \fact[two]{wind45_h240_spearman_25_vs_45_mph}). One fire in every other square costs a square
 \fact[pct]{spill_imported_to_own_ratio}\% as much egress as a fire of its own, and ignitions drawn anywhere in the
-two cities rank the squares differently (Spearman \fact[two]{regional_spearman_with_V} with $V$). In 22 target
+two cities rank the squares differently (Spearman \fact[two]{regional_spearman_with_V} with $V$). Letting residents
+head for a safe place on the whole network instead of the square's edge changes the ranking moderately
+(\fact[two]{safe1500_spearman_with_v}). In 22 target
 squares, keeping ten road corridors open removes \fact[pct]{mitigation_v4_A-arc_share_of_V_removed_22}\% of $V$ but
 returns a safe route to only \fact[pct]{mitigation_v4_A-arc_share_of_residents_22}\% of the residents who lost one;
 clearing fuel within 60\,m of the same corridors removes \fact[pct]{mitigation_v4_B60_share_of_V_removed_22}\% and
@@ -188,6 +190,12 @@ the six fuel cells around the point where the 1991 fire flared up (7151 Buckingh
 quarters of a mile in the next seven, and 3{,}354 structures destroyed \cite{usfa1992}.
 To make these runs affordable, two whole-grid operations that ELMFIRE repeats every time step were restricted to the
 area the fire has touched; rerun fires gave bit-identical arrival times.
+
+(e) \emph{Safe destinations instead of the square's edge.} The same fires are evaluated on the whole street network.
+For one fire a node is safe if it lies at least 1{,}500\,m from every cell the fire reaches within the horizon;
+residents at safe nodes need not leave, and all others have to reach some safe node, with the same closure rule on
+every link. The indicators keep their definitions, with the safe nodes as the only destination, and a square's value
+is weighted by the share of its origins that have to leave.
 
 \paragraph{Correction of the building inputs.} The comparison in (d) was first made with fires that covered a few
 percent of the 1991 perimeter. Tracing the difference led to two errors in the inputs our fire runs gave to the
@@ -530,14 +538,44 @@ unit: most exits of a square are local streets into the next square, whose resid
 further on. The congestion that evacuation studies of the Berkeley hills report \cite{berkeley2025,zhao2021} arises
 on the routes out of the hills, beyond the square boundary, where our network ends.
 
+\subsection{Safe destinations on the regional network change the ranking moderately}
+
+Counting a resident as out once a street crosses the edge of a 1.5\,km square is the strongest simplification of the
+design. When residents instead have to reach, on the whole street network, a node at least 1{,}500\,m from the fire,
+the mean $V$ is \fact[three]{safe1500_mean_v} against \fact[three]{safe_mean_V_local}, and the residents left without
+a safe route are \fact[int]{safe1500_residents_without_a_safe_route_sum} against
+\fact[int]{safe_unsafe_residents_local}. The order of the squares changes moderately (Spearman
+\fact[two]{safe1500_spearman_with_v}, \fact{safe1500_top_23_overlap_with_v} of the top 23 shared,
+\fact[pct]{safe1500_squares_keeping_their_class}\% in the same class, Fig.~\ref{fig:safe}a), and a safe distance of
+750\,m or 3{,}000\,m gives the same picture (Spearman \fact[two]{safe750_spearman_with_v} and
+\fact[two]{safe3000_spearman_with_v}). Safety falls slightly, because a safe place is farther than the square's
+edge; Connectivity loses much less, because it now counts residents who can still get out and no longer the share
+of origin--exit pairs (Fig.~\ref{fig:safe}c). The boundary does matter for one group: of the
+\fact{class_LLH_squares} squares with low hazard, low exposure and high $V$, only
+\fact{safe_LLH_squares_still_high_V} remain above the mean; the high $V$ of the others rested on the square boundary
+and on counting origin--exit pairs. The negative relation of $V$
+with network size remains (Spearman \fact[two]{safe_spearman_V_origin_nodes}), and so does the moderate relation
+with hazard (\fact[two]{safe_spearman_H_V}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig12_safe_destinations.png}
+\caption{Vulnerability when a resident has to reach a node at least 1{,}500\,m from the fire on the whole street
+network instead of the boundary of the square (120 minutes, reference winds, each square's own fires). (a) $V$ under
+the two rules; blue marks the squares with low hazard, low exposure and high $V$ in the main analysis. (b) Map of $V$
+with safe destinations. (c) Mean loss by indicator (Safety, Connectivity, Reliability, Efficiency).}
+\label{fig:safe}
+\end{figure*}
+
 \section{Future work and conclusions}
 
 In Berkeley and Oakland, the hazard grade of a neighbourhood, the number of its residents a fire reaches, and the loss
 of its road egress are three different things. A hazard map alone would miss the low-hazard squares with fragile
 street networks and overrate hill squares that keep their exits. The loss is concentrated in about a fifth of the
 squares, the ranking is reproducible, and the squares do not fall into natural types. The ranking largely survives
-fires twice as long, a wind almost twice as strong, gusts, fires from neighbouring squares, and the correction of an
-input error that had kept every building from burning. It does not survive a change of question: fires placed
+fires twice as long, a wind almost twice as strong, gusts, fires from neighbouring squares, safe destinations on the
+regional network in place of the square boundary, and the correction of an input error that had kept every building
+from burning. It does not survive a change of question: fires placed
 anywhere in the two cities name the squares next to the large fuel areas, in closer agreement with the hazard map.
 The intervention experiment argues for treating the fuel near homes and junctions; protecting road segments alone
 helps the network indicators a little and the residents hardly at all.
@@ -548,12 +586,12 @@ conditional on ignition and are not fought; every square is ignited by construct
 probability. Set against the 1991 fire they reach a plausible extent but far too slowly in the first hour, so the
 closure times are optimistic. Urban cells without a building do not burn, the wind is uniform, and the fuels are
 those of 2024. The 60\,m closure rule is a geometric proxy, and results that depend on it (the 30\,m clearing in
-particular) are not identified. Routing stops at the square boundary: an exit counts as reached even if it leads into
-fire, and capacity, which does not bind inside a square, is not represented where it does. Exposure counts
-residences, not where people are. The class counts depend on the threshold rule.
+particular) are not identified. In the main design routing stops at the square boundary; the regional variant with
+safe destinations gives a similar ranking, but neither represents capacity where it binds, on the routes out of the
+hills. Exposure counts residences, not where people are. The class counts depend on the threshold rule.
 
-Before the final presentation we plan to: (1) replace the square-edge exits by routes on the regional network to
-destinations outside the fire area, and run the capacity-limited flow there, where queues form; (2) give vegetated
+Before the final presentation we plan to: (1) run the capacity-limited flow on the regional network with safe
+destinations, where queues form, with departures spread in time; (2) give vegetated
 urban cells a fuel from canopy and imperviousness data and the fire a terrain-adjusted, time-varying wind, scoring
 each addition against the 1991 record, including the progression maps of the official reviews, without tuning to it;
 (3) repeat the fire comparison on a second event with time-stamped observations, the 2018 Camp Fire

@@ -1576,7 +1576,87 @@ pd.DataFrame({"exit lanes": no_fire.exit_lanes, "vehicles per exit lane": lane_d
 # clearance time needs the regional network and destinations outside the fire area, not more detail inside the square.
 
 # %% [markdown]
-# ## 13. Register of numbers quoted in the paper
+# ## 13. Leaving for a safe place on the whole network instead of the square's edge
+#
+# In the V4 design a resident has left once a street crosses the boundary of the square, even if that street leads
+# into the fire, and nobody may detour through the next square. `paper_draft/extensions/safe_destination_egress.py`
+# evaluates the same fires on the whole street network. For one fire, a node is safe if it lies at least 1,500 m from
+# every cell the fire reaches within the horizon; residents at safe nodes do not have to leave; everyone else has to
+# reach some safe node, with the same closure rule and closure times on every link of the network. The four
+# indicators keep their V4 definitions with the safe nodes as the only destination, and a square's value is weighted
+# by the share of its origins that have to leave. `summarize_own.py` averages them over each square's own 64 fire
+# samples.
+
+# %%
+safe_squares = pd.read_csv(EXT / "safe_destination_squares.csv")
+
+
+def safe_design(label, horizon=120):
+    part = (safe_squares[(safe_squares.label == label) & (safe_squares.horizon == horizon)]
+            .set_index("grid_id").reindex(squares))
+    return (1 - part[METRICS].mean(axis=1)).where(defined), part
+
+
+V_safe, safe_part = safe_design("safe120")
+rows = []
+for label, metres in [("safe120_d750", 750), ("safe120", 1500), ("safe120_d3000", 3000)]:
+    v, part = safe_design(label)
+    row = {"safe distance (m)": metres, "mean V": v.mean(), "Spearman with V": spearmanr(v[defined], scores.V[defined])[0],
+           "top-23 overlap with V": len(set(v.nlargest(23).index) & set(scores.V.nlargest(23).index)),
+           "squares keeping their class": float((classes_from(v, scores.P_people) == scores.class_code)[defined].mean()),
+           "residents without a safe route (sum)": part.pop_unsafe.sum()}
+    rows.append(row)
+    for key, value in row.items():
+        if key != "safe distance (m)":
+            fact(f"safe{metres}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "corrected_results/safe_destination_squares.csv")
+safe_table = pd.DataFrame(rows).set_index("safe distance (m)")
+fact("safe_mean_V_local", float(scores.V.mean()), "square-edge exits")
+fact("safe_unsafe_residents_local", float(unsafe_after.sum()), "square-edge exits")
+for m in METRICS:
+    fact(f"safe_mean_auc_{m}", float(safe_part[m][defined].mean()), "safe destinations, 1,500 m")
+    fact(f"local_mean_auc_{m}", float(scores[m][defined].mean()), "square-edge exits")
+llh = scores.index[scores.class_label == "LLH"]
+fact("safe_LLH_squares_still_high_V", int((V_safe[llh] >= V_safe.mean()).sum()), "of the low-hazard, low-exposure, high-V squares")
+fact("safe_squares_high_V", int((V_safe >= V_safe.mean())[defined].sum()), "at or above the mean")
+fact("safe_spearman_V_origin_nodes", float(spearmanr(V_safe[defined], network.origin_count[defined])[0]), "110 squares")
+fact("safe_spearman_H_V", float(spearmanr(scores.H[defined], V_safe[defined])[0]), "110 squares")
+fact("safe_squares_V_higher", int((V_safe > scores.V + 1e-9)[defined].sum()), "squares that lose more under safe destinations")
+V_safe240, _ = safe_design("safe240", 240)
+fact("safe240_spearman_with_V240", float(spearmanr(V_safe240[defined], V_h[240][defined])[0]), "240 minutes")
+fact("safe240_mean_V", float(V_safe240.mean()), "240 minutes")
+
+fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.8), layout="constrained", gridspec_kw={"width_ratios": [1, 1, 0.9]})
+ax = axs[0]
+ax.scatter(scores.V[defined], V_safe[defined], s=10, color=GREY, zorder=2)
+ax.scatter(scores.V[llh], V_safe[llh], s=16, color=SKY, zorder=3, label="low H, low P, high V")
+lim = float(max(scores.V.max(), V_safe.max())) * 1.05
+ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
+ax.set_xlabel("V, exits at the square boundary"); ax.set_ylabel("V, safe destinations")
+ax.set_title("(a) Two exit rules", loc="left"); ax.legend(frameon=False, fontsize=6.5, loc="upper left")
+ax.grid(alpha=0.25, linewidth=0.5)
+continuous_map(axs[1], V_safe, "(b) V, safe destinations", "1 − mean AUC")
+ax = axs[2]
+width = 0.38
+positions = np.arange(4)
+ax.bar(positions - width / 2, [1 - scores[m][defined].mean() for m in METRICS], width, color=GREY, label="square boundary")
+ax.bar(positions + width / 2, [1 - safe_part[m][defined].mean() for m in METRICS], width, color=BLUE, label="safe destinations")
+ax.set_xticks(positions, ["S", "C", "R", "E"]); ax.set_ylabel("Mean loss (1 − AUC)")
+ax.set_ylim(0, 0.08)
+ax.set_title("(c) By indicator", loc="left"); ax.legend(frameon=False, fontsize=6.5)
+fig.savefig(FIGDIR / "fig12_safe_destinations.png")
+plt.show()
+safe_table.round(3)
+
+# %% [markdown]
+# **Figure 12.** Vulnerability when a resident has to reach a node at least 1,500 m from the fire on the whole
+# street network, instead of the boundary of the square (120 minutes, reference winds, each square's own fires).
+# (a) V under the two rules; blue marks the squares with low hazard, low exposure and high V in the main analysis.
+# (b) Map of V with safe destinations. (c) Mean loss by indicator (Safety, Connectivity, Reliability, Efficiency).
+# The ranking changes moderately and does not depend on the safe distance; Connectivity loses less because it now
+# counts residents who can still get out, not origin–exit pairs.
+
+# %% [markdown]
+# ## 14. Register of numbers quoted in the paper
 
 # %%
 def tex_forms(value):

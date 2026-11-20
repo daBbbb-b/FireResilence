@@ -26,7 +26,7 @@ rasters are not in the repository.
 | `mitigation_*_fires.csv` | intervention experiment on the held-out ignitions of 22 squares | `run_treated_fires.py` (fuel clearing on `treat/` landscapes written by `build_urban_inputs.py --treatment`), `extended_egress.py --protect` |
 | `tunnel_overlap.csv` | fires from the 1991 Tunnel Fire ignition cells against the mapped perimeter | `tunnel_overlap.py` |
 | `tunnel_benchmark.csv` | the same ignition cells with every set of inputs (as first run, building inputs corrected, all footprints, canopy thresholds 10 / 25 / 50%, canopy of 1990, terrain wind, gusty wind) against the 1991 record | `tunnel_benchmark.py` |
-| `tubbs_validation.csv` | ELMFIRE's 2017 Tubbs Fire validation case run with our build: as shipped, with the 12-column building table, with the 10% footprint rule, with the canopy rule; and the scores stored with ELMFIRE | `tubbs_input_test.py`, `tubbs_validation_metrics.py` |
+| `tubbs_validation.csv` | ELMFIRE's 2017 Tubbs Fire validation case run with our build: as shipped, with the 10% footprint rule, with the canopy rule; and the scores stored with ELMFIRE | `tubbs_input_test.py`, `tubbs_validation_metrics.py` |
 | `ref240_fires_log.csv`, `fluct240_fires_log.csv` | cells burned and run time per fire | ELMFIRE run logs |
 | `uniformwind_reference120_fires.csv`, `uniformwind_ref240_fires_log.csv` | reference fires with steps 1 and 2 but a uniform wind (the step before the terrain wind) | as above |
 | `clearance120.csv` | vehicles that can leave each square by each 10-minute step, with capacity | `clearance.py` |

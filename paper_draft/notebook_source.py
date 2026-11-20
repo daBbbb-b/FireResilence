@@ -1785,7 +1785,6 @@ closure_table.round(3)
 # first 12 hours enclosed by a concave hull, against the cells that at least half of the members burn):
 #
 # - `validation_table`: the case as shipped, with its 16-column building table (the table our fires use);
-# - `table_12_columns`: the same with the 12-column table that our first fires used;
 # - `threshold_10`: the case with our earlier rule that a building cell needs 10% of its area under a roof
 #   (`tubbs_input_test.py`); the cells below it become developed land without fuel, as in our earlier inputs;
 # - `canopy_rule`: the case with our vegetation rule applied to its developed cells without a building (NLCD tree
@@ -1796,7 +1795,7 @@ closure_table.round(3)
 
 # %%
 tubbs = pd.read_csv(EXT / "tubbs_validation.csv").set_index("run")
-TUBBS_KEYS = {"validation_table": "tubbs", "table_12_columns": "tubbs_12col", "threshold_10": "tubbs_threshold",
+TUBBS_KEYS = {"validation_table": "tubbs", "threshold_10": "tubbs_threshold",
               "canopy_rule": "tubbs_canopy", "suite_stored": "tubbs_suite"}
 for run, key in TUBBS_KEYS.items():
     if run not in tubbs.index:

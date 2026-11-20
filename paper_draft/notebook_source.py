@@ -20,8 +20,9 @@
 # | `paper_draft/inputs/mitigation/heldout_fires_by_radius.csv` | held-out fires of the road-protection and fuel-clearing experiment |
 # | `contrib_priority_mitigation/fire_results/targets.csv` | the 22 target squares of that experiment |
 # | `paper_draft/inputs/legacy_clustering/cluster_results.csv` | earlier K-means result on the previous indicator set (branch `gcliu/vulnerability-analysis`) |
-# | `paper_draft/corrected_results/` | the same tables recomputed from the fires rerun with corrected building inputs (`FIRESET = "corrected"`, the default): per-snapshot indicators in `snapshots/`, per-fire summaries of the 120- and 240-minute, 45 mph, gusty-wind, cross-boundary, regional and intervention runs, and the 1991 Tunnel Fire comparisons |
-# | `paper_draft/extension_results/*.csv` | per-fire summaries from the fires before the correction (used for the before/after comparison in section 11) and the evaluation of the mapped historical perimeters |
+# | `paper_draft/urban_results/` | every table of the fires behind the paper (`FIRESET = "urban"`, the default): building inputs corrected, every building footprint, tree-canopy vegetation in developed cells, terrain-following wind. Per-snapshot indicators in `snapshots/`, per-fire summaries of the 120- and 240-minute, 45 mph, gusty-wind, cross-boundary, regional and intervention runs, and the 1991 Tunnel Fire comparisons |
+# | `paper_draft/corrected_results/` | the same tables from the fires with only the two building inputs corrected (`FIRESET = "corrected"`), used as the second step in section 11 and in the comparisons of sections 5 and 10 |
+# | `paper_draft/extension_results/*.csv` | per-fire summaries from the fires as first run (`FIRESET = "v4"`, first step in section 11) and the evaluation of the mapped historical perimeters |
 # | `paper_draft/inputs/regional/ignition_manifest.json` | ignition design of the earlier regional panel (research repository, Line A) |
 # | `paper_draft/inputs/frap/` | CAL FIRE FRAP perimeters that intersect the study area, and the 1991 Tunnel Fire proxy ignition |
 #
@@ -48,16 +49,21 @@ from sklearn.metrics import silhouette_score, adjusted_rand_score
 ROOT = Path.cwd()
 if ROOT.name == "notebooks":
     ROOT = ROOT.parent
-# "corrected": fires rerun on 2026-11-19 with the corrected building inputs (paper_draft/extensions/corrected_inputs.py).
-# "v4": the fires behind experiment_v4 and the first extension runs, in which no building could spread fire.
-FIRESET = "corrected"
+# Three sets of fires for the same ignitions and winds (section 11 compares them):
+# "urban":     the fires behind the paper. Building inputs corrected, every building footprint, tree-canopy vegetation in
+#              developed cells and terrain-following wind (paper_draft/extensions/build_urban_inputs.py, terrain_winds.py).
+# "corrected": only the two building inputs corrected (paper_draft/extensions/corrected_inputs.py).
+# "v4":        the fires behind experiment_v4 and the first extension runs, in which no building could spread fire.
+FIRESET = "urban"
 V4 = ROOT / "experiment_v4" / "output"
 RES = V4 / "strict_local_v2_resampled"
 PROFILE = RES / "square_profile"
 DRAFT = ROOT / "paper_draft"
 EXT_V4 = DRAFT / "extension_results"
-EXT = DRAFT / "corrected_results" if FIRESET == "corrected" else EXT_V4
-SNAPSHOTS = EXT / "snapshots" if FIRESET == "corrected" else RES
+EXT_CORRECTED = DRAFT / "corrected_results"
+EXT_URBAN = DRAFT / "urban_results"
+EXT = {"urban": EXT_URBAN, "corrected": EXT_CORRECTED, "v4": EXT_V4}[FIRESET]
+SNAPSHOTS = RES if FIRESET == "v4" else EXT / "snapshots"
 FIGDIR = ROOT / "paper_figures"
 FIGDIR.mkdir(exist_ok=True)
 
@@ -93,7 +99,7 @@ def fact(key, value, source):
 # %%
 fires = pd.concat([pd.read_csv(p) for p in sorted(SNAPSHOTS.glob("G1500_*.csv"))], ignore_index=True)
 fires = fires.sort_values(["grid_id", "ignition_rank", "wind", "minute"]).reset_index(drop=True)
-fact("fire_set", FIRESET, "corrected building inputs, or the fires of experiment_v4")
+fact("fire_set", FIRESET, "urban (complete inputs), corrected (building inputs only) or v4 (as first run)")
 squares = sorted(fires.grid_id.unique())
 draws = pd.read_csv(RES / "ignition_draws.csv")
 missing = pd.read_csv(RES / "missing_fires.csv")
@@ -821,10 +827,13 @@ def indicator_mitigation(folder):
 
 mitigation_v4 = indicator_mitigation(EXT)
 union_v4 = mitigation_v4.loc["all 22 squares"]
-union_v4_before = indicator_mitigation(EXT_V4).loc["all 22 squares"]      # same experiment with the fires before the correction
+union_v4_before = indicator_mitigation(EXT_V4).loc["all 22 squares"]      # same experiment with the fires as first run
+union_v4_corrected = indicator_mitigation(EXT_CORRECTED).loc["all 22 squares"]   # ... and with only the building inputs corrected
 for option in V4_OPTIONS:
-    fact(f"mitigation_before_{option}_share_of_V_removed_22", float(union_v4_before.loc[option, "share of V removed"]), "fires before the correction")
-    fact(f"mitigation_before_{option}_share_of_residents_22", float(union_v4_before.loc[option, "share of residents"]), "fires before the correction")
+    fact(f"mitigation_before_{option}_share_of_V_removed_22", float(union_v4_before.loc[option, "share of V removed"]), "fires as first run")
+    fact(f"mitigation_before_{option}_share_of_residents_22", float(union_v4_before.loc[option, "share of residents"]), "fires as first run")
+    fact(f"mitigation_corrected_{option}_share_of_V_removed_22", float(union_v4_corrected.loc[option, "share of V removed"]), "building inputs corrected only")
+    fact(f"mitigation_corrected_{option}_share_of_residents_22", float(union_v4_corrected.loc[option, "share of residents"]), "building inputs corrected only")
     fact(f"mitigation_v4_{option}_share_of_V_ci_22", f"{100 * union_v4.loc[option, 'share low']:.0f}-{100 * union_v4.loc[option, 'share high']:.0f}", "bootstrap over ignitions, percent")
 fact("mitigation_v4_baseline_V_22", float(union_v4["baseline V x100"].iloc[0] / 100), "extension_results/mitigation_baseline_fires.csv")
 fact("mitigation_v4_baseline_residents_22", float(union_v4["baseline residents without safe route"].iloc[0]), "extension_results/mitigation_baseline_fires.csv")
@@ -855,10 +864,17 @@ for ax, column, title, xlabel in [(axs[0], "share of V removed", "(a) Vulnerabil
                         color=BLACK, linewidth=0.9, capsize=2)
         ax.plot(100 * union_v4_before.loc[option, column], position, marker="D", color=BLACK, markersize=4,
                 markerfacecolor="white", linestyle="")
+        if FIRESET == "urban":
+            ax.plot(100 * union_v4_corrected.loc[option, column], position, marker="^", color=BLACK, markersize=4.5,
+                    markerfacecolor="white", linestyle="")
     ax.set_xlim(0, 100); ax.set_xlabel(xlabel); ax.set_title(title, loc="left")
     ax.set_yticks(positions, [OPTION_STYLE[o][0] for o in V4_OPTIONS] if ax is axs[0] else [], fontsize=7)
-axs[1].legend(handles=[Line2D([], [], marker="D", color=BLACK, markerfacecolor="white", linestyle="", markersize=4,
-                              label="fires before\nthe correction")], frameon=False, fontsize=6.5, loc="lower right")
+marker_handles = [Line2D([], [], marker="D", color=BLACK, markerfacecolor="white", linestyle="", markersize=4,
+                         label="fires as first run")]
+if FIRESET == "urban":
+    marker_handles.append(Line2D([], [], marker="^", color=BLACK, markerfacecolor="white", linestyle="", markersize=4.5,
+                                 label="buildings corrected"))
+axs[1].legend(handles=marker_handles, frameon=False, fontsize=6.5, loc="lower right")
 
 ax = axs[2]
 for option, colour, marker, style, label in [("A-arc", BLUE, "o", "-", "roads only"), ("B60", GREEN, "s", "-", "clear 60 m"),
@@ -873,13 +889,13 @@ by_radius.round(2)
 
 # %% [markdown]
 # **Figure 6.** Effect of idealised interventions in the 22 target squares, measured on fires that were not used to
-# choose the corridors (120 minutes, corrected fires). (a) Share of the vulnerability V removed, with 95% bootstrap
+# choose the corridors (120 minutes, final fire inputs). (a) Share of the vulnerability V removed, with 95% bootstrap
 # intervals over ignitions. (b) Share of the residents left without a safe route who regain one. Filled bars protect
 # corridors together with their end junctions or clear a 60 m band; hatched bars protect the road only or clear a
-# 30 m band; diamonds give the same quantity for the fires simulated before the building inputs were corrected.
-# (c) The node-loss experiment of the team's ELMFIRE line (fires before the correction): dependence on the assumed
-# distance at which fire closes a road. Protecting the road alone removes about a quarter of V and almost none of
-# the residents' loss; a 60 m cleared band removes about half of both, and a 30 m band almost nothing.
+# 30 m band; diamonds give the same quantity for the fires as first run, in which no building could spread fire, and
+# triangles for the fires with only the building inputs corrected.
+# (c) The node-loss experiment of the team's ELMFIRE line (fires as first run): dependence on the assumed
+# distance at which fire closes a road.
 
 # %% [markdown]
 # ### Where do the target squares fall in the eight classes?
@@ -1037,7 +1053,7 @@ if gusty is not None:
         rows.append(row)
         for key, value in row.items():
             if key != "horizon (min)":
-                fact(f"gusty_h{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "corrected_results/fluct240_fires.csv")
+                fact(f"gusty_h{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"{EXT.name}/fluct240_fires.csv")
     display(pd.DataFrame(rows).set_index("horizon (min)").round(3))
 by_wind_table.round(3)
 
@@ -1067,7 +1083,7 @@ plt.show()
 # %% [markdown]
 # **Figure 7.** Vulnerability V of the 111 squares (one dot per square) under (a) longer evaluation horizons and
 # (b) a 45 mph instead of a 25 mph Diablo wind, both over 240 minutes. Points above the dashed line lose more.
-# Longer fires and the stronger wind raise V but barely change which squares are most vulnerable.
+# Longer fires and the stronger wind raise V and change which squares are most vulnerable only moderately.
 
 # %% [markdown]
 # ## 8. Fires that cross square boundaries
@@ -1309,8 +1325,9 @@ def read_overlap(folder):
 
 
 overlap = read_overlap(EXT)
-overlap_before = read_overlap(EXT_V4)                 # fires simulated before the building inputs were corrected
-for label, table in [("", overlap), ("before_", overlap_before)]:
+overlap_before = read_overlap(EXT_V4)                 # fires as first run, before the building inputs were corrected
+overlap_corrected = read_overlap(EXT_CORRECTED)       # building inputs corrected only
+for label, table in [("", overlap), ("before_", overlap_before), ("corrected_", overlap_corrected)]:
     for (wind, sim, minute), part in table.groupby(["wind", "simulated_minutes", "minute"]):
         if minute in (240, 480) and sim == minute:
             fact(f"tunnel_{label}recall_{wind}_{minute}_max", float(part.recall.max()), "share of the 1991 perimeter burned")
@@ -1318,48 +1335,65 @@ for label, table in [("", overlap), ("before_", overlap_before)]:
             fact(f"tunnel_{label}precision_{wind}_{minute}_min", float(part.precision.min()), "share of burned cells inside the perimeter")
             fact(f"tunnel_{label}burned_km2_{wind}_{minute}_max", float(part.burned_cells.max() * 0.0009), "")
             fact(f"tunnel_{label}burned_km2_{wind}_{minute}_median", float(part.burned_cells.median() * 0.0009), "")
-fact("tunnel_perimeter_km2", float(overlap.perimeter_cells.iloc[0] * 0.0009), "7,288 cells of 30 m")
+perimeter_km2 = fact("tunnel_perimeter_km2", float(overlap.perimeter_cells.iloc[0] * 0.0009), "7,288 cells of 30 m")
 
-# Step-by-step correction of the building inputs, same six ignition cells (tunnel_input_ablation.py)
-ablation = pd.read_csv(DRAFT / "corrected_results" / "tunnel_input_ablation.csv")
+# Step-by-step correction of the two building inputs, same six ignition cells (tunnel_input_ablation.py)
+ablation = pd.read_csv(EXT_CORRECTED / "tunnel_input_ablation.csv")
 steps = {"pilot": "as run before", "tab": "+ 16-column building table", "tab_m": "+ building size in metres"}
 ablation_table = (ablation[ablation.t.isin([60, 480])].groupby(["variant", "wind", "t"])[["km2", "recall", "precision", "bldgs"]]
                   .median().unstack("t").reindex(index=[(v, w) for v in steps for w in ("diablo", "diablo_extreme")]))
 for (variant, wind), row in ablation_table.iterrows():
     fact(f"ablation_{variant}_{wind}_km2_480", float(row[("km2", 480)]), "median of six ignition cells, 480 min")
     fact(f"ablation_{variant}_{wind}_recall_480", float(row[("recall", 480)]), "median of six ignition cells, 480 min")
-    fact(f"ablation_{variant}_{wind}_buildings_480", float(row[("bldgs", 480)]), "estimated buildings in burned building cells")
-    fact(f"ablation_{variant}_{wind}_buildings_60", float(row[("bldgs", 60)]), "estimated buildings in burned building cells")
 
-# Wind-speed sweep from the same cells (north-east wind, corrected inputs, tunnel_wind_sweep.py)
-sweep = pd.read_csv(DRAFT / "corrected_results" / "tunnel_wind_sweep.csv")
+# Wind-speed sweep from the same cells with the corrected building inputs only (north-east wind, tunnel_wind_sweep.py)
+sweep = pd.read_csv(EXT_CORRECTED / "tunnel_wind_sweep.csv")
 sweep["recall"] = sweep.overlap_cells / sweep.perimeter_cells
-sweep["precision"] = sweep.overlap_cells / sweep.burned_cells.clip(lower=1)
 sweep["km2"] = sweep.burned_cells * 0.0009
-sweep_table = sweep.groupby(["mode", "wind_mph", "minute"])[["km2", "recall", "precision", "buildings", "reach_m"]].median()
-for (mode, mph, minute), row in sweep_table.iterrows():
-    if minute in (60, 480):
-        fact(f"sweep_{mode}_{mph}mph_{minute}_km2", float(row.km2), "median of six ignition cells")
-        fact(f"sweep_{mode}_{mph}mph_{minute}_recall", float(row.recall), "median of six ignition cells")
-        fact(f"sweep_{mode}_{mph}mph_{minute}_buildings", float(row.buildings), "median of six ignition cells")
-        fact(f"sweep_{mode}_{mph}mph_{minute}_precision", float(row.precision), "median of six ignition cells")
+sweep_table = sweep.groupby(["mode", "wind_mph", "minute"])[["km2", "recall", "buildings", "reach_m"]].median()
 steady480 = sweep_table.loc["steady"].xs(480, level="minute")
-fact("sweep_steady_recall_480_min_8_to_35mph", float(steady480.recall.loc[8:35].min()), "steady wind, 8 to 35 mph")
-fact("sweep_steady_recall_480_max_8_to_35mph", float(steady480.recall.loc[8:35].max()), "steady wind, 8 to 35 mph")
-fact("sweep_steady_buildings_60_max", float(sweep_table.loc["steady"].xs(60, level="minute").buildings.max()), "any wind speed, first hour")
+fact("sweep_steady_recall_480_min_8_to_35mph", float(steady480.recall.loc[8:35].min()), "corrected inputs, steady wind, 8 to 35 mph")
+fact("sweep_steady_recall_480_max_8_to_35mph", float(steady480.recall.loc[8:35].max()), "corrected inputs, steady wind, 8 to 35 mph")
+fact("sweep_steady_km2_480_45mph", float(steady480.km2.loc[45]), "corrected inputs, steady 45 mph")
+fact("sweep_steady_km2_480_55mph", float(steady480.km2.loc[55]), "corrected inputs, steady 55 mph: the fire stalls")
+
 # 1991 record: 3,354 structures destroyed (USFA-TR-060, p. 2); 790 homes consumed in the first hour (NFPA, p. 4);
 # the fire spread more than a mile in the first hour and three quarters of a mile in the next seven (USFA, p. 49).
 BUILDINGS_1991, FIRST_HOUR_1991, FIRST_HOUR_REACH_M_1991 = 3354, 790, 1609
 fact("tunnel_1991_structures", BUILDINGS_1991, "USFA-TR-060, summary of key issues")
 fact("tunnel_1991_first_hour_homes", FIRST_HOUR_1991, "NFPA investigation report, abstract")
-for mode, mph in [("steady", 25), ("steady", 45), ("fluct", 25), ("fluct", 45)]:
-    row60, row480 = sweep_table.loc[(mode, mph, 60)], sweep_table.loc[(mode, mph, 480)]
-    fact(f"benchmark_{mode}_{mph}mph_first_hour_buildings_share", float(row60.buildings / FIRST_HOUR_1991), "model over record, first hour")
-    fact(f"benchmark_{mode}_{mph}mph_first_hour_reach_m", float(row60.reach_m), "furthest burned cell from the ignition after 60 min")
-    fact(f"benchmark_{mode}_{mph}mph_total_buildings_share", float(row480.buildings / BUILDINGS_1991), "model at 8 h over record")
-    fact(f"benchmark_{mode}_{mph}mph_reach_480_m", float(row480.reach_m), "furthest burned cell from the ignition after 480 min")
+
+# The same six ignition cells with every set of inputs (tunnel_benchmark.py). Buildings are counted in the same way
+# for every set: Overture footprints whose centroid lies in a burned cell.
+bench = pd.read_csv(EXT_URBAN / "tunnel_benchmark.csv")
+BENCH_SETS = {"as_first_run": "1 as first run", "corrected": "2 building inputs corrected", "all_footprints": "+ all footprints",
+              "canopy10": "3 + canopy vegetation", "terrain_wind": "4 + terrain wind (paper)",
+              "terrain_wind_gusty": "4 with gusty wind", "canopy25": "3 with canopy threshold 25%",
+              "canopy50": "3 with canopy threshold 50%", "canopy10_1990": "3 with the canopy of 1990"}
+assert set(BENCH_SETS) <= set(bench.inputs), set(BENCH_SETS) - set(bench.inputs)
+fact("tunnel_buildings_in_perimeter_today", int(bench.perimeter_buildings.iloc[0]), "Overture footprints with centroid inside the 1991 perimeter")
+bench_table = bench.groupby(["inputs", "wind", "minute"])[["burned_km2", "recall", "precision", "iou", "buildings", "reach_m"]].median()
+for inputs in BENCH_SETS:
+    for wind in ("diablo", "diablo_extreme"):
+        if (inputs, wind, 480) not in bench_table.index:
+            continue
+        first, last = bench_table.loc[(inputs, wind, 60)], bench_table.loc[(inputs, wind, 480)]
+        source = "median of six ignition cells, " + BENCH_SETS[inputs]
+        for column in ("burned_km2", "recall", "precision", "iou", "buildings", "reach_m"):
+            fact(f"bench_{inputs}_{wind}_480_{column}", float(last[column]), source)
+        fact(f"bench_{inputs}_{wind}_60_buildings", float(first.buildings), source)
+        fact(f"bench_{inputs}_{wind}_60_reach_m", float(first.reach_m), source)
+        fact(f"bench_{inputs}_{wind}_60_burned_km2", float(first.burned_km2), source)
+        fact(f"bench_{inputs}_{wind}_total_buildings_share", float(last.buildings / BUILDINGS_1991), "model at 8 h over the 1991 record")
+        fact(f"bench_{inputs}_{wind}_area_share", float(last.burned_km2 / perimeter_km2), "burned area at 8 h over the mapped perimeter")
+        fact(f"bench_{inputs}_{wind}_first_hour_buildings_share", float(first.buildings / FIRST_HOUR_1991), "model over record, first hour")
+        fact(f"bench_{inputs}_{wind}_first_hour_reach_share", float(first.reach_m / FIRST_HOUR_REACH_M_1991), "model over record, first hour")
+bench_view = (bench_table.xs(480, level="minute").join(bench_table.xs(60, level="minute")[["buildings", "reach_m"]], rsuffix=" (60 min)")
+              .reindex([(k, w) for k in BENCH_SETS for w in ("diablo", "diablo_extreme")]).dropna(how="all"))
+bench_view.index = pd.MultiIndex.from_tuples([(BENCH_SETS[k], {"diablo": "25 mph", "diablo_extreme": "45 mph"}[w]) for k, w in bench_view.index],
+                                              names=["inputs", "north-east wind"])
 display(ablation_table.round(3))
-display(sweep_table.loc["steady"].xs(480, level="minute").round(3))
+display(bench_view.round(3))
 tunnel_table.round(3)
 
 # %% [markdown]
@@ -1385,30 +1419,32 @@ plt.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, end_loss.max()), cmap=c
 ax.plot([], [], color=BLUE, label="1991 perimeter"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
 
 ax = axs[1]
-for wind, colour, name in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
-    for table, style, suffix in [(overlap, "-", ""), (overlap_before, "--", ", before")]:
+for table, style, name in [(overlap, "-", "final inputs"), (overlap_corrected, "--", "buildings corrected"), (overlap_before, ":", "as first run")]:
+    for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
         part = table[table.wind == wind]
         part = part[part.simulated_minutes == part.simulated_minutes.max()]
         g = part.groupby("minute").recall
         ax.plot(g.median().index, 100 * g.median(), color=colour, linestyle=style, marker="o" if style == "-" else None,
-                markersize=3, linewidth=1.2, label=name + suffix)
+                markersize=3, linewidth=1.2, label=f"{name}, {speed}")
         if style == "-":
             ax.fill_between(g.min().index, 100 * g.min(), 100 * g.max(), color=colour, alpha=0.18, linewidth=0)
 ax.set_xlabel("Minutes after ignition"); ax.set_ylabel("Share of 1991 perimeter burned (%)")
-ax.set_title("(b) Before and after", loc="left"); ax.legend(frameon=False, fontsize=6.5, loc="upper left")
+ax.set_title("(b) Perimeter reached", loc="left"); ax.legend(frameon=False, fontsize=5.5, loc="upper left")
 ax.grid(alpha=0.25, linewidth=0.5)
 
 ax = axs[2]
-for mode, colour, marker in [("steady", BLACK, "o"), ("fluct", ORANGE, "s")]:
-    part = sweep_table.loc[mode]
+main_steps = ["as_first_run", "corrected", "all_footprints", "canopy10", "terrain_wind"]
+positions = np.arange(len(main_steps))
+for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
     for minute, style in [(480, "-"), (60, ":")]:
-        values = part.xs(minute, level="minute").buildings
-        ax.plot(values.index, values, color=colour, marker=marker, markersize=3, linestyle=style, linewidth=1.1,
-                label={"steady": "steady wind", "fluct": "gusty wind"}[mode] if minute == 480 else None)
-ax.axhline(BUILDINGS_1991, color=BLUE, linewidth=0.9, linestyle="--"); ax.text(7, BUILDINGS_1991 * 1.12, "1991 total", color=BLUE, fontsize=6)
-ax.axhline(FIRST_HOUR_1991, color=BLUE, linewidth=0.9, linestyle=":"); ax.text(7, FIRST_HOUR_1991 * 1.12, "1991, hour 1", color=BLUE, fontsize=6)
-ax.set_yscale("log"); ax.set_ylim(5, 12000); ax.set_xlabel("North-east wind (mph)"); ax.set_ylabel("Buildings burned (estimate)")
-ax.set_title("(c) Wind speed", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right", title="solid 8 h, dotted 1 h", title_fontsize=6)
+        values = [max(bench_table.loc[(k, wind, minute), "buildings"], 1) for k in main_steps]
+        ax.plot(positions, values, color=colour, marker="o", markersize=3, linestyle=style, linewidth=1.1,
+                label=speed if minute == 480 else None)
+ax.axhline(BUILDINGS_1991, color=BLUE, linewidth=0.9, linestyle="--"); ax.text(-0.3, BUILDINGS_1991 * 1.15, "1991 total", color=BLUE, fontsize=6)
+ax.axhline(FIRST_HOUR_1991, color=BLUE, linewidth=0.9, linestyle=":"); ax.text(-0.3, FIRST_HOUR_1991 * 1.15, "1991, hour 1", color=BLUE, fontsize=6)
+ax.set_yscale("log"); ax.set_xticks(positions, ["1", "2", "+fp", "3", "4"]); ax.set_xlabel("Fire inputs (step)")
+ax.set_ylabel("Buildings in burned cells")
+ax.set_title("(c) Step by step", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right", title="solid 8 h, dotted 1 h", title_fontsize=6)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig10_tunnel.png")
 plt.show()
@@ -1416,105 +1452,150 @@ plt.show()
 # %% [markdown]
 # **Figure 10.** (a) Loss of egress in the squares reached by the mapped 1991 Tunnel Fire perimeter (blue), if the
 # whole area had burned before evacuation (end state, 120-minute evaluation). (b) Share of the 1991 perimeter burned
-# by ELMFIRE fires started at the six fuel cells around the proxy ignition, with the corrected building inputs
-# (solid; line: median, band: range) and before the correction (dashed). (c) Buildings burned in those fires after
-# one hour (dotted) and eight hours (solid) for north-east winds of 8 to 55 mph, steady and with wind fluctuations;
-# blue lines are the 1991 record (790 homes in the first hour, 3,354 structures in all). After
-# the correction the fires reach a quarter to two fifths of the mapped area in eight hours and, at 40 to 45 mph, the
-# recorded number of buildings, but the first hour remains several times too slow at every wind speed.
+# by ELMFIRE fires started at the six fuel cells around the proxy ignition, with the final inputs (solid; line:
+# median, band: range), with only the building inputs corrected (dashed) and as first run (dotted). (c) Buildings in
+# the cells burned after one hour (dotted) and eight hours (solid) for each step of the inputs (1 as first run,
+# 2 building inputs corrected, +fp all footprints, 3 canopy vegetation, 4 terrain wind); blue lines are the 1991
+# record (790 homes in the first hour, 3,354 structures in all).
 
 # %% [markdown]
-# ## 11. What the correction of the building inputs changed
+# ## 11. What each improvement of the fire inputs changed
 #
-# Until 19 November every fire of this project was simulated with two wrong building inputs (see
-# `paper_draft/extensions/corrected_inputs.py`): a building fuel table in a format that ELMFIRE 1.1 could not read, so
-# that burning buildings released no heat and never ignited a neighbour, and a building-size raster in square metres
-# where the model expects metres. All fires were rerun with both corrected. The results above use the corrected
-# fires; this section compares them with the earlier ones (`experiment_v4/output` and the first extension runs in
-# `paper_draft/extension_results`), for the same ignitions, winds and networks.
+# The fires of this project were simulated four times, always for the same ignitions, winds and street networks:
+#
+# 1. **As first run** (`experiment_v4/output` and `paper_draft/extension_results`). Two building inputs were wrong: a
+#    building fuel table in a format that ELMFIRE 1.1 could not read, so that burning buildings released no heat and
+#    never ignited a neighbour, and a building-size raster in square metres where the model expects metres.
+# 2. **Building inputs corrected** (`paper_draft/corrected_results`, `extensions/corrected_inputs.py`).
+# 3. **Built-up area completed** (`extensions/build_urban_inputs.py`). Every cell that holds any part of a building
+#    footprint is a building cell, as in ELMFIRE's validation cases (before: only cells with at least 10% of their
+#    area under a roof; the others were nonburnable if LANDFIRE called them developed). Developed cells without a
+#    building carry vegetation where the NLCD tree canopy cover is at least 10% (before: nonburnable).
+# 4. **Terrain-following wind** (`extensions/terrain_winds.py`, WindNinja) instead of one speed and direction
+#    everywhere. These are the fires behind every result above.
+#
+# Section 10 tests the steps on the 1991 Tunnel Fire. This section shows what they do to the results for the squares.
 
 # %%
-assert FIRESET == "corrected", ("Sections 11 to 14 compare or extend the corrected fires. With FIRESET = 'v4' the notebook "
-                                "stops here, after reproducing the tables of experiment_v4.")
-before_fires = pd.read_csv(EXT_V4 / "reference120_fires.csv")
-V_before = square_V(before_fires, 120)
-P_before = before_fires.groupby("grid_id").pop_closed.mean()
-unsafe_before = (before_fires.pop_unsafe - before_fires.pop_unsafe_at_0).groupby(before_fires.grid_id).mean()
-unsafe_after = per_square.pop_unsafe - per_square.pop_unsafe_at_0
-class_before = classes_from(V_before, P_before)
-log_before = pd.read_csv(EXT_V4 / "ref240_fires_log.csv").set_index("case")
-log_after = pd.read_csv(EXT / "ref240_fires_log.csv").set_index("case")
-both = log_before.join(log_after, lsuffix="_before", rsuffix="_after", how="inner")
+assert FIRESET == "urban", ("Sections 11 to 16 compare or extend the fires behind the paper. With FIRESET = 'corrected' or 'v4' "
+                            "the notebook stops here, after reproducing the earlier tables.")
+# What the final inputs contain (receipts written by the scripts that prepared them)
+receipt = {name: json.loads((EXT / "inputs" / f"{name}_receipt.json").read_text()) for name in
+           ("building_cells", "urban_inputs", "tree_canopy", "terrain_winds")}
+built = receipt["urban_inputs"]
+fact("inputs_buildings", built_count := receipt["building_cells"]["buildings_in_grid"], "Overture footprints of at least 4 m2 on the fire grid")
+fact("inputs_building_cells", built["building_cells"], "cells with any part of a footprint")
+fact("inputs_building_cells_below_10pct", built["building_cells_below_0.10"], "building cells with under 10% of their area under a roof")
+fact("inputs_building_cells_below_10pct_share", built["building_cells_below_0.10"] / built["building_cells"], "share of the building cells")
+fact("inputs_developed_cells_without_building", built["developed_cells_without_building"], "LANDFIRE developed land without a footprint")
+fact("inputs_developed_cells_given_vegetation", built["developed_cells_given_vegetation"], "of these, cells with at least 10% tree canopy")
+fact("inputs_developed_cells_given_vegetation_share", built["developed_cells_given_vegetation"] / built["developed_cells_without_building"], "")
+fact("inputs_vegetation_donor_distance_m", built["median_distance_to_donor_m"], "median distance to the LANDFIRE cell whose fuel is taken")
+for name, value in built["perimeter"].items():
+    fact(f"inputs_tunnel_{name}", value, "30 m cells inside the mapped 1991 Tunnel Fire perimeter")
+canopy_1990 = json.loads((EXT / "inputs" / "urban_inputs_canopy1990_receipt.json").read_text())["perimeter"]["tree_canopy_mean_percent"]
+fact("inputs_tunnel_canopy_1990_percent", canopy_1990, "mean NLCD tree canopy cover of 1990 inside the 1991 perimeter")
+fact("inputs_tunnel_canopy_ratio_1990_to_2024", canopy_1990 / built["perimeter"]["tree_canopy_mean_percent"], "canopy of 1990 over canopy of 2024")
+for name, value in built["grid_shares"].items():
+    fact(f"inputs_grid_{name}_share", value, "share of the fire grid, land and water")
+for profile, wind in receipt["terrain_winds"]["profiles"].items():
+    p5, p25, p50, p75, p95 = wind["speed_mph_land_p5_p25_p50_p75_p95"]
+    fact(f"inputs_wind_{profile}_p5", p5, "terrain-following wind over land, mph")
+    fact(f"inputs_wind_{profile}_p95", p95, "terrain-following wind over land, mph")
+    fact(f"inputs_wind_{profile}_max", wind["speed_mph_max"], "terrain-following wind, mph")
+    fact(f"inputs_wind_{profile}_tunnel_ignition", wind["cell_tunnel_ignition"]["speed_mph"], "terrain-following wind in the 1991 ignition cell, mph")
+fact("inputs_wind_mesh_m", receipt["terrain_winds"]["mesh_m"], "WindNinja mesh")
 
-rows = []
-for name, a, b in [("median V", V_before.median(), scores.V.median()), ("mean V", V_before.mean(), scores.V.mean()),
-                   ("largest V", V_before.max(), scores.V.max()),
-                   ("residents at nodes reached by fire (sum)", P_before.sum(), scores.P_people.sum()),
-                   ("residents without a safe route (sum)", unsafe_before.sum(), unsafe_after.sum()),
-                   ("Spearman of H and V", spearmanr(scores.H[defined], V_before[defined])[0], spearmanr(scores.H[defined], scores.V[defined])[0]),
-                   ("Spearman of P and V", spearmanr(P_before[defined], V_before[defined])[0], spearmanr(scores.P_people[defined], scores.V[defined])[0]),
-                   ("squares with high V", int((V_before >= V_before.mean())[defined].sum()), int(high.V[defined].sum()))]:
-    rows.append({"quantity (120 min, reference winds)": name, "before": a, "after": b})
-    key = re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_")
-    fact(f"correction_{key}_before", float(a), "fires before the correction")
-    fact(f"correction_{key}_after", float(b), "corrected fires")
-for wind in ("diablo", "onshore", "diablo_extreme"):
-    part = both[both.wind_after == wind]
-    rows.append({"quantity (120 min, reference winds)": f"cells burned in 240 min, median, {wind}",
-                 "before": part.reached_cells_before.median(), "after": part.reached_cells_after.median()})
-    rows.append({"quantity (120 min, reference winds)": f"cells burned in 240 min, mean, {wind}",
-                 "before": part.reached_cells_before.mean(), "after": part.reached_cells_after.mean()})
-    fact(f"correction_cells_median_{wind}_before", float(part.reached_cells_before.median()), "30 m cells burned in 240 min")
-    fact(f"correction_cells_median_{wind}_after", float(part.reached_cells_after.median()), "30 m cells burned in 240 min")
-    fact(f"correction_cells_mean_{wind}_before", float(part.reached_cells_before.mean()), "30 m cells burned in 240 min")
-    fact(f"correction_cells_mean_{wind}_after", float(part.reached_cells_after.mean()), "30 m cells burned in 240 min")
-    fact(f"correction_fires_larger_{wind}", float((part.reached_cells_after > part.reached_cells_before).mean()), "same ignition and wind")
-    fact(f"correction_fires_smaller_{wind}", float((part.reached_cells_after < part.reached_cells_before).mean()), "same ignition and wind")
-fact("correction_fires_compared", int(len(both)), "fires with the same ignition and wind before and after")
-fact("correction_spearman_V", float(spearmanr(V_before[defined], scores.V[defined])[0]), "V before against V after, 110 squares")
-fact("correction_top23_overlap", len(set(V_before.nlargest(23).index) & set(scores.V.nlargest(23).index)), "top 23 by V")
-fact("correction_class_agreement", float((class_before == scores.class_code)[defined].mean()), "squares in the same class")
-fact("correction_squares_V_higher", int((scores.V > V_before + 1e-9)[defined].sum()), "squares whose V rose")
-fact("correction_squares_V_lower", int((scores.V < V_before - 1e-9)[defined].sum()), "squares whose V fell")
-fact("correction_spearman_P", float(spearmanr(P_before, scores.P_people)[0]), "residents reached, before against after")
-fact("correction_P_ratio", float(scores.P_people.sum() / P_before.sum()), "residents reached, after over before")
-fact("correction_V_ratio_of_means", float(scores.V.mean() / V_before.mean()), "mean V, after over before")
-correction_table = pd.DataFrame(rows).set_index("quantity (120 min, reference winds)")
+STEPS = {"v4": ("1 as first run", EXT_V4, ""), "corrected": ("2 building inputs corrected", EXT_CORRECTED, ""),
+         "uniform": ("3 + all footprints, canopy vegetation", EXT, "uniformwind_"), "urban": ("4 + terrain wind (paper)", EXT, "")}
+step = {}
+for key, (label, folder, prefix) in STEPS.items():
+    table = pd.read_csv(folder / f"{prefix}reference120_fires.csv")
+    V, P = square_V(table, 120), table.groupby("grid_id").pop_closed.mean()
+    step[key] = {"label": label, "V": V, "P": P, "class": classes_from(V, P),
+                 "unsafe": (table.pop_unsafe - table.pop_unsafe_at_0).groupby(table.grid_id).mean(),
+                 "log": pd.read_csv(folder / f"{prefix}ref240_fires_log.csv").set_index("case")}
+final = step["urban"]
+assert np.allclose(final["V"], scores.V, equal_nan=True)
+unsafe_after = final["unsafe"]
+
+rows = {}
+for key, s in step.items():
+    V, P = s["V"], s["P"]
+    row = {"median V": V.median(), "mean V": V.mean(), "largest V": V.max(),
+           "residents at nodes reached by fire (sum)": P.sum(), "residents without a safe route (sum)": s["unsafe"].sum(),
+           "Spearman of H and V": spearmanr(scores.H[defined], V[defined])[0],
+           "Spearman of P and V": spearmanr(P[defined], V[defined])[0],
+           "squares with high V": int((V >= V.mean())[defined].sum()),
+           "Spearman of V with the final set": spearmanr(V[defined], final["V"][defined])[0],
+           "top-23 squares shared with the final set": len(set(V.nlargest(23).index) & set(final["V"].nlargest(23).index)),
+           "squares in the same class as in the final set": float((s["class"] == final["class"])[defined].mean())}
+    for wind in ("diablo", "onshore", "diablo_extreme"):
+        part = s["log"][s["log"].wind == wind]
+        if len(part):
+            row[f"cells burned in 240 min, median, {wind}"] = part.reached_cells.median()
+            row[f"cells burned in 240 min, mean, {wind}"] = part.reached_cells.mean()
+    rows[s["label"]] = row
+    for name, value in row.items():
+        fact(f"step_{key}_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_"), float(value), "120 min, reference winds, fire set " + key)
+steps_table = pd.DataFrame(rows)
+
+order = list(step)
+for a, b in list(zip(order[:-1], order[1:])) + [("v4", "urban"), ("corrected", "urban")]:
+    Va, Vb, Pa, Pb = step[a]["V"], step[b]["V"], step[a]["P"], step[b]["P"]
+    pair = f"step_{a}_to_{b}"
+    fact(f"{pair}_spearman_V", float(spearmanr(Va[defined], Vb[defined])[0]), "V of the two fire sets, 110 squares")
+    fact(f"{pair}_top23_overlap", len(set(Va.nlargest(23).index) & set(Vb.nlargest(23).index)), "top 23 by V")
+    fact(f"{pair}_class_agreement", float((step[a]["class"] == step[b]["class"])[defined].mean()), "squares in the same class")
+    fact(f"{pair}_squares_V_higher", int((Vb > Va + 1e-9)[defined].sum()), "squares whose V rose")
+    fact(f"{pair}_squares_V_lower", int((Vb < Va - 1e-9)[defined].sum()), "squares whose V fell")
+    fact(f"{pair}_spearman_P", float(spearmanr(Pa, Pb)[0]), "residents reached")
+    fact(f"{pair}_P_ratio", float(Pb.sum() / Pa.sum()), "residents reached, sum over squares")
+    fact(f"{pair}_unsafe_ratio", float(step[b]["unsafe"].sum() / step[a]["unsafe"].sum()), "residents without a safe route, sum over squares")
+    fact(f"{pair}_V_ratio_of_means", float(Vb.mean() / Va.mean()), "mean V")
+    both = step[a]["log"].join(step[b]["log"], lsuffix="_a", rsuffix="_b", how="inner")
+    for wind in ("diablo", "onshore"):
+        part = both[both.wind_b == wind]
+        fact(f"{pair}_fires_larger_{wind}", float((part.reached_cells_b > part.reached_cells_a).mean()), "same ignition and wind")
+        fact(f"{pair}_fires_smaller_{wind}", float((part.reached_cells_b < part.reached_cells_a).mean()), "same ignition and wind")
+fact("steps_fires_compared", int(len(step["v4"]["log"].join(final["log"], lsuffix="_a", rsuffix="_b", how="inner"))), "fires with the same ignition and wind in the first and the final set")
 
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7), layout="constrained")
 ax = axs[0]
-ax.scatter(V_before[defined], scores.V[defined], s=10, color=RED, zorder=3)
-lim = float(max(V_before.max(), scores.V.max())) * 1.05
+ax.scatter(step["v4"]["V"][defined], final["V"][defined], s=9, facecolor="none", edgecolor=GREY, linewidth=0.7, zorder=2, label="as first run")
+ax.scatter(step["corrected"]["V"][defined], final["V"][defined], s=9, color=RED, zorder=3, label="building inputs corrected")
+lim = float(final["V"].max()) * 1.05
 ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
-ax.set_xlabel("V before the correction"); ax.set_ylabel("V after")
-ax.set_title("(a) Vulnerability", loc="left"); ax.grid(alpha=0.25, linewidth=0.5)
+ax.set_xlabel("V with the earlier inputs"); ax.set_ylabel("V with the final inputs")
+ax.set_title("(a) Vulnerability", loc="left"); ax.grid(alpha=0.25, linewidth=0.5); ax.legend(frameon=False, fontsize=6, loc="lower right")
 ax = axs[1]
-floor = 0.5
-ax.scatter(np.maximum(P_before, floor), np.maximum(scores.P_people, floor), s=10, color=BLUE, zorder=3)
-ax.plot([floor, 1000], [floor, 1000], color=GREY, linewidth=0.8, linestyle="--")
-ax.set_xscale("log"); ax.set_yscale("log")
-ax.set_xlabel("Residents reached, before"); ax.set_ylabel("Residents reached, after")
-ax.set_title("(b) Exposure", loc="left"); ax.grid(alpha=0.25, linewidth=0.5)
+names = ["1", "2", "3", "4"]
+reached = [step[k]["P"].sum() for k in order]
+stranded = [step[k]["unsafe"].sum() for k in order]
+x = np.arange(len(order))
+ax.bar(x - 0.2, reached, width=0.4, color=BLUE, label="at nodes reached by fire")
+ax.bar(x + 0.2, stranded, width=0.4, color=ORANGE, label="without a safe route")
+ax.set_xticks(x, names); ax.set_xlabel("Fire inputs (step)"); ax.set_ylabel("Residents, sum over squares")
+ax.set_title("(b) Residents affected", loc="left"); ax.legend(frameon=False, fontsize=6, loc="upper left"); ax.grid(alpha=0.25, linewidth=0.5, axis="y")
 ax = axs[2]
-for wind, colour, name in [("diablo", RED, "Diablo 25 mph"), ("onshore", SKY, "onshore 12 mph")]:
-    part = both[both.wind_after == wind]
-    for column, style in [("reached_cells_before", "--"), ("reached_cells_after", "-")]:
-        values = np.sort(part[column].to_numpy())
-        ax.plot(values, np.arange(1, len(values) + 1) / len(values), color=colour, linestyle=style, linewidth=1.2,
-                label=name + (", before" if style == "--" else ", after"))
-ax.set_xscale("log"); ax.set_xlabel("Cells burned in 240 min (30 m)"); ax.set_ylabel("Share of fires")
-ax.set_title("(c) Fire size", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right")
+for key, colour, style in [("v4", GREY, ":"), ("corrected", SKY, "--"), ("uniform", ORANGE, "-."), ("urban", RED, "-")]:
+    log = step[key]["log"]
+    values = np.sort(log[log.wind == "diablo"].reached_cells.to_numpy())
+    ax.plot(values, np.arange(1, len(values) + 1) / len(values), color=colour, linestyle=style, linewidth=1.2, label=step[key]["label"][:1])
+ax.set_xscale("log"); ax.set_xlabel("Cells burned in 240 min, Diablo"); ax.set_ylabel("Share of fires")
+ax.set_title("(c) Fire size", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right", title="step", title_fontsize=6)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig11_correction.png")
 plt.show()
-correction_table.round(4)
+steps_table.round(4)
 
 # %% [markdown]
-# **Figure 11.** The same ignitions, winds and networks before and after the building inputs were corrected.
-# (a) Vulnerability V of each square (120 minutes). (b) Residents at road nodes reached by fire, per square (values
-# below 0.5 drawn at 0.5). (c) Cumulative distribution of the area burned in 240 minutes, per fire. Fires that reach
-# buildings now keep spreading through them: the typical fire burns several times more cells, about two and a half
-# times as many residents are reached, and V rises in most squares, while the order of the squares changes little.
+# **Figure 11.** The same ignitions, winds and street networks with four sets of fire inputs (1 as first run,
+# 2 building inputs corrected, 3 all footprints and canopy vegetation, 4 terrain-following wind: the fires behind
+# the paper). (a) Vulnerability V of each square with the final inputs against the first run (grey) and against the
+# corrected building inputs (red). (b) Residents at road nodes that fire reaches and residents left without a safe
+# route, summed over the squares (120 minutes). (c) Cumulative distribution of the area burned in 240 minutes per
+# fire under the Diablo wind.
 
 # %% [markdown]
 # ## 12. Does road capacity bind inside a square?
@@ -1610,7 +1691,7 @@ for label, metres in [("safe120_d750", 750), ("safe120", 1500), ("safe120_d3000"
     rows.append(row)
     for key, value in row.items():
         if key != "safe distance (m)":
-            fact(f"safe{metres}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "corrected_results/safe_destination_squares.csv")
+            fact(f"safe{metres}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"{EXT.name}/safe_destination_squares.csv")
 safe_table = pd.DataFrame(rows).set_index("safe distance (m)")
 fact("safe_mean_V_local", float(scores.V.mean()), "square-edge exits")
 fact("safe_unsafe_residents_local", float(unsafe_after.sum()), "square-edge exits")
@@ -1682,18 +1763,67 @@ for metres in (30, 90, 120):
     rows.append(row)
     for key, value in row.items():
         if key != "closure distance (m)":
-            fact(f"closure{metres}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"corrected_results/closure{metres}_fires.csv")
+            fact(f"closure{metres}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"{EXT.name}/closure{metres}_fires.csv")
 closure_table = pd.DataFrame(rows).set_index("closure distance (m)").sort_index()
 fact("closure_mean_V_ratio_120_to_30", float(closure_table.loc[120, "mean V"] / closure_table.loc[30, "mean V"]), "mean V at 120 m over mean V at 30 m")
+fact("closure_residents_ratio_120_to_30", float(closure_table.loc[120, "residents reached (sum)"] / closure_table.loc[30, "residents reached (sum)"]),
+     "residents reached at 120 m over 30 m")
 closure_table.round(3)
 
 # %% [markdown]
-# The level of every result scales with the closure distance: mean V and the residents reached grow about fourfold
-# from 30 m to 120 m. The order of the squares does not: the Spearman correlation with the 60 m ranking stays above
-# 0.9 and 20 or 21 of the 23 most vulnerable squares are the same.
+# The level of every result grows with the closure distance: from 30 m to 120 m, a fourfold distance, mean V and the
+# residents reached grow between two- and threefold. The order of the squares changes little: the Spearman
+# correlation with the 60 m ranking stays above 0.95 and 20 or 21 of the 23 most vulnerable squares are the same.
 
 # %% [markdown]
-# ## 15. Register of numbers quoted in the paper
+# ## 15. A second real fire: ELMFIRE's validation case for the 2017 Tubbs Fire
+#
+# ELMFIRE ships a validation case for the Tubbs Fire of October 2017, which a Diablo-type wind drove from Calistoga
+# into Santa Rosa: inputs prepared by the authors of the building module, a 50-member ensemble with perturbed wind,
+# moisture and spread rate, and VIIRS active-fire detections to compare with. We ran it with our ELMFIRE build and
+# scored it by the method of the case report (`paper_draft/extensions/tubbs_validation_metrics.py`: detections of the
+# first 12 hours enclosed by a concave hull, against the cells that at least half of the members burn):
+#
+# - `validation_table`: the case as shipped, with its 16-column building table (the table our fires use);
+# - `table_12_columns`: the same with the 12-column table that our first fires used;
+# - `threshold_10`: the case with our earlier rule that a building cell needs 10% of its area under a roof
+#   (`tubbs_input_test.py`); the cells below it become developed land without fuel, as in our earlier inputs;
+# - `canopy_rule`: the case with our vegetation rule applied to its developed cells without a building (NLCD tree
+#   canopy of 2016, the year before the fire);
+# - `suite_stored`: the scores stored with ELMFIRE.
+#
+# The last two variants test on a second fire the two rules that section 10 introduced on the Tunnel Fire.
+
+# %%
+tubbs = pd.read_csv(EXT / "tubbs_validation.csv").set_index("run")
+TUBBS_KEYS = {"validation_table": "tubbs", "table_12_columns": "tubbs_12col", "threshold_10": "tubbs_threshold",
+              "canopy_rule": "tubbs_canopy", "suite_stored": "tubbs_suite"}
+for run, key in TUBBS_KEYS.items():
+    if run not in tubbs.index:
+        print(f"[WARN] {run} not in tubbs_validation.csv")
+        continue
+    row = tubbs.loc[run]
+    for column in ["jaccard", "precision", "recall", "area_ratio"]:
+        fact(f"{key}_{column}", float(row[column]), "urban_results/tubbs_validation.csv")
+    if run != "suite_stored":
+        fact(f"{key}_members", int(row.members), "ensemble members scored")
+        fact(f"{key}_building_cells_burned_share", float(row.building_cells_burned_in_observed / row.building_cells_in_observed),
+             "building cells of the case inside the observed area that the ensemble footprint burns")
+        for name in ("jaccard_median", "jaccard_min", "jaccard_max", "recall_median"):
+            fact(f"{key}_member_{name}", float(row[f"member_{name}"]), "single members scored on their own")
+fact("tubbs_observed_km2", float(tubbs.loc["validation_table", "observed_cells"] * 0.0009), "area enclosed by the VIIRS detections of the first 12 hours")
+fact("tubbs_building_cells_in_observed", int(tubbs.loc["validation_table", "building_cells_in_observed"]), "building cells of the case inside the observed area")
+tubbs[["members", "jaccard", "precision", "recall", "area_ratio", "building_cells_burned_in_observed", "member_jaccard_median"]].round(3)
+
+# %% [markdown]
+# Our build reproduces the stored scores. The observed area is mostly wildland, so the overlap scores hardly react to
+# the rules of the built-up area; the building cells inside the observed fire that burn do. The 10% rule cuts them by
+# almost two thirds while leaving the overlap as it was, as it did on the Tunnel Fire. The canopy rule raises recall
+# and the burned building cells and adds some overshoot. The case has no time course of the spread inside the city,
+# so it cannot test the first-hour weakness found on the Tunnel Fire.
+
+# %% [markdown]
+# ## 16. Register of numbers quoted in the paper
 
 # %%
 def tex_forms(value):

@@ -1,7 +1,8 @@
 # Result tables from the fires with corrected building inputs
 
 All fires were rerun on 2026-11-19 after two errors in the building inputs were found (see
-`../extensions/corrected_inputs.py`). The notebook reads this folder when `FIRESET = "corrected"` (the default).
+`../extensions/corrected_inputs.py`). The notebook reads this folder when `FIRESET = "corrected"`; the default is now
+`"urban"` (`../urban_results/`, final fire inputs), which uses this folder as the second of four input steps.
 The tables in `../extension_results/` and `../../experiment_v4/output/` come from the fires before the correction.
 
 Fires: `run_fires.py --corrected` (ELMFIRE 1.1, commit f4927b7, with `elmfire_stall_check_patch.py`), 240 minutes,

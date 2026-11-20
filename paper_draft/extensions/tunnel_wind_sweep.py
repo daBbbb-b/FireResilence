@@ -14,9 +14,9 @@ import sys
 
 import numpy as np
 
-D = Path("/home/suwen02/boxa/runs/c263h-paper/20261118T010744Z-2948fff")
+D = Path.home() / "boxa/runs/c263h-paper/20261118T010744Z-2948fff"
 SRC = D / "elm/corrected/common"
-PILOT = "/home/suwen02/wf/data"
+PILOT = str(Path.home() / "wf/data")
 WORK = D / "elm/wind_sweep"
 ELMFIRE = str(D / "elm/elmfire_patched2/build/linux/bin/elmfire_1.1")
 sys.path.insert(0, str(D / "repo/paper_draft/extensions"))
@@ -76,8 +76,8 @@ def report(args):
     def read(p, b=1):
         ds = gdal.Open(str(p))
         return ds.GetRasterBand(b).ReadAsArray()
-    fuel = read("/home/suwen02/wf/work/common/landscape_wui.tif", 4)
-    ff, area = read("/home/suwen02/wf/work/common/ff.tif"), read("/home/suwen02/wf/work/common/baa.tif")
+    fuel = read(Path.home() / "wf/work/common/landscape_wui.tif", 4)
+    ff, area = read(Path.home() / "wf/work/common/ff.tif"), read(Path.home() / "wf/work/common/baa.tif")
     bldg = fuel == 91
     per_cell = np.where(bldg & (area > 0), np.clip(ff, 0, 1) * 900.0 / np.where(area > 0, area, 1.0), 0.0)
     rows, flat = {}, []

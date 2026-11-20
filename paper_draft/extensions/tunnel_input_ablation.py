@@ -19,9 +19,9 @@ import time
 
 import numpy as np
 
-D = Path("/home/suwen02/boxa/runs/c263h-paper/20261118T010744Z-2948fff")
-SRC = Path("/home/suwen02/wf/work/common")
-PILOT = "/home/suwen02/wf/data"
+D = Path.home() / "boxa/runs/c263h-paper/20261118T010744Z-2948fff"
+SRC = Path.home() / "wf/work/common"
+PILOT = str(Path.home() / "wf/data")
 WORK = D / "elm/wui_ablation"
 ELMFIRE = {"patched": str(D / "elm/elmfire_patched2/build/linux/bin/elmfire_1.1"),
            "orig": str(D / "elm/elmfire_orig/build/linux/bin/elmfire_1.1")}

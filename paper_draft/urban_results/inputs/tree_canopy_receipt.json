@@ -1,0 +1,44 @@
+{
+ "service": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer",
+ "years": {
+  "1990": {
+   "raster": "nlcd_tcc_conus_wgs84_v2025_6_19900101_19901231",
+   "cells_with_canopy": 477717,
+   "mean_cover_percent": 9.965948418478206,
+   "mean_cover_where_present": 30.579686299629277,
+   "codes_above_100": {
+    "254": 627
+   }
+  },
+  "1991": {
+   "raster": "nlcd_tcc_conus_wgs84_v2025_6_19910101_19911231",
+   "cells_with_canopy": 481439,
+   "mean_cover_percent": 10.01337326506735,
+   "mean_cover_where_present": 30.487669258203013,
+   "codes_above_100": {
+    "254": 502
+   }
+  },
+  "2017": {
+   "raster": "nlcd_tcc_conus_wgs84_v2025_6_20170101_20171231",
+   "cells_with_canopy": 531060,
+   "mean_cover_percent": 11.014189864479972,
+   "mean_cover_where_present": 30.401432983090423,
+   "codes_above_100": {}
+  },
+  "2024": {
+   "raster": "nlcd_tcc_conus_wgs84_v2025_6_20240101_20241231",
+   "cells_with_canopy": 506610,
+   "mean_cover_percent": 10.32431958576511,
+   "mean_cover_where_present": 29.87258245988038,
+   "codes_above_100": {}
+  },
+  "2025": {
+   "raster": "nlcd_tcc_conus_wgs84_v2025_6_20250101_20251231",
+   "cells_with_canopy": 500817,
+   "mean_cover_percent": 10.403931547547984,
+   "mean_cover_where_present": 30.45113684239952,
+   "codes_above_100": {}
+  }
+ }
+}

@@ -7,6 +7,7 @@ members burn by the comparison time. Reported: Jaccard, precision, recall, F1 an
 the building cells (fuel model 91) inside the model footprint.
 
     python tubbs_validation_metrics.py CASE_DIR [CASE_DIR ...]      (ELMFIRE python environment: GDAL, shapely)
+    python tubbs_validation_metrics.py --table tubbs_validation.csv --suite suite_metrics.json label=CASE_DIR [...]
 """
 from datetime import datetime, timezone
 import json
@@ -63,7 +64,9 @@ def score(case):
     cols, rows = np.meshgrid(np.arange(shape[1]) + 0.5, np.arange(shape[0]) + 0.5)
     observed = shapely.contains_xy(hull, gt[0] + cols * gt[1], gt[3] + rows * gt[5])
     tp, fp, fn = (footprint & observed).sum(), (footprint & ~observed).sum(), (~footprint & observed).sum()
-    fuel_ds = gdal.Open(str(case / "data/archive_payload/fuels_weather/fbfm40b.tif"))
+    # building cells of the validation case itself (a variant made by tubbs_input_test.py keeps them in fbfm40b_original.tif)
+    fuels = case / "data/archive_payload/fuels_weather"
+    fuel_ds = gdal.Open(str(fuels / ("fbfm40b_original.tif" if (fuels / "fbfm40b_original.tif").is_file() else "fbfm40b.tif")))
     building = fuel_ds.GetRasterBand(1).ReadAsArray() == 91
     result = {"case": case.name, "members": len(members), "detections_used": len(kept),
               "observed_cells": int(observed.sum()), "predicted_cells": int(footprint.sum()),
@@ -86,6 +89,29 @@ def score(case):
 
 
 if __name__ == "__main__":
+    import argparse
+    import csv
+
     gdal.UseExceptions()
-    for case in sys.argv[1:]:
-        print(json.dumps(score(case)))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("cases", nargs="+", help="CASE_DIR, or label=CASE_DIR for the table")
+    parser.add_argument("--table", type=Path, help="also write one row per case to this CSV")
+    parser.add_argument("--suite", type=Path, help="metrics.json stored with the validation suite; added to the table as 'suite_stored'")
+    args = parser.parse_args()
+    rows = []
+    for item in args.cases:
+        label, folder = item.split("=", 1) if "=" in item else (Path(item).name, item)
+        result = score(folder)
+        print(json.dumps(result))
+        rows.append({"run": label, **result})
+    if args.table:
+        if args.suite:
+            stored = json.loads(args.suite.read_text())
+            rows.append({"run": "suite_stored", "case": "stored with ELMFIRE", "members": stored["output_completeness"]["members_found"],
+                         "observed_cells": stored["true_positive_cells"] + stored["false_negative_cells"],
+                         "predicted_cells": stored["true_positive_cells"] + stored["false_positive_cells"],
+                         **{k: stored[k] for k in ("jaccard", "precision", "recall", "f1", "area_ratio")}})
+        with args.table.open("w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)

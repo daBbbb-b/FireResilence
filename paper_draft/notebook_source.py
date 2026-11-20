@@ -1321,7 +1321,7 @@ for label, table in [("", overlap), ("before_", overlap_before)]:
 fact("tunnel_perimeter_km2", float(overlap.perimeter_cells.iloc[0] * 0.0009), "7,288 cells of 30 m")
 
 # Step-by-step correction of the building inputs, same six ignition cells (tunnel_input_ablation.py)
-ablation = pd.read_csv(EXT / "tunnel_input_ablation.csv")
+ablation = pd.read_csv(DRAFT / "corrected_results" / "tunnel_input_ablation.csv")
 steps = {"pilot": "as run before", "tab": "+ 16-column building table", "tab_m": "+ building size in metres"}
 ablation_table = (ablation[ablation.t.isin([60, 480])].groupby(["variant", "wind", "t"])[["km2", "recall", "precision", "bldgs"]]
                   .median().unstack("t").reindex(index=[(v, w) for v in steps for w in ("diablo", "diablo_extreme")]))
@@ -1332,7 +1332,7 @@ for (variant, wind), row in ablation_table.iterrows():
     fact(f"ablation_{variant}_{wind}_buildings_60", float(row[("bldgs", 60)]), "estimated buildings in burned building cells")
 
 # Wind-speed sweep from the same cells (north-east wind, corrected inputs, tunnel_wind_sweep.py)
-sweep = pd.read_csv(EXT / "tunnel_wind_sweep.csv")
+sweep = pd.read_csv(DRAFT / "corrected_results" / "tunnel_wind_sweep.csv")
 sweep["recall"] = sweep.overlap_cells / sweep.perimeter_cells
 sweep["precision"] = sweep.overlap_cells / sweep.burned_cells.clip(lower=1)
 sweep["km2"] = sweep.burned_cells * 0.0009
@@ -1434,6 +1434,8 @@ plt.show()
 # `paper_draft/extension_results`), for the same ignitions, winds and networks.
 
 # %%
+assert FIRESET == "corrected", ("Sections 11 to 14 compare or extend the corrected fires. With FIRESET = 'v4' the notebook "
+                                "stops here, after reproducing the tables of experiment_v4.")
 before_fires = pd.read_csv(EXT_V4 / "reference120_fires.csv")
 V_before = square_V(before_fires, 120)
 P_before = before_fires.groupby("grid_id").pop_closed.mean()

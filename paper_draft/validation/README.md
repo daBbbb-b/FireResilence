@@ -133,3 +133,15 @@ experimental evidence.
 **Status gate:** until a raw report names the actual archived files and their
 hashes, mark `RAW_CONTINUITY_NOT_VERIFIED` in reporting and do not claim that
 historical first-hour spread rate has passed calibration.
+
+## Independent historical evidence (2026-11-20)
+
+The primary [NFPA investigation](https://www.caloes.ca.gov/wp-content/uploads/Fire-Rescue/Documents/NFPA-Oakland-Berkeley-Hills-Fire-Report.pdf)
+(p. 11–12) documents rapid, multi-directional spread and about 790
+structures consumed in the first hour of the 1991 Sunday conflagration.
+The archived model comparisons remain too slow early in the incident under
+25-mph wind, while stronger constant wind can over-grow the final area.
+See [historical_benchmark_20261120.md](historical_benchmark_20261120.md).
+The 1991 destruction count and 2026 modeled footprint-intersection counts
+are not identical measurement definitions and must not be used as a direct
+model-error percentage.

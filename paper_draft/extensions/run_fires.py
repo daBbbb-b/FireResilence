@@ -94,6 +94,10 @@ def main():
                         "corrected_inputs.py so that the building size raster is in metres")
     p.add_argument("--fluctuations", action="store_true",
                    help="with --corrected: wind fluctuations as in ELMFIRE's validation cases, seeded by the fire name")
+    p.add_argument("--events", type=Path,
+                   help="diablo_events_top.json: for winds named after an event, each fire starts at one of the event's "
+                        "Diablo hours (drawn from the fire name), i.e. uses the weather folder wx_<event>_h<hour> that "
+                        "event_winds.py cut to begin at that hour")
     args = p.parse_args()
     if args.fluctuations and not args.corrected:
         p.error("--fluctuations needs --corrected")
@@ -106,8 +110,16 @@ def main():
     if args.only:
         squares = [s for s in squares if s in set(args.only.split(","))]
     winds = args.winds.split(",")
+    offsets = {e["event"]: e["diablo_offsets_h"] for e in json.loads(args.events.read_text())} if args.events else {}
+
+    def folder_of(wind, case):
+        hours = offsets.get(wind)
+        return f"{wind}_h{hours[zlib.crc32(case.encode()) % len(hours)]:02d}" if hours else wind
+
     if args.bsq_cache:
-        prepare_bsq_cache(args.work / "common", args.bsq_cache, winds)
+        prepare_bsq_cache(args.work / "common", args.bsq_cache,
+                          sorted({f"{w}_h{h:02d}" for w in winds for h in offsets.get(w, [])} |
+                                 {w for w in winds if w not in offsets}))
     only_cases = None
     if args.cases:
         with args.cases.open(newline="", encoding="utf-8") as f:
@@ -123,7 +135,7 @@ def main():
                     continue
                 if not (args.work / "arrivals" / f"{case}.npz").is_file():
                     tasks.append((str(args.pilot_dir), str(args.work), case, int(ignition["row"]),
-                                  int(ignition["col"]), wind, args.elmfire, 60 * args.minutes,
+                                  int(ignition["col"]), folder_of(wind, case), args.elmfire, 60 * args.minutes,
                                   str(args.bsq_cache) if args.bsq_cache else "", args.corrected, args.fluctuations))
     print(json.dumps({"squares": len(squares), "todo": len(tasks), "minutes": args.minutes}), flush=True)
     started, done, failed = time.perf_counter(), 0, 0

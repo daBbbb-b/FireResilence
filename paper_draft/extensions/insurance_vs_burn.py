@@ -40,7 +40,10 @@ def model_side(burn, zcta, squares):
     ids = features.rasterize(((g, i + 1) for i, g in enumerate(zones.geometry)), out_shape=shape,
                              transform=transform, fill=0, dtype="int32")
     weight = np.where(z["building"], z["building_count"], 0).astype(np.float64)
-    prob = {w: (z[f"count_{w}_Berkeley"].astype(np.float64) + z[f"count_{w}_Oakland"]) / 4096 for w in WINDS}
+    if "p_annual" in z.files:       # annual_burn.py
+        prob = {k[2:]: z[k].astype(np.float64) for k in ("p_annual", "p_diablo_fire", "p_onshore_fire")}
+    else:                           # burn_probability.py
+        prob = {w: (z[f"count_{w}_Berkeley"].astype(np.float64) + z[f"count_{w}_Oakland"]) / 4096 for w in WINDS}
     ny, nx = shape
     xs = gt[0] + gt[1] * (np.arange(nx) + 0.5)
     ys = gt[3] + gt[5] * (np.arange(ny) + 0.5)
@@ -55,7 +58,7 @@ def model_side(burn, zcta, squares):
         if wsum == 0:
             continue
         row = {"zip": zip_code, "buildings": wsum, "share_in_squares": weight[m & inside].sum() / wsum}
-        for w in WINDS:
+        for w in prob:
             row[f"p_{w}"] = float((prob[w][m] * weight[m]).sum() / wsum)
             row[f"p90_{w}"] = float(np.quantile(prob[w][m & (weight > 0)], 0.9))
         rows.append(row)
@@ -104,10 +107,15 @@ def main():
     args = p.parse_args()
     squares = [r["grid_id"] for r in csv.DictReader(open(args.squares))]
     table = model_side(args.burn, args.zcta, squares).merge(insurance_side(args.sb824, args.fio), on="zip", how="inner")
+    if "p_annual" in table:
+        # expected yearly wildfire loss of an average policy if a building that burns is a total loss of coverage A
+        table["wildfire_eal"] = table["p_annual"] * table["cov_a"]
+        table["wildfire_eal_share_of_premium"] = table["wildfire_eal"] / table["premium"]
     table.to_csv(args.out, index=False)
     core = table[(table.share_in_squares >= args.min_share) & (table.policies >= 100)]
     print(core.round(5).to_string(index=False))
-    for w in WINDS:
+    layers = [c[2:] for c in table.columns if c.startswith("p_")]
+    for w in layers:
         for col in ("premium", "rate_per_1000", "share_high_extreme", "insurer_fire_score", "fire_loss_per_policy_2018_2023"):
             r, pv = spearmanr(core[f"p_{w}"], core[col], nan_policy="omit")
             print(f"[OK] Spearman p_{w} vs {col}: {r:.2f} (p={pv:.3f}, n={core[col].notna().sum()})")

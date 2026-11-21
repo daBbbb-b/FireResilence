@@ -1,0 +1,154 @@
+FOD_ID,FIRE_YEAR,DISCOVERY_DATE,DISCOVERY_TIME,FIRE_SIZE,NWCG_GENERAL_CAUSE,LATITUDE,LONGITUDE,SOURCE_SYSTEM_TYPE,SOURCE_REPORTING_UNIT_NAME,in_domain,time_utc,has_time,diablo_hour,diablo_day
+1339655,2001,2001-06-06T00:00:00.0Z,1928,0.5,Missing data/not specified/undetermined,37.85805555,-122.21694444,NONFED,Santa Clara Unit,True,2001-06-07 02:00:00,True,False,False
+1340021,2002,2002-10-20T00:00:00.0Z,1659,2.0,Missing data/not specified/undetermined,37.72805555,-122.12388888,NONFED,Santa Clara Unit,True,2002-10-20 23:00:00,True,False,False
+1340385,2004,2004-09-08T00:00:00.0Z,2108,1.0,Equipment and vehicle use,37.8,-122.19805555,NONFED,Santa Clara Unit,True,2004-09-09 04:00:00,True,False,False
+1340577,2005,2005-09-16T00:00:00.0Z,1520,0.7,Equipment and vehicle use,37.75694444,-122.10694444,NONFED,Santa Clara Unit,True,2005-09-16 22:00:00,True,False,False
+1340646,2006,2006-06-21T00:00:00.0Z,0959,2.0,Missing data/not specified/undetermined,37.74194444,-122.14305555,NONFED,Santa Clara Unit,True,2006-06-21 16:00:00,True,False,False
+1340663,2006,2006-07-09T00:00:00.0Z,,0.3,Missing data/not specified/undetermined,37.75694444,-122.125,NONFED,Santa Clara Unit,True,2006-07-09 07:00:00,True,False,False
+1340803,2006,2006-09-22T00:00:00.0Z,1347,0.1,Missing data/not specified/undetermined,37.86111111,-122.21111111,NONFED,Santa Clara Unit,True,2006-09-22 20:00:00,True,False,False
+1340822,2006,2006-12-07T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.86111111,-122.21111111,NONFED,Santa Clara Unit,True,2006-12-07 08:00:00,True,False,False
+1340828,2007,2007-02-11T00:00:00.0Z,2142,0.1,Arson/incendiarism,37.86111111,-122.21111111,NONFED,Santa Clara Unit,True,2007-02-12 05:00:00,True,False,False
+1340898,2006,2006-11-01T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.86111111,-122.21,NONFED,Santa Clara Unit,True,2006-11-01 08:00:00,True,False,False
+1341082,2007,2007-08-01T00:00:00.0Z,1718,0.5,Missing data/not specified/undetermined,37.8,-122.145,NONFED,Santa Clara Unit,True,2007-08-02 00:00:00,True,False,False
+1341154,2007,2007-10-23T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.85611111,-122.21194444,NONFED,Santa Clara Unit,True,2007-10-23 07:00:00,True,False,False
+1341200,2008,2008-06-12T00:00:00.0Z,1130,3.0,Missing data/not specified/undetermined,37.85694444,-122.22194444,NONFED,Santa Clara Unit,True,2008-06-12 18:00:00,True,False,False
+1341382,2008,2008-10-30T00:00:00.0Z,1240,7.0,Missing data/not specified/undetermined,37.88,-122.22194444,NONFED,Santa Clara Unit,True,2008-10-30 19:00:00,True,False,False
+1341538,2009,2009-07-14T00:00:00.0Z,1704,1.0,Equipment and vehicle use,37.84888888,-122.20111111,NONFED,Santa Clara Unit,True,2009-07-15 00:00:00,True,False,False
+1341560,2009,2009-08-10T00:00:00.0Z,1306,1.5,Equipment and vehicle use,37.84888888,-122.20111111,NONFED,Santa Clara Unit,True,2009-08-10 20:00:00,True,False,False
+1341673,2009,2009-09-29T00:00:00.0Z,1503,40.0,Missing data/not specified/undetermined,37.86111111,-122.21,NONFED,Santa Clara Unit,True,2009-09-29 22:00:00,True,False,False
+1341830,1992,1992-06-08T00:00:00.0Z,,0.3,Arson/incendiarism,37.88805555,-122.255,NONFED,Santa Clara Unit,True,1992-06-08 07:00:00,True,False,False
+1342175,1993,1993-07-26T00:00:00.0Z,,0.2,Arson/incendiarism,37.82888888,-122.17888888,NONFED,Santa Clara Unit,True,1993-07-26 07:00:00,True,False,False
+1342187,1993,1993-08-11T00:00:00.0Z,,2.0,Arson/incendiarism,37.85805555,-122.215,NONFED,Santa Clara Unit,True,1993-08-11 07:00:00,True,False,False
+1342402,1994,1994-07-01T00:00:00.0Z,,0.1,Equipment and vehicle use,37.87305555,-122.235,NONFED,Santa Clara Unit,True,1994-07-01 07:00:00,True,False,False
+1342504,1994,1994-09-05T00:00:00.0Z,,0.2,Equipment and vehicle use,37.88805555,-122.235,NONFED,Santa Clara Unit,True,1994-09-05 07:00:00,True,False,False
+1342595,1995,1995-07-08T00:00:00.0Z,,0.5,Missing data/not specified/undetermined,37.74194444,-122.12305555,NONFED,Santa Clara Unit,True,1995-07-08 07:00:00,True,False,False
+1342779,1996,1996-06-13T00:00:00.0Z,,2.0,Missing data/not specified/undetermined,37.8,-122.14194444,NONFED,Santa Clara Unit,True,1996-06-13 07:00:00,True,False,False
+1343063,1997,1997-06-10T00:00:00.0Z,,4.0,Missing data/not specified/undetermined,37.71305555,-122.19805555,NONFED,Santa Clara Unit,True,1997-06-10 07:00:00,True,False,False
+1343271,1998,1998-07-16T00:00:00.0Z,,18.0,Missing data/not specified/undetermined,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-07-16 07:00:00,True,False,False
+1343273,1998,1998-07-16T00:00:00.0Z,,1.0,Arson/incendiarism,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-07-16 07:00:00,True,False,False
+1343280,1998,1998-07-27T00:00:00.0Z,,2.0,Arson/incendiarism,37.8,-122.14194444,NONFED,Santa Clara Unit,True,1998-07-27 07:00:00,True,False,False
+1343343,1998,1998-07-23T00:00:00.0Z,,2.0,Equipment and vehicle use,37.75694444,-122.12388888,NONFED,Santa Clara Unit,True,1998-07-23 07:00:00,True,False,False
+1343350,1998,1998-08-05T00:00:00.0Z,,200.0,Missing data/not specified/undetermined,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-08-05 07:00:00,True,False,False
+1343378,1998,1998-10-03T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-10-03 07:00:00,True,False,False
+1343379,1998,1998-10-03T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-10-03 07:00:00,True,False,False
+1343380,1998,1998-10-03T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-10-03 07:00:00,True,False,False
+1343428,1998,1998-10-03T00:00:00.0Z,,0.1,Missing data/not specified/undetermined,37.84305555,-122.19694444,NONFED,Santa Clara Unit,True,1998-10-03 07:00:00,True,False,False
+1343564,1999,1999-09-22T00:00:00.0Z,,0.3,Equipment and vehicle use,37.90194444,-122.255,NONFED,Santa Clara Unit,True,1999-09-22 07:00:00,True,False,False
+201148349,2011,2011-09-19T00:00:00.0Z,1631,4.0,Missing data/not specified/undetermined,37.735033,-122.11155,NONFED,Santa Clara Unit,True,2011-09-19 23:00:00,True,False,False
+201191701,2011,2011-05-12T00:00:00.0Z,1051,0.8,Missing data/not specified/undetermined,37.77814,-122.265622,NONFED,Santa Clara Unit,True,2011-05-12 17:00:00,True,False,False
+201192363,2011,2011-05-07T00:00:00.0Z,2357,0.1,Missing data/not specified/undetermined,37.778098,-122.251665,NONFED,Santa Clara Unit,True,2011-05-08 06:00:00,True,False,False
+201192832,2011,2011-09-20T00:00:00.0Z,1500,0.25,Missing data/not specified/undetermined,37.727294,-122.230505,NONFED,Santa Clara Unit,True,2011-09-20 22:00:00,True,False,False
+201193800,2011,2011-07-05T00:00:00.0Z,1256,0.2,Smoking,37.743875,-122.237053,NONFED,Santa Clara Unit,True,2011-07-05 19:00:00,True,False,False
+201811661,2013,2013-03-27T00:00:00.0Z,0803,0.01,Arson/incendiarism,37.782652,-122.27531,NONFED,Santa Clara Unit,True,2013-03-27 15:00:00,True,False,False
+201811860,2013,2013-01-03T00:00:00.0Z,1850,0.1,Missing data/not specified/undetermined,37.793957,-122.181888,NONFED,Santa Clara Unit,True,2013-01-04 02:00:00,True,False,False
+201812247,2013,2013-07-01T00:00:00.0Z,2124,0.77,Fireworks,37.879817,-122.221983,NONFED,Santa Clara Unit,True,2013-07-02 04:00:00,True,False,False
+300117707,2014,2014-07-06T00:00:00.0Z,0015,0.01,Arson/incendiarism,37.790799,-122.239496,NONFED,Santa Clara Unit,True,2014-07-06 07:00:00,True,False,False
+300119317,2014,2014-07-30T00:00:00.0Z,1356,0.01,Misuse of fire by a minor,37.80797,-122.188628,NONFED,Santa Clara Unit,True,2014-07-30 20:00:00,True,False,False
+300147947,2014,2014-07-07T00:00:00.0Z,1422,0.1,Missing data/not specified/undetermined,37.8475,-122.200556,NONFED,Santa Clara Unit,True,2014-07-07 21:00:00,True,False,False
+300148863,2014,2014-10-23T00:00:00.0Z,1908,0.01,Missing data/not specified/undetermined,37.886467,-122.241783,NONFED,Santa Clara Unit,True,2014-10-24 02:00:00,True,False,False
+300209187,2015,2015-06-09T00:00:00.0Z,1000,0.1,Arson/incendiarism,37.8078,-122.2608,FED,Golden Gate National Recreation Area,True,2015-06-09 17:00:00,True,False,False
+300306308,2015,2015-07-28T00:00:00.0Z,0236,0.01,Missing data/not specified/undetermined,37.8643,-122.2173,NONFED,Santa Clara Unit,True,2015-07-28 09:00:00,True,False,False
+300307412,2015,2015-08-07T00:00:00.0Z,0622,0.1,Power generation/transmission/distribution,37.84,-122.183167,NONFED,Santa Clara Unit,True,2015-08-07 13:00:00,True,False,False
+300307490,2015,2015-08-08T00:00:00.0Z,1815,0.05,Power generation/transmission/distribution,37.8395,-122.184167,NONFED,Santa Clara Unit,True,2015-08-09 01:00:00,True,False,False
+300316875,2009,2009-09-29T00:00:00.0Z,1505,30.0,Missing data/not specified/undetermined,37.86109,-122.209473,NONFED,Santa Clara Unit,True,2009-09-29 22:00:00,True,False,False
+300321797,2009,2009-10-06T00:00:00.0Z,1159,1.0,Missing data/not specified/undetermined,37.7575,-122.141111,NONFED,Santa Clara Unit,True,2009-10-06 18:00:00,True,False,False
+300330781,2009,2009-10-11T00:00:00.0Z,1610,0.01,Missing data/not specified/undetermined,37.850217,-122.20235,NONFED,Santa Clara Unit,True,2009-10-11 23:00:00,True,False,False
+300334358,2009,2009-08-11T00:00:00.0Z,1624,0.25,Missing data/not specified/undetermined,37.799138,-122.17088,NONFED,Santa Clara Unit,True,2009-08-11 23:00:00,True,False,False
+300347971,2015,2015-08-16T00:00:00.0Z,0549,0.4,Missing data/not specified/undetermined,37.877,-122.223667,NONFED,Santa Clara Unit,True,2015-08-16 12:00:00,True,False,False
+400103618,2016,2016-06-30T00:00:00.0Z,1629,0.1,Missing data/not specified/undetermined,37.868333,-122.217778,NONFED,Santa Clara Unit,True,2016-06-30 23:00:00,True,False,False
+400115241,2017,2017-07-26T00:00:00.0Z,1407,0.25,Equipment and vehicle use,37.75341,-122.150552,NONFED,Santa Clara Unit,True,2017-07-26 21:00:00,True,False,False
+400129713,2017,2017-08-10T00:00:00.0Z,1401,0.01,Debris and open burning,37.793124,-122.259397,NONFED,Santa Clara Unit,True,2017-08-10 21:00:00,True,False,False
+400139208,2017,2017-08-01T00:00:00.0Z,1652,1.0,Arson/incendiarism,37.722393,-122.236302,NONFED,Santa Clara Unit,True,2017-08-01 23:00:00,True,False,False
+400151468,2017,2017-07-12T00:00:00.0Z,1149,0.01,Missing data/not specified/undetermined,37.788916,-122.168277,NONFED,Santa Clara Unit,True,2017-07-12 18:00:00,True,False,False
+400157070,2017,2017-10-09T00:00:00.0Z,0349,1.2,Missing data/not specified/undetermined,37.888333,-122.247833,NONFED,Santa Clara Unit,True,2017-10-09 10:00:00,True,False,True
+400157760,2017,2017-06-02T00:00:00.0Z,0228,0.01,Missing data/not specified/undetermined,37.821012,-122.257751,NONFED,Santa Clara Unit,True,2017-06-02 09:00:00,True,False,False
+400157765,2017,2017-07-05T00:00:00.0Z,1621,0.02,Missing data/not specified/undetermined,37.82729,-122.211427,NONFED,Santa Clara Unit,True,2017-07-05 23:00:00,True,False,False
+400157770,2017,2017-07-21T00:00:00.0Z,1822,0.2,Missing data/not specified/undetermined,37.823845,-122.262014,NONFED,Santa Clara Unit,True,2017-07-22 01:00:00,True,False,False
+400157777,2017,2017-09-02T00:00:00.0Z,1551,0.01,Missing data/not specified/undetermined,37.727285,-122.230484,NONFED,Santa Clara Unit,True,2017-09-02 22:00:00,True,False,False
+400157781,2017,2017-09-06T00:00:00.0Z,0013,0.01,Missing data/not specified/undetermined,37.759993,-122.161793,NONFED,Santa Clara Unit,True,2017-09-06 07:00:00,True,False,False
+400157783,2017,2017-09-29T00:00:00.0Z,1351,0.5,Missing data/not specified/undetermined,37.788916,-122.168277,NONFED,Santa Clara Unit,True,2017-09-29 20:00:00,True,False,False
+400327107,2018,2018-12-08T00:00:00.0Z,1250,0.01,Equipment and vehicle use,37.723819,-122.135717,NONFED,Santa Clara Unit,True,2018-12-08 20:00:00,True,False,False
+400331742,2018,2018-07-22T00:00:00.0Z,0151,0.1,Smoking,37.78035,-122.187059,NONFED,Santa Clara Unit,True,2018-07-22 08:00:00,True,False,False
+400331744,2018,2018-08-19T00:00:00.0Z,1849,1.0,Smoking,37.730905,-122.14266,NONFED,Santa Clara Unit,True,2018-08-20 01:00:00,True,False,False
+400331746,2018,2018-10-06T00:00:00.0Z,1736,0.01,Smoking,37.839076,-122.314925,NONFED,Santa Clara Unit,True,2018-10-07 00:00:00,True,False,False
+400357131,2018,2018-10-13T00:00:00.0Z,2214,0.1,Arson/incendiarism,37.79395,-122.1338,NONFED,Santa Clara Unit,True,2018-10-14 05:00:00,True,False,False
+400375269,2018,2018-06-15T00:00:00.0Z,0916,0.01,Missing data/not specified/undetermined,37.798534,-122.185063,NONFED,Santa Clara Unit,True,2018-06-15 16:00:00,True,False,False
+400375279,2018,2018-07-15T00:00:00.0Z,2210,0.01,Missing data/not specified/undetermined,37.799766,-122.262063,NONFED,Santa Clara Unit,True,2018-07-16 05:00:00,True,False,False
+400383933,2018,2018-02-02T00:00:00.0Z,2142,0.1,Missing data/not specified/undetermined,37.762903,-122.176385,NONFED,Santa Clara Unit,True,2018-02-03 05:00:00,True,False,False
+400383964,2018,2018-06-07T00:00:00.0Z,0157,1.0,Missing data/not specified/undetermined,37.851389,-122.2325,NONFED,Santa Clara Unit,True,2018-06-07 08:00:00,True,False,False
+400383978,2018,2018-06-24T00:00:00.0Z,1714,0.1,Missing data/not specified/undetermined,37.737093,-122.153632,NONFED,Santa Clara Unit,True,2018-06-25 00:00:00,True,False,False
+400383986,2018,2018-07-04T00:00:00.0Z,2225,0.01,Missing data/not specified/undetermined,37.780755,-122.187941,NONFED,Santa Clara Unit,True,2018-07-05 05:00:00,True,False,False
+400383992,2018,2018-07-13T00:00:00.0Z,1801,0.01,Missing data/not specified/undetermined,37.88442,-122.298153,NONFED,Santa Clara Unit,True,2018-07-14 01:00:00,True,False,False
+400384005,2018,2018-08-02T00:00:00.0Z,1029,3.01,Missing data/not specified/undetermined,37.800549,-122.254212,NONFED,Santa Clara Unit,True,2018-08-02 17:00:00,True,False,False
+400384043,2018,2018-11-08T00:00:00.0Z,1119,0.25,Missing data/not specified/undetermined,37.810666,-122.197528,NONFED,Santa Clara Unit,True,2018-11-08 19:00:00,True,False,True
+400384495,2018,2018-10-25T00:00:00.0Z,0612,0.25,Missing data/not specified/undetermined,37.861262,-122.209929,NONFED,Santa Clara Unit,True,2018-10-25 13:00:00,True,False,False
+400404660,2005,2005-11-23T00:00:00.0Z,0209,0.1,Missing data/not specified/undetermined,37.836306,-122.218419,NONFED,Santa Clara Unit,True,2005-11-23 10:00:00,True,False,False
+400405494,2005,2005-08-03T00:00:00.0Z,1013,1.0,Equipment and vehicle use,37.850902,-122.237664,NONFED,Santa Clara Unit,True,2005-08-03 17:00:00,True,False,False
+400406981,2005,2005-07-26T00:00:00.0Z,1312,0.1,Smoking,37.842664,-122.295518,NONFED,Santa Clara Unit,True,2005-07-26 20:00:00,True,False,False
+400407235,2005,2005-06-13T00:00:00.0Z,1517,0.1,Missing data/not specified/undetermined,37.72961,-122.14882,NONFED,Santa Clara Unit,True,2005-06-13 22:00:00,True,False,False
+400408714,2005,2005-06-28T00:00:00.0Z,2218,0.1,Missing data/not specified/undetermined,37.722533,-122.164864,NONFED,Santa Clara Unit,True,2005-06-29 05:00:00,True,False,False
+400409006,2005,2005-07-07T00:00:00.0Z,1656,0.1,Arson/incendiarism,37.809389,-122.285158,NONFED,Santa Clara Unit,True,2005-07-07 23:00:00,True,False,False
+400409177,2006,2006-09-05T00:00:00.0Z,1659,0.1,Missing data/not specified/undetermined,37.812717,-122.21475,NONFED,Santa Clara Unit,True,2006-09-05 23:00:00,True,False,False
+400409714,2006,2006-07-18T00:00:00.0Z,2131,0.2,Missing data/not specified/undetermined,37.795549,-122.214363,NONFED,Santa Clara Unit,True,2006-07-19 04:00:00,True,False,False
+400409893,2006,2006-10-21T00:00:00.0Z,0837,0.3,Arson/incendiarism,37.810666,-122.197528,NONFED,Santa Clara Unit,True,2006-10-21 15:00:00,True,False,False
+400409982,2006,2006-06-07T00:00:00.0Z,1435,0.1,Missing data/not specified/undetermined,37.759657,-122.1733,NONFED,Santa Clara Unit,True,2006-06-07 21:00:00,True,False,False
+400410113,2006,2006-07-05T00:00:00.0Z,1216,0.1,Smoking,37.784325,-122.224858,NONFED,Santa Clara Unit,True,2006-07-05 19:00:00,True,False,False
+400410571,2006,2006-10-18T00:00:00.0Z,1134,0.1,Missing data/not specified/undetermined,37.797761,-122.220919,NONFED,Santa Clara Unit,True,2006-10-18 18:00:00,True,False,False
+400411067,2006,2006-08-14T00:00:00.0Z,1728,0.2,Equipment and vehicle use,37.760034,-122.156465,NONFED,Santa Clara Unit,True,2006-08-15 00:00:00,True,False,False
+400411369,2006,2006-10-07T00:00:00.0Z,1633,0.1,Missing data/not specified/undetermined,37.821647,-122.246963,NONFED,Santa Clara Unit,True,2006-10-07 23:00:00,True,False,False
+400411862,2006,2006-07-04T00:00:00.0Z,2144,0.1,Missing data/not specified/undetermined,37.761132,-122.15838,NONFED,Santa Clara Unit,True,2006-07-05 04:00:00,True,False,False
+400412063,2006,2006-08-23T00:00:00.0Z,1447,0.1,Missing data/not specified/undetermined,37.762858,-122.142174,NONFED,Santa Clara Unit,True,2006-08-23 21:00:00,True,False,False
+400412612,2006,2006-06-12T00:00:00.0Z,1716,0.1,Missing data/not specified/undetermined,37.807267,-122.201997,NONFED,Santa Clara Unit,True,2006-06-13 00:00:00,True,False,False
+400412631,2006,2006-06-10T00:00:00.0Z,2126,1.0,Debris and open burning,37.812717,-122.21475,NONFED,Santa Clara Unit,True,2006-06-11 04:00:00,True,False,False
+400412989,2006,2006-06-05T00:00:00.0Z,1125,0.1,Arson/incendiarism,37.737524,-122.173498,NONFED,Santa Clara Unit,True,2006-06-05 18:00:00,True,False,False
+400413310,2007,2007-08-01T00:00:00.0Z,1504,0.1,Missing data/not specified/undetermined,37.724828,-122.17862,NONFED,Santa Clara Unit,True,2007-08-01 22:00:00,True,False,False
+400414523,2007,2007-05-26T00:00:00.0Z,0014,0.1,Missing data/not specified/undetermined,37.783921,-122.294549,NONFED,Santa Clara Unit,True,2007-05-26 07:00:00,True,False,False
+400416981,2008,2008-09-03T00:00:00.0Z,1949,0.1,Missing data/not specified/undetermined,37.767886,-122.157966,NONFED,Santa Clara Unit,True,2008-09-04 02:00:00,True,False,False
+400418056,2008,2008-06-10T00:00:00.0Z,1901,0.1,Missing data/not specified/undetermined,37.724664,-122.17875,NONFED,Santa Clara Unit,True,2008-06-11 02:00:00,True,False,False
+400418277,2008,2008-06-13T00:00:00.0Z,1654,0.1,Missing data/not specified/undetermined,37.758667,-122.231468,NONFED,Santa Clara Unit,True,2008-06-13 23:00:00,True,False,False
+400418391,2008,2008-09-09T00:00:00.0Z,0120,0.1,Equipment and vehicle use,37.782787,-122.196439,NONFED,Santa Clara Unit,True,2008-09-09 08:00:00,True,False,False
+400418592,2008,2008-09-16T00:00:00.0Z,1226,1.0,Arson/incendiarism,37.806862,-122.202231,NONFED,Santa Clara Unit,True,2008-09-16 19:00:00,True,False,False
+400419071,2008,2008-08-10T00:00:00.0Z,2134,1.0,Arson/incendiarism,37.812015,-122.23493,NONFED,Santa Clara Unit,True,2008-08-11 04:00:00,True,False,False
+400419671,2008,2008-09-18T00:00:00.0Z,1509,0.2,Missing data/not specified/undetermined,37.754971,-122.205918,NONFED,Santa Clara Unit,True,2008-09-18 22:00:00,True,False,False
+400419766,2008,2008-09-06T00:00:00.0Z,0301,0.1,Missing data/not specified/undetermined,37.829651,-122.187104,NONFED,Santa Clara Unit,True,2008-09-06 10:00:00,True,False,False
+400422870,2009,2009-07-05T00:00:00.0Z,1238,0.2,Missing data/not specified/undetermined,37.793147,-122.164954,NONFED,Santa Clara Unit,True,2009-07-05 19:00:00,True,False,False
+400423498,2009,2009-04-07T00:00:00.0Z,0744,0.1,Debris and open burning,37.771807,-122.130141,NONFED,Santa Clara Unit,True,2009-04-07 14:00:00,True,False,False
+400423668,2009,2009-07-29T00:00:00.0Z,1532,0.5,Arson/incendiarism,37.783983,-122.294466,NONFED,Santa Clara Unit,True,2009-07-29 22:00:00,True,False,False
+400424091,2009,2009-08-04T00:00:00.0Z,0835,0.1,Equipment and vehicle use,37.800342,-122.180351,NONFED,Santa Clara Unit,True,2009-08-04 15:00:00,True,False,False
+400424450,2009,2009-01-17T00:00:00.0Z,2257,0.1,Smoking,37.823176,-122.269231,NONFED,Santa Clara Unit,True,2009-01-18 06:00:00,True,False,False
+400424551,2009,2009-07-11T00:00:00.0Z,2148,0.01,Misuse of fire by a minor,37.906903,-122.289088,NONFED,Santa Clara Unit,True,2009-07-12 04:00:00,True,False,False
+400424590,2009,2009-07-18T00:00:00.0Z,1749,0.1,Missing data/not specified/undetermined,37.809794,-122.259374,NONFED,Santa Clara Unit,True,2009-07-19 00:00:00,True,False,False
+400424764,2009,2009-01-27T00:00:00.0Z,1118,1.0,Missing data/not specified/undetermined,37.860228,-122.235308,NONFED,Santa Clara Unit,True,2009-01-27 19:00:00,True,False,False
+400425183,2009,2009-10-27T00:00:00.0Z,2334,0.1,Missing data/not specified/undetermined,37.810607,-122.260593,NONFED,Santa Clara Unit,True,2009-10-28 06:00:00,True,False,True
+400425617,2009,2009-02-01T00:00:00.0Z,2109,0.1,Debris and open burning,37.757274,-122.158011,NONFED,Santa Clara Unit,True,2009-02-02 05:00:00,True,False,False
+400514675,2019,2019-07-05T00:00:00.0Z,0049,0.1,Arson/incendiarism,37.757094,-122.120725,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-07-05 07:00:00,True,False,False
+400518358,2019,2019-09-27T00:00:00.0Z,2021,0.02,Debris and open burning,37.783938,-122.198517,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-09-28 03:00:00,True,False,False
+400521287,2019,2019-07-04T00:00:00.0Z,2118,0.1,Arson/incendiarism,37.767148,-122.166195,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-07-05 04:00:00,True,False,False
+400528295,2019,2019-07-13T00:00:00.0Z,1559,0.01,Arson/incendiarism,37.750484,-122.210865,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-07-13 22:00:00,True,False,False
+400531645,2019,2019-04-30T00:00:00.0Z,1928,0.01,Missing data/not specified/undetermined,37.803867,-122.253142,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-05-01 02:00:00,True,False,False
+400531972,2019,2019-06-08T00:00:00.0Z,1839,0.01,Missing data/not specified/undetermined,37.795549,-122.214363,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-06-09 01:00:00,True,False,True
+400558424,2019,2019-05-09T00:00:00.0Z,1740,0.01,Smoking,37.867216,-122.248924,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-05-10 00:00:00,True,False,False
+400561560,2019,2019-06-21T00:00:00.0Z,2111,1.0,Arson/incendiarism,37.726049,-122.232718,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-06-22 04:00:00,True,False,False
+400561629,2019,2019-05-29T00:00:00.0Z,1425,0.25,Missing data/not specified/undetermined,37.7758,-122.261946,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2019-05-29 21:00:00,True,False,False
+400570772,2020,2020-02-26T00:00:00.0Z,1713,0.01,Missing data/not specified/undetermined,37.837736,-122.207096,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-02-27 01:00:00,True,False,False
+400578404,2020,2020-05-27T00:00:00.0Z,0551,0.02,Misuse of fire by a minor,37.88442,-122.298153,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-05-27 12:00:00,True,False,False
+400586018,2020,2020-11-06T00:00:00.0Z,1106,1.0,Missing data/not specified/undetermined,37.73774,-122.188103,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-11-06 19:00:00,True,False,False
+400586074,2020,2020-06-11T00:00:00.0Z,2336,0.25,Arson/incendiarism,37.786726,-122.29157,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-06-12 06:00:00,True,False,False
+400589660,2020,2020-03-12T00:00:00.0Z,0138,0.01,Missing data/not specified/undetermined,37.792527,-122.221782,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-03-12 08:00:00,True,False,False
+400593464,2020,2020-06-24T00:00:00.0Z,1409,0.5,Missing data/not specified/undetermined,37.851181,-122.239526,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-06-24 21:00:00,True,False,False
+400593614,2020,2020-08-07T00:00:00.0Z,1422,0.1,Missing data/not specified/undetermined,37.783381,-122.165512,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-08-07 21:00:00,True,False,False
+400595850,2020,2020-07-09T00:00:00.0Z,2141,0.01,Misuse of fire by a minor,37.81126,-122.231072,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-07-10 04:00:00,True,False,False
+400601168,2020,2020-08-14T00:00:00.0Z,2029,0.1,Missing data/not specified/undetermined,37.801008,-122.173516,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-08-15 03:00:00,True,False,False
+400604696,2020,2020-04-25T00:00:00.0Z,1303,0.01,Arson/incendiarism,37.805747,-122.250327,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-04-25 20:00:00,True,False,False
+400604764,2020,2020-08-22T00:00:00.0Z,1804,0.05,Missing data/not specified/undetermined,37.754908,-122.146923,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-08-23 01:00:00,True,False,False
+400608451,2020,2020-12-19T00:00:00.0Z,2046,1.0,Missing data/not specified/undetermined,37.806552,-122.167277,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-12-20 04:00:00,True,False,False
+400608471,2020,2020-10-16T00:00:00.0Z,1716,0.01,Missing data/not specified/undetermined,37.838204,-122.228635,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-10-17 00:00:00,True,False,False
+400612096,2020,2020-09-12T00:00:00.0Z,1548,0.9,Missing data/not specified/undetermined,37.882292,-122.235995,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-09-12 22:00:00,True,False,False
+400614736,2020,2020-06-20T00:00:00.0Z,1812,0.01,Missing data/not specified/undetermined,37.788921,-122.168291,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-06-21 01:00:00,True,False,False
+400615894,2020,2020-05-06T00:00:00.0Z,1521,2.0,Missing data/not specified/undetermined,37.76124,-122.151734,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-05-06 22:00:00,True,False,False
+400619738,2020,2020-09-25T00:00:00.0Z,1917,0.01,Missing data/not specified/undetermined,37.88442,-122.298153,NONFED,"Headquarters, California Department of Forestry & Fire Protection",True,2020-09-26 02:00:00,True,False,False
+401109068,2021,2021-03-17T00:00:00.0Z,0909,0.01,Other causes,37.79968795,-122.26209819,INTERAGCY,Santa Clara Unit,True,2021-03-17 16:00:00,True,False,False
+401113666,2021,2021-10-11T00:00:00.0Z,1041,0.1,Smoking,37.84266995,-122.2955292,INTERAGCY,Santa Clara Unit,True,2021-10-11 17:00:00,True,False,False
+401409639,2024,2024-07-01T00:00:00.0Z,1722,0.1,Missing data/not specified/undetermined,37.884733,-122.240733,INTERAGCY,Santa Clara Unit,True,2024-07-02 00:00:00,True,False,False
+401412063,2024,2024-07-14T00:00:00.0Z,0029,0.01,Missing data/not specified/undetermined,37.879558,-122.221756,INTERAGCY,Santa Clara Unit,True,2024-07-14 07:00:00,True,False,False
+401424017,2024,2024-09-22T00:00:00.0Z,0718,0.22,Missing data/not specified/undetermined,37.725467,-122.115217,INTERAGCY,Santa Clara Unit,True,2024-09-22 14:00:00,True,False,False

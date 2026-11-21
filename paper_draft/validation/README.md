@@ -93,3 +93,43 @@ The audit exits nonzero for discrepancies and makes no external network calls.
 
 This validation branch intentionally adds no invented fire rasters or
 artificially connected perimeters.
+
+## Second pass: raw fire-arrival verification (code ready, real data NOT available locally)
+
+The source of truth for physically continuous spreading fire is **one
+ELMFIRE run's full-domain** `arrival_min` array, not a stitched set of
+`G1500_*.csv` summaries. The original data are reported to live on boxA and
+are **not tracked in Git**; this branch cannot certify raw-continuity or
+simulation reproducibility until those exact files are mounted or provided.
+
+A targeted verifier is now provided: [audit_raw_arrivals.py](audit_raw_arrivals.py).
+Run it on the machine with the **actual** `common/grid.json`, an ignition
+manifest, and the original `arrivals/*.npz`:
+
+```sh
+# Requires numpy; scipy is optional for 8-neighbour component diagnostics.
+python3 paper_draft/validation/audit_raw_arrivals.py \
+  --grid /path/to/WORK/common/grid.json \
+  --arrivals /path/to/WORK/arrivals \
+  --manifest /path/to/WORK/regional_manifest.json \
+  --study-squares /path/to/experiment_v4/data/squares \
+  --pattern 'TUNNEL_r*_diablo_W.npz' \
+  --horizons 0,10,30,60,120,240,480 \
+  --sha256 --out /path/to/validation_tunnel_raw.json
+
+# For broader audit, change --pattern and control scope with --max-files.
+python3 -m unittest discover -s paper_draft/validation -v
+```
+
+It validates common 30-m grid alignment, numeric/no-NaN arrival values,
+ignition coordinates and ignition timing, each snapshot's burned area, crossed
+1.5-km UTM grid bins, crossed *actual study* bins, and optional 8-neighbour
+component counts. It does not force a continuous polygon: isolated spotting
+ignitions can be realistic. With `--manifest`, missing/incorrect ignition
+records fail; when no archives match, the tool exits nonzero, not `PASS`.
+The verifier's own small test arrays are **synthetic test fixtures**, not
+experimental evidence.
+
+**Status gate:** until a raw report names the actual archived files and their
+hashes, mark `RAW_CONTINUITY_NOT_VERIFIED` in reporting and do not claim that
+historical first-hour spread rate has passed calibration.

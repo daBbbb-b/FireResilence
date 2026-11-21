@@ -1,0 +1,99 @@
+{
+ "years": 103,
+ "large_acres": 100.0,
+ "history": {
+  "large_diablo": 7,
+  "large_other": 6,
+  "homes_and_apartments_destroyed": 4452,
+  "single_family_homes_destroyed": 3996,
+  "homes_destroyed_other_winds": 4,
+  "homes_per_year": [
+   38.79611650485437,
+   43.22330097087379
+  ]
+ },
+ "diablo": {
+  "q_large": 0.8404570803539821,
+  "mean_buildings": 1190.367076720103,
+  "mean_cells": 4082.5282898211663,
+  "fires": 16384
+ },
+ "onshore": {
+  "q_large": 0.7031209158101197,
+  "mean_buildings": 109.58030645549893,
+  "mean_cells": 2848.1751023086126,
+  "fires": 4096
+ },
+ "per_event": {
+  "E1976112705": {
+   "fires": 2048,
+   "q_large": 0.8395617125153293,
+   "mean_cells": 4430.16174565153,
+   "mean_buildings": 1111.5790090756293
+  },
+  "E1987121222": {
+   "fires": 2048,
+   "q_large": 0.8484755164294393,
+   "mean_cells": 4094.491672437191,
+   "mean_buildings": 1325.40442695624
+  },
+  "E1978120619": {
+   "fires": 2048,
+   "q_large": 0.8413687272883406,
+   "mean_cells": 4291.837389284996,
+   "mean_buildings": 1312.6811205391125
+  },
+  "E1991102019": {
+   "fires": 2048,
+   "q_large": 0.8597372718364149,
+   "mean_cells": 4313.02984669006,
+   "mean_buildings": 1288.006815789702
+  },
+  "E2004112100": {
+   "fires": 2048,
+   "q_large": 0.8380449204303053,
+   "mean_cells": 3454.991678127848,
+   "mean_buildings": 1055.0915646037129
+  },
+  "E1991103019": {
+   "fires": 2048,
+   "q_large": 0.8255039033606106,
+   "mean_cells": 3455.3934405608684,
+   "mean_buildings": 860.4400120609713
+  },
+  "E1975111819": {
+   "fires": 2048,
+   "q_large": 0.82043897907476,
+   "mean_cells": 3795.70705055589,
+   "mean_buildings": 1173.5431473297192
+  },
+  "E1982100920": {
+   "fires": 2048,
+   "q_large": 0.8482146983590999,
+   "mean_cells": 4911.424573786215,
+   "mean_buildings": 1396.2142207872478
+  }
+ },
+ "rate_per_year": {
+  "diablo_fires": 0.08086214827284212,
+  "onshore_fires": 0.0003543971787675346,
+  "onshore_fires_from_large_fires": 0.08284837767533756,
+  "onshore_fires_from_homes": 0.0003543971787675346,
+  "diablo_fires_90ci": [
+   0.03795109780015454,
+   0.15188353254292397
+  ]
+ },
+ "predicted_buildings_burned_per_year": 96.29447400830689,
+ "predicted_buildings_burned_per_year_diablo": 96.25563905685058,
+ "predicted_buildings_burned_per_year_onshore_uncapped": 9.078550615004406,
+ "annual_prob_building_cells": {
+  "mean": 0.0002209873782703653,
+  "p50_p90_p99_max": [
+   0.0,
+   0.0002506149758119136,
+   0.005177255719900131,
+   0.012726199813187122
+  ]
+ }
+}

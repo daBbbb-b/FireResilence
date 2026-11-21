@@ -145,3 +145,12 @@ See [historical_benchmark_20261120.md](historical_benchmark_20261120.md).
 The 1991 destruction count and 2026 modeled footprint-intersection counts
 are not identical measurement definitions and must not be used as a direct
 model-error percentage.
+
+## Updated target branch `a586dd3` (post-sync)
+
+This validation branch also merged the current target branch after PR
+creation, including new hourly Diablo wind and annual ignition/burn modules.
+The new modules require independent method checks, summarized in
+[realism_commit_review_20261120.md](realism_commit_review_20261120.md).
+The older stored-output checks remain valid but do **not** verify the new
+annual-burn probability or meteorological event simulation physically.

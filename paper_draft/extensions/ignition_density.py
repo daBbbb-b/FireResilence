@@ -14,7 +14,11 @@ Writes
   weights_regional.csv  importance weight of each regional fire ignition (unit, rank, row, col, weight), so that a
                         weighted mean over the fires of one wind equals the mean over ignitions drawn from the density;
   manifest_events.json  --per-city new ignitions per city drawn from the density (run_fires.py format, units
-                        LH_Berkeley and LH_Oakland), with the probability mass of each city;
+                        LH_Berkeley and LH_Oakland), with the probability mass of each city. The cells are drawn
+                        without replacement, which takes the densest cells less often than the density says (Berkeley:
+                        1,024 of 7,856 cells). Each ignition carries "weight" = p / pi, its density over its inclusion
+                        probability (Rosen's approximation pi = 1 - exp(-p t), sum pi = n), which annual_burn.py
+                        uses as a Hajek weight;
   ignitions_in_domain.csv  the recorded points inside the candidate area, with the KOAK Diablo flag of their hour;
   summary.json          counts per year and the share that started in Diablo hours.
 """
@@ -27,6 +31,7 @@ import numpy as np
 import pandas as pd
 from pyproj import Transformer
 from scipy.ndimage import gaussian_filter, binary_dilation
+from scipy.optimize import brentq
 
 NX_STORED = 1085
 
@@ -98,7 +103,10 @@ def main():
     for c in cities:
         pr = density[cand[c]] / mass[c]
         pick = rng.choice(cand[c], size=args.per_city, replace=False, p=pr)
-        manifest["ignitions"][f"LH_{c}"] = [{"rank": r, "row": int(f) // nx, "col": int(f) % nx, "flat_cell_index": int(f)}
+        t = brentq(lambda t: (1 - np.exp(-pr * t)).sum() - args.per_city, 1e-9, 1e12)
+        weight = dict(zip(cand[c].tolist(), (pr / (1 - np.exp(-pr * t))).tolist()))
+        manifest["ignitions"][f"LH_{c}"] = [{"rank": r, "row": int(f) // nx, "col": int(f) % nx, "flat_cell_index": int(f),
+                                              "weight": weight[int(f)]}
                                              for r, f in enumerate(pick.tolist(), start=1)]
     (args.out / "manifest_events.json").write_text(json.dumps(manifest))
     with (args.out / "units_events.csv").open("w") as f:

@@ -7,8 +7,9 @@
 Two kinds of fire weather, each with fires started from the recorded-ignition density (ignition_density.py):
   Diablo   the fires of event_winds.py / run_fires.py --events: 8 historical offshore events at Oakland airport,
            evenly spaced in the severity ranking of the 57 fire-season events of 1973-2025, start hour drawn from
-           the event's Diablo hours, 480 min, 1,024 ignitions per city drawn from the density. The event average
-           weights the two cities by their share of the density.
+           the event's Diablo hours, 480 min, 1,024 ignitions per city drawn from the density without replacement.
+           The event average weights the two cities by their share of the density and, within a city, each fire by
+           its ignition's density over inclusion probability (Hajek weight, "weight" in manifest_events.json).
   onshore  the regional fires under the 12 mph west wind (240 min, 2,048 uniform ignitions per city), weighted by
            weights_regional.csv so that they stand for ignitions drawn from the density.
 For each kind, p(cell) is the chance that one such fire reaches the cell and q the chance that it grows to at least
@@ -90,19 +91,22 @@ def main():
         gt = np.array(ds.transform.to_gdal())
     large = args.large_acres * ACRE_CELLS
 
-    mass = json.loads((args.ignitions / "manifest_events.json").read_text())["city_mass"]
+    manifest = json.loads((args.ignitions / "manifest_events.json").read_text())
+    mass = manifest["city_mass"]
+    hajek = {(u[3:], e["rank"]): e.get("weight", 1.0) for u, ig in manifest["ignitions"].items() for e in ig}
     events = [e["event"] for e in json.loads(args.events.read_text())]
     pattern = re.compile(r"LH_(Berkeley|Oakland)_r(\d+)_(E\d+)_W\.npz")
     files = {}
     for f in args.events_arrivals.iterdir():
         m = pattern.fullmatch(f.name)
         if m and m.group(3) in events:
-            files.setdefault((m.group(3), m.group(1)), []).append(f)
+            files.setdefault((m.group(3), m.group(1)), []).append((f, hajek[(m.group(1), int(m.group(2)))]))
     paths, weights = [], []
     for (event, city), fs in files.items():
-        for f in fs:            # each event 1/len(events); each city its density share, split over its fires
-            paths.append(f)
-            weights.append(mass[city] / len(fs) / len(events))
+        total = sum(h for _, h in fs)
+        for f, h in fs:         # each event 1/len(events); each city its density share, split over its fires by the
+            paths.append(f)     # Hajek weights of the ignitions (sampling without replacement, ignition_density.py)
+            weights.append(mass[city] * h / total / len(events))
     d_sum, d_stats = accumulate(paths, weights, centroids, args.workers)
     diablo = kind_summary(d_sum, sum(weights), d_stats, large)
     per_event = {}

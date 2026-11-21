@@ -1,4 +1,4 @@
-"""Four figures that answer "is the homeowners premium in the hills reasonable given the fire risk?"
+"""Generate four figures comparing homeowners insurance premiums and FAIR Plan growth against modeled burn probability.
 
     python insurance_figures.py --burn OUT/annual/annual_burn.npz --annual OUT/annual/annual_burn.json \
         --table OUT/annual/insurance_zip_annual_burn.csv --fair fair_plan_zip.csv --zcta ZCTA.shp --out FIGDIR

@@ -31,10 +31,8 @@ Validation (2026-11-17): 48 finished 240-minute fires (24 large Diablo, 14 extre
 the patched build gave bit-identical arrival rasters. An unpatched rebuild with the same toolchain was
 byte-identical to the installed binary.
 
-Tried and rejected: tabulating SQRT and ATAN2 of the cell offset in CALC_WUI_HEATFLUX. With that change 12 of
-the 48 validation fires differed in arrival times (same burned cells); without it all 48 match. The likely
-reason is that removing the calls let the compiler arrange the remaining floating-point arithmetic of the loop
-differently, but this was not investigated. Anything that touches that loop has to be validated the same way.
+Note: CALC_WUI_HEATFLUX is left unmodified because tabulating SQRT/ATAN2 altered floating-point arrival times
+on 12 of the 48 validation fires; any future edits to that loop must pass the same bit-identity check.
 """
 import re
 import sys

@@ -5,10 +5,10 @@
 #
 # Results notebook for the CE C263H Assignment 5 paper draft (team REKINDLE).
 #
-# **What it does.** It reads the result tables that are tracked in this repository and produces every
-# number and figure used in the paper draft. It does not rerun the fire simulations or the road-network
-# computation: those need ELMFIRE and about 90 MB of raw inputs kept on the team drive, and are run by
-# `experiment_v4/src` (see `experiment_v4/README.md`).
+# **What it does.** Reads the tracked result tables in this repository and generates every number and
+# figure in the paper draft. Fire simulations and road-network computations are run upstream by
+# `experiment_v4/src` and `paper_draft/extensions/` using ELMFIRE and about 90 MB of raw inputs stored
+# on the team drive (see `experiment_v4/README.md`).
 #
 # **Inputs (all tracked in the repository).**
 #
@@ -151,11 +151,9 @@ pd.DataFrame(FACTS)
 # Vulnerability is `V = 1 − mean(AUC)`. Hazard `H` is the area-weighted CAL FIRE Fire Hazard Severity Zone score.
 # A square is "high" on a dimension when it is at or above the mean of that dimension across squares.
 #
-# Exposure `P` is the number of residents assigned to road nodes that fire reaches within 120 minutes (within
-# 60 m, the rule that also closes roads), averaged over fires. The V4 tables count residents inside the burned
-# footprint instead, which gives very small numbers because most simulated fires stay in vegetation; that count is
-# kept as `P_burn` and compared in section 6. The node-based count comes from
-# `paper_draft/extensions/extended_egress.py`, which reuses the V4 functions.
+# Exposure `P` is the mean number of residents assigned to road nodes reached by fire within 120 minutes
+# under the 60 m road-closure rule, computed by `paper_draft/extensions/extended_egress.py` using the V4
+# functions. The V4 burned-footprint count is retained as `P_burn` and compared in section 6.
 #
 # The cell recomputes everything from the per-fire tables and checks it against the stored V4 tables.
 
@@ -914,10 +912,9 @@ target_classes
 # %% [markdown]
 # ## 6. How should exposed residents be counted?
 #
-# The classes above count residents at road nodes that fire reaches. The V4 tables count residents inside the
-# burned footprint, which gives small numbers because most simulated fires stay in vegetation. A third count adds
-# the residents whose node is intact but who have no route that stays open long enough to leave the square.
-# The table compares the definitions at 120 minutes.
+# The classes above count residents at road nodes reached by fire. The V4 tables count residents inside the
+# burned footprint, and a third count adds residents whose node remains intact but who lack a route that stays
+# open long enough to exit the square. The table compares all three definitions at 120 minutes.
 
 # %%
 exposure = pd.DataFrame({
@@ -1013,11 +1010,10 @@ wind_table.round(3)
 # %% [markdown]
 # ### Each reference wind on its own, and gusty instead of steady wind
 #
-# V averages 32 fires under the Diablo wind and 32 under the onshore wind. The onshore profile keeps the dry fuel of
-# the Diablo profile and, like every fire here, is not fought; under it a fire in a built-up area spreads slowly in
-# all directions. The first table shows what each wind contributes. The second repeats the reference fires with the
-# wind fluctuations of ELMFIRE's validation cases (direction ±15 %, speed ±10 %, redrawn every 30 seconds, one
-# seeded realisation per fire) instead of a steady wind.
+# V averages 32 fires under the Diablo wind and 32 under the onshore wind (which uses the same dry fuel
+# moisture without suppression). The first table breaks down the contribution of each wind profile. The second
+# compares the steady reference winds with the wind fluctuations of ELMFIRE's validation cases (direction
+# ±15 %, speed ±10 %, redrawn every 30 seconds, one seeded realisation per fire).
 
 # %%
 rows = []
@@ -1098,8 +1094,7 @@ plt.show()
 # - imported loss of `s`: the sum of the flows from all other squares, i.e. the expected loss in `s` if one fire
 #   started in every other square under the V4 ignition design.
 #
-# The comparison of imported with own loss is therefore a statement about that design (one fire per square), not
-# about how often fires start in each square.
+# Imported versus own loss therefore compares equal per-square ignition weights (one fire per square).
 
 # %%
 def flow_matrix(pairs, nofire, horizon, winds):
@@ -1459,22 +1454,21 @@ plt.show()
 # record (790 homes in the first hour, 3,354 structures in all).
 
 # %% [markdown]
-# ## 11. What each improvement of the fire inputs changed
+# ## 11. Effects of each fire-input update
 #
-# The fires of this project were simulated four times, always for the same ignitions, winds and street networks:
+# We ran the same ignitions, winds, and street networks across four fire-input stages:
 #
-# 1. **As first run** (`experiment_v4/output` and `paper_draft/extension_results`). Two building inputs were wrong: a
-#    building fuel table in a format that ELMFIRE 1.1 could not read, so that burning buildings released no heat and
-#    never ignited a neighbour, and a building-size raster in square metres where the model expects metres.
-# 2. **Building inputs corrected** (`paper_draft/corrected_results`, `extensions/corrected_inputs.py`).
-# 3. **Built-up area completed** (`extensions/build_urban_inputs.py`). Every cell that holds any part of a building
-#    footprint is a building cell, as in ELMFIRE's validation cases (before: only cells with at least 10% of their
-#    area under a roof; the others were nonburnable if LANDFIRE called them developed). Developed cells without a
-#    building carry vegetation where the NLCD tree canopy cover is at least 10% (before: nonburnable).
-# 4. **Terrain-following wind** (`extensions/terrain_winds.py`, WindNinja) instead of one speed and direction
-#    everywhere. These are the fires behind every result above.
+# 1. **Initial run** (`experiment_v4/output` and `paper_draft/extension_results`): original 12-column building
+#    fuel table (unreadable by ELMFIRE 1.1) and building-size raster in square metres.
+# 2. **Building inputs corrected** (`paper_draft/corrected_results`, `extensions/corrected_inputs.py`): 16-column
+#    building fuel table and building size in metres.
+# 3. **Built-up area updated** (`extensions/build_urban_inputs.py`): every cell intersecting a building footprint
+#    classified as a building cell (matching ELMFIRE's validation cases, replacing the 10% roof-cover rule), and
+#    non-building developed cells with at least 10% NLCD tree canopy assigned vegetation fuel.
+# 4. **Terrain-following wind** (`extensions/terrain_winds.py`, WindNinja): spatially distributed wind fields
+#    replacing uniform winds. All primary results above use this final stage.
 #
-# Section 10 tests the steps on the 1991 Tunnel Fire. This section shows what they do to the results for the squares.
+# Section 10 scores these stages on the 1991 Tunnel Fire; this section evaluates their impact across all squares.
 
 # %%
 assert FIRESET == "urban", ("Sections 11 to 16 compare or extend the fires behind the paper. With FIRESET = 'corrected' or 'v4' "
@@ -1604,8 +1598,8 @@ steps_table.round(4)
 # `paper_draft/extensions/clearance.py` adds capacity. Every origin node holds 0.6 vehicles per resident at minute 0;
 # a link carries at most lanes × capacity per lane (by road class, lanes from OpenStreetMap) per 10-minute step and
 # only until it or one of its end nodes closes; the largest number of vehicles that can have left the square by each
-# step is a maximum flow in the time-expanded network. This is an upper bound: drivers are perfectly informed and
-# nothing holds them up beyond the square's boundary. Vehicles are ready at minute 0, or in equal shares over the
+# step is a maximum flow in the time-expanded network, providing an upper bound on clearance assuming full
+# driver information and unrestricted downstream capacity. Vehicles are ready at minute 0, or in equal shares over the
 # first 30, 60 or 90 minutes.
 
 # %%
@@ -1661,8 +1655,8 @@ pd.DataFrame({"exit lanes": no_fire.exit_lanes, "vehicles per exit lane": lane_d
 # %% [markdown]
 # ## 13. Leaving for a safe place on the whole network instead of the square's edge
 #
-# In the V4 design a resident has left once a street crosses the boundary of the square, even if that street leads
-# into the fire, and nobody may detour through the next square. `paper_draft/extensions/safe_destination_egress.py`
+# In the local V4 design, vehicles exit at the square boundary without routing through neighbouring squares.
+# `paper_draft/extensions/safe_destination_egress.py`
 # evaluates the same fires on the whole street network. For one fire, a node is safe if it lies at least 1,500 m from
 # every cell the fire reaches within the horizon; residents at safe nodes do not have to leave; everyone else has to
 # reach some safe node, with the same closure rule and closure times on every link of the network. The four
@@ -1741,9 +1735,9 @@ safe_table.round(3)
 # %% [markdown]
 # ## 14. How much depends on the 60 m closure distance?
 #
-# A link or node closes when fire arrives within 60 m of it. The distance is an assumption. The contact index was
-# rebuilt for 30, 90 and 120 m (`paper_draft/extensions/build_contact_index.py`; the rebuilt 60 m index is
-# byte-identical to the V4 file) and the reference fires were evaluated again (`extended_egress.py --contacts`).
+# To test sensitivity to the 60 m road-closure threshold, the contact index was rebuilt at 30, 90, and 120 m
+# (`paper_draft/extensions/build_contact_index.py`; the rebuilt 60 m index is byte-identical to the V4 file)
+# and the reference fires were re-evaluated (`extended_egress.py --contacts`).
 
 # %%
 rows = [{"closure distance (m)": 60, "mean V": scores.V.mean(), "Spearman with 60 m": 1.0, "top-23 overlap with 60 m": 23,

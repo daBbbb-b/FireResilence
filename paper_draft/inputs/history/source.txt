@@ -2,8 +2,8 @@ east_bay_hills_fires.csv: the first 15 rows are transcribed from "Fires in the O
 Emergency Forum, Rev 02/28/05, hosted by Cal OES:
 https://www.caloes.ca.gov/wp-content/uploads/Fire-Rescue/Documents/OES-Fires-in-the-Oakland-Berkeley-Hills-History.pdf
 ("The area's recorded fire history shows 15 major fires since the first fire documented in 1923.")
-Retrieved 2026-11-21. Acres and homes as written there; the 1961 entry is four fires with 400 acres in total.
-That list ends with 1991. The last row adds the only later fire of 100 acres or more inside the 111 study squares in
-the CAL FIRE FRAP perimeters of the domain (paper_draft/inputs/frap/frap_domain_26910.geojson: SIBLEY #2, 1998,
-200 acres; its point of origin and date are in FPA-FOD). The other FRAP fires of the domain lie 5-15 km outside
-the squares. Period used: 1923-2025 (103 years).
+Retrieved 2026-11-21. Acres and homes match the source table; the 1961 entry combines four fires totaling 400 acres.
+That list ends with 1991. The final row adds the only subsequent fire of 100 acres or more inside the 111 study squares
+in the CAL FIRE FRAP perimeters (paper_draft/inputs/frap/frap_domain_26910.geojson: SIBLEY #2, 1998, 200 acres; origin
+and date from FPA-FOD). All other FRAP fires in the domain lie 5-15 km outside the squares. Period covered: 1923-2025
+(103 years).

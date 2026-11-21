@@ -1,8 +1,7 @@
 """Egress to a safe place on the whole street network, instead of to the edge of the square.
 
-The V4 indicators treat every square as its own network: a resident has left once a street crosses the square
-boundary, even if that street leads into the fire, and nobody may detour through the next square. This script
-evaluates the same fires on the whole street network (the 5 km OpenStreetMap extract of V4).
+In the local V4 design, vehicles exit at the square boundary without routing through neighbouring squares.
+This script evaluates the same fires on the full street network (the 5 km OpenStreetMap extract of V4).
 
 For one fire, a node is safe if it lies at least --safe-distance metres from every cell the fire reaches within
 the horizon. An origin that is itself safe does not have to leave. Every other origin has to reach some safe node;

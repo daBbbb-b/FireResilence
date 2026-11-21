@@ -5,8 +5,8 @@
 
 CAL FIRE FRAP perimeters (firep25_1) give only the final burned outline, no time course. Every 30 m cell whose
 centre lies inside a perimeter that touches a study square gets arrival time 0 and all other cells none, so
-regional_egress.py evaluates the network as if the whole mapped area had burned before evacuation starts (an
-upper bound on road loss for that footprint, not a reconstruction of the event). Files are named like ELMFIRE
+regional_egress.py evaluates the network with the full mapped footprint burned at t = 0, providing an end-state
+upper bound on road loss for that perimeter. Files are named like ELMFIRE
 outputs, `FRAP-<NAME>-<YEAR>_r01_diablo_W.npz`; the wind label is a placeholder required by the file pattern.
 """
 import argparse

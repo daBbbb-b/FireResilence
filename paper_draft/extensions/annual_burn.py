@@ -14,11 +14,9 @@ Two kinds of fire weather, each with fires started from the recorded-ignition de
            weights_regional.csv so that they stand for ignitions drawn from the density.
 For each kind, p(cell) is the chance that one such fire reaches the cell and q the chance that it grows to at least
 --large-acres. The record of the hills (east_bay_hills_fires.csv, 1923-2025) gives the yearly number of large fires
-of each kind, n/years; the yearly rate of Diablo fires is r_D = n_D / years / q_D (it absorbs everything the model
-leaves out between an ignition and a large fire: suppression, detection, the share of ignitions that never spread).
-For the onshore fires the rate is the smaller of n_N / years / q_N and the rate that reproduces the homes they
-destroyed in the record (unsuppressed onshore fires run into the city far more than the record shows); the uncapped
-version is written as annual_burn_upper.npz. The annual burn probability is P = r_D p_D + r_N p_N. The Diablo rate
+of each kind, n/years; the yearly rate of Diablo fires is r_D = n_D / years / q_D, scaling simulated ignitions to observed large-fire
+frequency. For onshore fires, the rate is the smaller of n_N / years / q_N and the rate matching historical
+home losses; the uncapped version is written as annual_burn_upper.npz. The annual burn probability is P = r_D p_D + r_N p_N. The Diablo rate
 gives the expected number of buildings burned per year, compared with the homes destroyed in the record (not used
 in the fit).
 Buildings are counted by footprint centroid (Overture, one per building).
@@ -142,9 +140,8 @@ def main():
 
     homes_other = sum(int(h["homes_destroyed"]) + int(h["apartments_destroyed"]) for h in hist if h["wind"] != "Diablo")
     r_d = n_d / years / diablo["q_large"]
-    # Onshore: the model has no suppression, and unsuppressed 4-hour fires under a west wind run into the city far
-    # more often than the record shows (4 homes in 103 years). The rate is the smaller of the one from the large
-    # fires and the one from the homes destroyed; the uncapped rate is reported as an upper bound.
+    # Onshore rate: minimum of the large-fire rate and the historical home-loss rate (4 homes in 103 years);
+    # the uncapped rate is saved separately as an upper bound.
     r_n_large = n_n / years / onshore["q_large"]
     r_n_homes = max(homes_other, 1) / years / onshore["mean_buildings"]
     r_n = min(r_n_large, r_n_homes)

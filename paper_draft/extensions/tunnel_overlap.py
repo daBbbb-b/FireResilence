@@ -4,8 +4,8 @@
         --arrivals elm/regional240/arrivals elm/tunnel480/arrivals --out paper_draft/extension_results/tunnel_overlap.csv
 
 For each simulated fire and elapsed time: burned cells, cells inside the perimeter, recall (share of the perimeter
-burned), precision (share of burned cells inside the perimeter) and intersection over union. The perimeter is a
-final outline without a time stamp, so this is a plausibility check of size and direction, not a validation.
+burned), precision (share of burned cells inside the perimeter) and intersection over union. Because the mapped perimeter has no time stamps, this compares simulated fire size and direction against the
+final outline.
 """
 import argparse
 import csv

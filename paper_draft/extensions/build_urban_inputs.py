@@ -1,9 +1,9 @@
-"""ELMFIRE inputs in which the built-up area is described the way ELMFIRE's validation cases describe it.
+"""Prepare ELMFIRE inputs representing the built-up area consistently with ELMFIRE's validation cases.
 
     python build_urban_inputs.py --source ~/wf/work/common --buildings DIR/building_cells.npz --out WORK/common \
         [--min-footprint-frac 0] [--canopy tree_canopy_2024.tif --canopy-threshold 10] [--winds DIR]
 
-Three things differ from the inputs made by corrected_inputs.py, each of them optional:
+Three optional updates extend the inputs produced by corrected_inputs.py:
 
 1. Building cells. A cell is a building cell if it holds any part of a footprint (--min-footprint-frac 0), as in
    the input archives of ELMFIRE's Tubbs and Camp validation cases, where a third of the building cells have less

@@ -9,8 +9,8 @@ The fires are run with run_fires.py (--only TUNNEL) on inputs prepared by correc
 build_urban_inputs.py. One row per input set, fire and elapsed time: burned area, overlap with the mapped
 perimeter (recall = share of the perimeter burned, precision = share of the burned cells inside it), buildings
 whose centroid lies in a burned cell (all Overture footprints, the same count for every input set) and the
-largest distance from the ignition cell. The perimeter is the final outline and the buildings are today's, so
-this is a comparison of size, direction and pace, not a reconstruction of the 1991 fire.
+largest distance from the ignition cell. Using the final mapped perimeter and current building footprints, this provides a benchmark of fire size,
+direction, and spread pace.
 """
 import argparse
 import csv

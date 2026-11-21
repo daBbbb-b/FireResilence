@@ -1,17 +1,15 @@
 """Corrections to the ELMFIRE building inputs that the team's ELMFIRE line (elm_pilot.py) writes.
 
-Found on 2026-11-19 by comparing elm_pilot.py and its rasters with the ELMFIRE 1.1 source and with the input
-archives of ELMFIRE's own validation cases for the 2017 Tubbs and 2018 Camp fires
-(ELMFIRE_VnV_Suite/cases/Validation/3_FIRES/*.rar, prepared by the authors of the building-spread model):
+Identified on 2026-11-19 against the ELMFIRE 1.1 source and the 2017 Tubbs / 2018 Camp validation archives
+(ELMFIRE_VnV_Suite/cases/Validation/3_FIRES/*.rar):
 
-1. Building fuel table. elm_pilot writes 12 columns per row. ELMFIRE 1.1 reads 16 per record with a list-directed
-   READ (elmfire_init.f90, READ_BUILDING_FUEL_MODEL_TABLE), so the first record runs into the second line, the
-   read fails and the table keeps its initial value of -9999 everywhere. A burning building then releases no heat
-   (HRR_TRANSIENT) and never ignites a neighbour: in every fire simulated before this correction buildings acted
-   as barriers. TABLE below is the table of the validation archives.
-2. Building size. The model takes BLDG_AREA as the average building plan dimension in metres (Hamada's a,
-   elmfire_spread_rate.f90, ELLIPSE_UCB). The validation rasters hold the square root of the mean footprint area
-   (median 15 m). The team's baa.tif holds the mean footprint area in m2 (median 220).
+1. Building fuel table: elm_pilot wrote 12 columns per row where ELMFIRE 1.1 reads 16 via list-directed READ
+   (elmfire_init.f90, READ_BUILDING_FUEL_MODEL_TABLE), causing the read to fail and leaving the table at -9999
+   (no heat release via HRR_TRANSIENT and no building-to-building spread). TABLE below supplies the 16-column
+   validation table.
+2. Building size: ELMFIRE expects BLDG_AREA as the average building plan dimension in metres (Hamada's a,
+   elmfire_spread_rate.f90, ELLIPSE_UCB; validation raster median 15 m), whereas baa.tif stored mean footprint
+   area in m2 (median 220).
 
     python corrected_inputs.py --source ~/wf/work/common --out WORK/common
 

@@ -12,9 +12,8 @@ square's street network per time step) and solves a maximum flow:
 - vehicles may wait at a node from one step to the next as long as the node is open;
 - vehicles that reach an exit of the square have left.
 
-The maximum flow is the largest number of vehicles that can leave by the horizon if drivers were perfectly informed
-and coordinated, so it is an upper bound on clearance (no background traffic, no delay in leaving, nothing beyond
-the exits). Travel time inside the square (a few minutes) is neglected against the 10-minute step.
+The maximum flow gives an upper bound on clearance assuming full driver information and unrestricted downstream
+capacity. Intra-square travel time is small relative to the 10-minute step and is omitted.
 
 Lanes per direction come from the OpenStreetMap `lanes` tag (two-way streets: half the tagged lanes, at least one);
 where the tag is missing, the median of the tagged links of the same road class is used. Capacity per lane by road

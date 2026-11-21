@@ -1,8 +1,7 @@
 fair_plan_zip.csv
 fair_2022: residential dwelling units insured by the California FAIR Plan in 2022, California Department of
   Insurance, "Number of Residential Dwelling Units Insured in 2022 FAIR Plan vs Voluntary" (PDF).
-fair_2026: FAIR Plan policies by ZIP as shown on https://cainsurancetracker.com/county/alameda (third-party site;
-  it states the FAIR Plan figures are as of June 30, 2026). Retrieved 2026-11-21. No download is offered there;
-  the values were read from the page.
-The two years count slightly different things (dwelling units vs policies), so the ratio is approximate.
-Only the 16 ZIP codes of the study area listed on that page are included.
+fair_2026: FAIR Plan policies by ZIP from https://cainsurancetracker.com/county/alameda (third-party site reporting
+  FAIR Plan figures as of June 30, 2026). Retrieved 2026-11-21; values were transcribed directly from the page.
+Because the two series count slightly different units (dwelling units vs policies), the ratio is approximate.
+Includes the 16 study-area ZIP codes listed on that page.

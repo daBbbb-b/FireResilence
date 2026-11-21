@@ -30,8 +30,8 @@
   "2021": 2,
   "2024": 3
  },
- "with_time": 153,
- "in_diablo_hour": 0,
+ "with_time": 131,
+ "in_diablo_hour": 1,
  "on_diablo_day": 4,
  "size_acres_quantiles": {
   "0.5": 0.1,

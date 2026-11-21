@@ -32,6 +32,11 @@ def load(path):
     out = pd.DataFrame({"time": pd.to_datetime(d.DATE), "dir": pd.to_numeric(w[0], errors="coerce"),
                         "mph": pd.to_numeric(w[3], errors="coerce") / 10 * MPS_TO_MPH,
                         "T": pd.to_numeric(t[0], errors="coerce") / 10, "Td": pd.to_numeric(td[0], errors="coerce") / 10})
+    bad = ["3", "7"]                    # ISD quality codes "erroneous"; "suspect" (2, 6) is kept
+    out.loc[w[1].str.strip().isin(bad).to_numpy(), "dir"] = np.nan
+    out.loc[w[4].str.strip().isin(bad).to_numpy(), "mph"] = np.nan
+    out.loc[t[1].str.strip().isin(bad).to_numpy(), "T"] = np.nan
+    out.loc[td[1].str.strip().isin(bad).to_numpy(), "Td"] = np.nan
     out.loc[(out.dir == 999) | (out.mph == 0), "dir"] = np.nan
     out.loc[out.mph > 200, "mph"] = np.nan
     out.loc[out["T"] > 90, "T"] = np.nan

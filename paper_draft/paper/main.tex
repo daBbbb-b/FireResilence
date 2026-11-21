@@ -34,11 +34,12 @@ and exposed residents $P$. The three dimensions diverge: $H$ and $V$ correlate o
 squares accounting for \fact[pct]{top23_share_of_total_vulnerability}\% of total loss, and the ranking is stable at 64
 fire samples per square. Extending fires to four hours or raising the Diablo wind to 45\,mph increases $V$ while
 reordering squares only moderately (Spearman \fact[two]{horizon240_spearman_with_v_at_120} and
-\fact[two]{wind45_h240_spearman_25_vs_45_mph}). One fire in every other square costs a square
-\fact[pct]{spill_imported_to_own_ratio}\% as much egress as a fire of its own, whereas city-wide random
+\fact[two]{wind45_h240_spearman_25_vs_45_mph}). Counting one fire in each of the other squares, the fires of
+neighbouring squares together cost a square \fact[pct]{spill_imported_to_own_ratio}\% as much egress as one fire of
+its own, whereas city-wide random
 ignitions produce a distinct ranking (Spearman \fact[two]{regional_spearman_with_V} with $V$). Routing evacuees to
 safe destinations on the full street network rather than to square boundaries shifts the ranking moderately
-(\fact[two]{safe1500_spearman_with_v}). Across 22 target squares, keeping ten road corridors open removes
+(\fact[two]{safe1500_spearman_with_v}). Across 22 target squares, keeping up to ten road corridors per square open removes
 \fact[pct]{mitigation_v4_A-arc_share_of_V_removed_22}\% of $V$ and restores a safe route to
 \fact[pct]{mitigation_v4_A-arc_share_of_residents_22}\% of affected residents; clearing fuel within 60\,m of the same
 corridors removes \fact[pct]{mitigation_v4_B60_share_of_V_removed_22}\% of $V$ and restores a route to
@@ -150,7 +151,10 @@ mass-conserving solver \cite{forthofer2014} distributes the domain-average wind 
 32 burnable cells, available ignitions are reused to reach 64 fire samples per square; Section~3.3 tests the effect of
 this reuse. All simulations model unsuppressed fires conditional on ignition.
 
-\paragraph{Road closure.} A link or node closes when fire arrives within 60\,m of it. We evaluate the network at 0, 10,
+\paragraph{Road closure.} A link or node closes when fire arrives within 60\,m of it. An exit link, the part of a road
+between the last node inside a square and the square boundary, closes with the whole road it was cut from, so fire
+just beyond the boundary can close an exit (Section~\ref{sec:closure} tests closing it on its own geometry). We
+evaluate the network at 0, 10,
 \dots, 120 minutes, producing \fact[int]{snapshot_rows} square--fire--time observations.
 
 \paragraph{Egress indicators.} Let $I$ denote the origin nodes of a square, $B$ the origin--exit pairs connected
@@ -180,8 +184,10 @@ undefined Efficiency (no demand on connected origin--exit pairs) and is left unc
 \paragraph{Stability, clustering, and interventions.} We test rank stability by resampling ignition pairs (both winds
 together) with replacement 2{,}000 times within each square. We test for natural groupings using PCA and K-means on
 standardised indicators, evaluated by the silhouette score \cite{rousseeuw1987}. The intervention experiment selects 22
-target squares---the 12 with the highest loss and the 12 with the most affected residents (2 in both)---chooses 10 road
-corridors per square on ignitions 1--16, and evaluates outcomes on held-out ignitions 17--32. Target squares and
+target squares---the 12 with the highest loss and the 12 with the most affected residents (2 in both)---chooses up to
+10 road corridors per square on ignitions 1--16 (\fact{mitigation_corridors_total} in all; \fact{mitigation_squares_with_10_corridors}
+squares reach 10, three with sparse networks have \fact{mitigation_corridors_min} to 8), and evaluates outcomes on
+held-out ignitions 17--32. Target squares and
 corridors were selected on the initial fire set and held fixed across input updates.
 
 \paragraph{Additional fire scenarios.} (a) \emph{Longer horizons and stronger or gusty winds.} We extend simulations to
@@ -242,8 +248,9 @@ built-up-area rules of the second update on the 2017 Tubbs Fire. All other resul
 time-expanded maximum-flow model. Each origin generates 0.6 vehicles per resident, and each link carries its
 OpenStreetMap lane count times 300--1{,}900 vehicles per hour per lane by road class. We compute the maximum vehicles
 able to exit a square by each 10-minute step before fire closes their routes, with departures ready at minute 0 or
-spread uniformly over 30--90 minutes. This maximum flow provides an upper bound on clearance assuming full driver
-information and unrestricted downstream capacity.
+spread uniformly over 30--90 minutes. The model assumes full driver information and unrestricted downstream capacity.
+A link that closes inside a step loses that whole step's capacity, so the result depends on the step length and is
+not a strict upper bound on clearance. With fire, we report the reduction against the same square without fire.
 
 \section{Results}
 
@@ -288,7 +295,8 @@ of variance, showing that $V$ acts as a single composite factor.
 Fig.~\ref{fig:dimensions}c displays the eight classes: \fact{class_HHH_squares} squares score high on all three
 dimensions and \fact{class_LLL_squares} score low on all three. Because all three distributions are right-skewed, class
 membership depends on the threshold: using medians instead of means keeps \fact[pct]{class_agreement_mean_vs_median}\%
-of squares in the same class, and top-quarter cutoffs keep \fact[pct]{class_agreement_mean_vs_top_quarter}\%. No square
+of squares in the same class (for hazard, any nonzero score counts as high, since \fact{H_zero_squares} of 111 squares
+have none), and top-quarter cutoffs keep \fact[pct]{class_agreement_mean_vs_top_quarter}\%. No square
 is high on all three dimensions under every rule, so the classes describe relative position rather than fixed
 categories.
 
@@ -310,7 +318,8 @@ ranking stabilizes (Fig.~\ref{fig:stability}). The 10th percentile of resampled 
 \fact[two]{stability64_spearman_p10_min} and \fact[two]{stability64_spearman_p10_max} across all eight ranked
 quantities, exceeding the 0.90 benchmark. Membership in the top 23 squares is less stable, with 10th-percentile
 Jaccard overlaps of \fact[two]{stability64_V_jaccard_p10} for vulnerability, \fact[two]{stability64_P_jaccard_p10} for
-exposure, and \fact[two]{stability64_Q_jaccard_p10} for the composite score (benchmark 0.75); squares retain their
+exposure, and \fact[two]{stability64_Q_jaccard_p10} for the composite score (benchmark 0.75), while the top list of
+Efficiency alone falls below it (\fact[two]{stability64_efficiency_jaccard_p10}); squares retain their
 class in \fact[pct]{stability64_class_agreement_p10}\% of resamples at the 10th percentile. Restricting resampling to
 distinct ignitions---a stricter test for the \fact{squares_with_reused_ignitions} squares with fewer than 32 ignition
 cells---changes results only slightly (Spearman \fact[two]{distinct_spearman_p10_min} to
@@ -348,7 +357,7 @@ by cluster for $K=2$ and $K=3$.}
 
 \subsection{Fuel clearing restores far more residents than road protection}
 
-Across the 22 target squares, keeping ten corridors and their end junctions open (an idealised ``protected
+Across the 22 target squares, keeping the chosen corridors and their end junctions open (an idealised ``protected
 corridor'') removes \fact[pct]{mitigation_v4_A_share_of_V_removed_22}\% of $V$ on held-out fires (95\% interval
 \fact{mitigation_v4_A_share_of_V_ci_22}\%, Fig.~\ref{fig:mitigation}a). Most of this gain is not a network effect:
 protecting road segments alone while allowing junctions to burn reduces the gain to
@@ -550,8 +559,9 @@ describe crown fire in eucalyptus and pine and rapid spotting ahead of the front
 fuels; by contrast, the model omits tree canopy on building cells, uses 2024 fuels, ignites a single 30\,m cell under
 steady wind, and gives the lee-slope ignition site, where a Diablo wind blows hardest, a reduced wind speed
 (\fact[int]{inputs_wind_diablo_tunnel_ignition} versus 25\,mph). First-hour road closures---when the 1991 fire overran
-evacuees in Hiller Highlands \cite{usfa1992}---therefore occur later in the simulation, making reported losses lower
-bounds for a Tunnel-like fire.
+evacuees in Hiller Highlands \cite{usfa1992}---likely occur later in the simulation, so early egress loss in a
+Tunnel-like fire is probably underestimated. Because the mapped perimeter has no time stamps and the modelled fire
+also burns outside it, we cannot establish the direction of the bias in the full two-hour loss.
 
 \begin{figure*}[t]
 \centering
@@ -651,11 +661,11 @@ Canopy rule & \fact[two]{tubbs_canopy_jaccard} & \fact[two]{tubbs_canopy_precisi
 Squares have a median of \fact[int]{clearance_exit_lanes_median} exit lanes and
 \fact[int]{clearance_vehicles_per_exit_lane_median} vehicles per exit lane. Without fire, 95\% of vehicles can exit
 within 20 minutes in \fact{clearance_squares_95pct_within_20min} of the 111 squares, and within
-\fact[int]{clearance_slowest_square_minutes} minutes in the slowest square. With fire,
-\fact[pctone]{clearance_fire_shortfall_share}\% of vehicles on average
-(\fact[pctone]{clearance_fire_shortfall_largest_square_share}\% in the worst square) cannot exit within 120 minutes
-under simultaneous departure, rising to \fact[pctone]{clearance_departure90_shortfall_share}\% when departures spread
-over 90 minutes. At the 1.5\,km scale, departure timing matters more than lane capacity because most square exits are
+\fact[int]{clearance_slowest_square_minutes} minutes in the slowest square. Fire reduces the number of vehicles out
+within 120 minutes by \fact[pctone]{clearance_fire_shortfall_share}\% of all vehicles on average
+(\fact[pctone]{clearance_fire_shortfall_largest_square_share}\% in the worst square) under simultaneous departure, and
+by \fact[pctone]{clearance_departure90_shortfall_share}\% when departures spread over 90 minutes. These figures use
+10-minute steps; in a check of three heavily affected fires, shorter steps let more vehicles out in one of them. At the 1.5\,km scale, departure timing matters more than lane capacity because most square exits are
 local streets feeding into adjacent squares; the bottlenecks documented in Berkeley evacuation studies
 \cite{berkeley2025,zhao2021} form further downstream on the arterials leaving the hills.
 
@@ -676,14 +686,18 @@ their high $V$ to boundary exits and origin--exit pair weighting. Both the inver
 (Spearman $\fact[two]{safe_spearman_V_origin_nodes}$) and the moderate correlation with hazard
 (\fact[two]{safe_spearman_H_V}) persist.
 
-\subsection{Closure distance scales loss levels without changing rankings}
+\subsection{Closure distance scales loss levels without changing rankings}\label{sec:closure}
 
 To test sensitivity to the 60\,m closure distance, we re-evaluated the reference fires at 30, 90, and 120\,m
 (Table~\ref{tab:closure}). Mean $V$ and reached residents increase monotonically with distance, growing by factors of
 \fact[one]{closure_mean_V_ratio_120_to_30} and \fact[one]{closure_residents_ratio_120_to_30} between 30 and 120\,m. The
 ranking of squares remains virtually unchanged, with Spearman correlations of \fact[two]{closure120_spearman_with_60_m}
 to \fact[two]{closure90_spearman_with_60_m} against the 60\,m baseline and at least
-\fact{closure120_top_23_overlap_with_60_m} of the top 23 squares shared.
+\fact{closure120_top_23_overlap_with_60_m} of the top 23 squares shared. Closing each exit link on its own geometry
+instead of with the whole road it was cut from lowers $V$ in \fact{prefix_squares_v_lower} squares and mean $V$ from
+\fact[three]{safe_mean_V_local} to \fact[three]{prefix_mean_v}; the ranking holds (Spearman
+\fact[three]{prefix_spearman_with_v}, \fact{prefix_top23_overlap} of the top 23 shared) and
+\fact{prefix_squares_changing_class} squares change class.
 
 \begin{table}[h]
 \centering\small
@@ -730,7 +744,7 @@ protecting road segments alone, which helps the network indicators a little and 
 free-flow egress loss, not an evacuation time, congestion metric, casualty estimate, or annual risk. Because every
 square is ignited by design and fires are unsuppressed, results are conditional on ignition rather than probabilistic.
 Compared against the 1991 Tunnel Fire, the final inputs reach a plausible eight-hour extent but spread several times too
-slowly in the first hour, making simulated road-closure times optimistic; building cells lack tree canopy, winds are
+slowly in the first hour, so early road closures are likely simulated too late; building cells lack tree canopy, winds are
 constant in time, and fuels reflect 2024 conditions. Under the 45\,mph Diablo wind, WindNinja assigns
 \fact[int]{inputs_wind_diablo_extreme_p95}\,mph or higher to 5\% of land cells and up to
 \fact[int]{inputs_wind_diablo_extreme_max}\,mph on ridges; above a 20\,ft wind of 35\,mph, ELMFIRE's building module

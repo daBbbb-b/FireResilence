@@ -10,83 +10,85 @@
   "homes_per_year": [
    38.79611650485437,
    43.22330097087379
-  ]
+  ],
+  "buildings_destroyed": 4003,
+  "buildings_per_year": 38.86407766990291
  },
  "diablo": {
-  "q_large": 0.8397075382534688,
-  "mean_buildings": 1190.077189795182,
-  "mean_cells": 4077.6831941850205,
+  "q_large": 0.8397075382534687,
+  "mean_buildings": 1190.0771897951818,
+  "mean_cells": 4077.6831941850196,
   "fires": 16384
  },
  "onshore": {
   "q_large": 0.7031209158101197,
-  "mean_buildings": 109.58030645549893,
+  "mean_buildings": 109.58030645549896,
   "mean_cells": 2848.1751023086126,
   "fires": 4096
  },
  "per_event": {
   "E1976112705": {
    "fires": 2048,
-   "q_large": 0.8391406756213415,
-   "mean_cells": 4426.883314261444,
-   "mean_buildings": 1111.5217298695381
+   "q_large": 0.8474756021900682,
+   "mean_cells": 3745.2588126014157,
+   "mean_buildings": 1549.7013387748157
   },
   "E1987121222": {
    "fires": 2048,
-   "q_large": 0.8475445418663661,
-   "mean_cells": 4088.785027348167,
-   "mean_buildings": 1323.6653353778001
+   "q_large": 0.8685415743006261,
+   "mean_cells": 6241.265305301979,
+   "mean_buildings": 1705.4500933465913
   },
   "E1978120619": {
    "fires": 2048,
-   "q_large": 0.840411915998231,
-   "mean_cells": 4286.833525849162,
-   "mean_buildings": 1312.0433755388465
+   "q_large": 0.8586006161729435,
+   "mean_cells": 4738.968250672649,
+   "mean_buildings": 1206.7983483798978
   },
   "E1991102019": {
    "fires": 2048,
-   "q_large": 0.8591082795246701,
-   "mean_cells": 4308.435132874464,
-   "mean_buildings": 1288.5911889003057
+   "q_large": 0.8470751741860171,
+   "mean_cells": 4580.985421604211,
+   "mean_buildings": 1228.4326693862306
   },
   "E2004112100": {
    "fires": 2048,
-   "q_large": 0.837373127560335,
-   "mean_cells": 3451.3512974606024,
-   "mean_buildings": 1054.3805105475049
+   "q_large": 0.8327554800132846,
+   "mean_cells": 3569.8438187968454,
+   "mean_buildings": 1423.0778793693062
   },
   "E1991103019": {
    "fires": 2048,
-   "q_large": 0.8245465131920152,
-   "mean_cells": 3451.205889765283,
-   "mean_buildings": 860.2029866346687
+   "q_large": 0.8300756313231406,
+   "mean_cells": 3798.3340114998514,
+   "mean_buildings": 817.5303719267338
   },
   "E1975111819": {
    "fires": 2048,
-   "q_large": 0.8197373692999999,
-   "mean_cells": 3791.361545502861,
-   "mean_buildings": 1173.6072298819724
+   "q_large": 0.8211625544650785,
+   "mean_cells": 3090.3888871663708,
+   "mean_buildings": 922.9342472884726
   },
   "E1982100920": {
    "fires": 2048,
-   "q_large": 0.847419998703644,
-   "mean_cells": 4903.514167440857,
-   "mean_buildings": 1395.812769702145
+   "q_large": 0.811973673376591,
+   "mean_cells": 2856.4210458368357,
+   "mean_buildings": 666.692569889407
   }
  },
  "rate_per_year": {
   "diablo_fires": 0.08093432767067689,
-  "onshore_fires": 0.0003543971787675346,
+  "onshore_fires": 0.00035439717876753447,
   "onshore_fires_from_large_fires": 0.08284837767533756,
-  "onshore_fires_from_homes": 0.0003543971787675346,
+  "onshore_fires_from_homes": 0.00035439717876753447,
   "diablo_fires_90ci": [
-   0.03798497381563141,
-   0.15201910724819861
+   0.037984973815631415,
+   0.15201910724819864
   ]
  },
- "predicted_buildings_burned_per_year": 96.3569321837379,
- "predicted_buildings_burned_per_year_diablo": 96.31809723228159,
- "predicted_buildings_burned_per_year_onshore_uncapped": 9.078550615004406,
+ "predicted_buildings_burned_per_year": 96.35693218373788,
+ "predicted_buildings_burned_per_year_diablo": 96.31809723228157,
+ "predicted_buildings_burned_per_year_onshore_uncapped": 9.078550615004408,
  "annual_prob_building_cells": {
   "mean": 0.00022110437566880137,
   "p50_p90_p99_max": [

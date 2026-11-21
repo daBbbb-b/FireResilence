@@ -12,8 +12,10 @@ square's street network per time step) and solves a maximum flow:
 - vehicles may wait at a node from one step to the next as long as the node is open;
 - vehicles that reach an exit of the square have left.
 
-The maximum flow gives an upper bound on clearance assuming full driver information and unrestricted downstream
-capacity. Intra-square travel time is small relative to the 10-minute step and is omitted.
+The maximum flow assumes full driver information and unrestricted downstream capacity. Intra-square travel time is
+small relative to the 10-minute step and is omitted. A link that closes inside a step loses that step's whole
+capacity, so the result depends on the step length and is not a strict upper bound (review of 2026-11-21: with
+5-minute steps one of three re-examined fires lets 79 more vehicles out).
 
 Lanes per direction come from the OpenStreetMap `lanes` tag (two-way streets: half the tagged lanes, at least one);
 where the tag is missing, the median of the tagged links of the same road class is used. Capacity per lane by road

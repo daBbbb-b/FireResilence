@@ -114,14 +114,20 @@ def main():
 
     koak = pd.read_csv(args.koak, usecols=["time_utc", "diablo"], parse_dates=["time_utc"]).set_index("time_utc").diablo
     inside = fires[fires.in_domain].copy()
-    t = inside.DISCOVERY_TIME.fillna("").astype(str).str.zfill(4)
-    local = pd.to_datetime(inside.DISCOVERY_DATE.str[:10]) + pd.to_timedelta(
-        pd.to_numeric(t.str[:2], errors="coerce").fillna(12), unit="h")
+    raw = inside.DISCOVERY_TIME.astype("string").str.strip().str.replace(r"\.0$", "", regex=True)
+    valid = raw.str.fullmatch(r"\d{1,4}").fillna(False)
+    t = raw.where(valid).str.zfill(4)
+    hh, mm = pd.to_numeric(t.str[:2], errors="coerce"), pd.to_numeric(t.str[2:], errors="coerce")
+    valid &= (hh < 24) & (mm < 60)
+    local = pd.to_datetime(inside.DISCOVERY_DATE.str[:10]) + pd.to_timedelta(hh.where(valid), unit="h") \
+        + pd.to_timedelta(mm.where(valid), unit="min")                      # missing time stays NaT
     inside["time_utc"] = local.dt.tz_localize("America/Los_Angeles", ambiguous="NaT", nonexistent="NaT") \
         .dt.tz_convert("UTC").dt.tz_localize(None).dt.round("h")
-    inside["has_time"] = t.str.match(r"^\d{4}$")
+    inside["has_time"] = valid.astype(bool)
     inside["diablo_hour"] = inside.time_utc.map(koak).fillna(False).astype(bool)
-    inside["diablo_day"] = inside.time_utc.dt.floor("D").map(koak.groupby(koak.index.floor("D")).any()).fillna(False).astype(bool)
+    noon = (pd.to_datetime(inside.DISCOVERY_DATE.str[:10]) + pd.Timedelta(hours=12)).dt.tz_localize(
+        "America/Los_Angeles").dt.tz_convert("UTC").dt.tz_localize(None)             # day of a fire without a time
+    inside["diablo_day"] = inside.time_utc.fillna(noon).dt.floor("D").map(koak.groupby(koak.index.floor("D")).any()).fillna(False).astype(bool)
     inside.drop(columns=["row", "col"]).to_csv(args.out / "ignitions_in_domain.csv", index=False)
     per_year = inside.groupby("FIRE_YEAR").size()
     summary = {"points_in_grid": int(len(fires)), "points_in_domain": int(len(inside)),

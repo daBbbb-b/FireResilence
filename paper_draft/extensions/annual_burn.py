@@ -17,8 +17,8 @@ For each kind, p(cell) is the chance that one such fire reaches the cell and q t
 of each kind, n/years; the yearly rate of Diablo fires is r_D = n_D / years / q_D, scaling simulated ignitions to observed large-fire
 frequency. For onshore fires, the rate is the smaller of n_N / years / q_N and the rate matching historical
 home losses; the uncapped version is written as annual_burn_upper.npz. The annual burn probability is P = r_D p_D + r_N p_N. The Diablo rate
-gives the expected number of buildings burned per year, compared with the homes destroyed in the record (not used
-in the fit).
+gives the expected number of buildings burned per year, compared with the buildings destroyed in the record (not used
+in the fit): single-family homes plus the buildings that held destroyed apartments (1991: 456 units in 7 buildings).
 Buildings are counted by footprint centroid (Overture, one per building).
 """
 import argparse
@@ -54,7 +54,8 @@ def accumulate(paths, weights, centroids, workers):
         parts = list(ex.map(load_fires, *zip(*chunks), [centroids] * workers))
     total = sum(p[0] for p in parts if p[0] is not None)
     stats = np.array([s for p in parts for s in p[1]], dtype=np.float64)
-    return total, stats
+    order = np.concatenate([np.arange(len(paths))[i::workers] for i in range(workers)])
+    return total, stats[np.argsort(order)]          # back to the order of paths
 
 
 def kind_summary(prob_sum, weight_sum, stats, large_cells):
@@ -133,12 +134,13 @@ def main():
     n_n = len(big) - n_d
     homes = sum(int(h["homes_destroyed"]) + int(h["apartments_destroyed"]) for h in hist)
     homes_single = sum(int(h["homes_destroyed"]) for h in hist)
+    buildings = sum(int(h["homes_destroyed"]) + int(h["apartment_buildings_destroyed"]) for h in hist)  # unit of the model
 
     def poisson_ci(n, level=0.9):
         a = 1 - level
         return (chi2.ppf(a / 2, 2 * n) / 2 if n else 0.0, chi2.ppf(1 - a / 2, 2 * n + 2) / 2)
 
-    homes_other = sum(int(h["homes_destroyed"]) + int(h["apartments_destroyed"]) for h in hist if h["wind"] != "Diablo")
+    homes_other = sum(int(h["homes_destroyed"]) + int(h["apartment_buildings_destroyed"]) for h in hist if h["wind"] != "Diablo")
     r_d = n_d / years / diablo["q_large"]
     # Onshore rate: minimum of the large-fire rate and the historical home-loss rate (4 homes in 103 years);
     # the uncapped rate is saved separately as an upper bound.
@@ -153,7 +155,8 @@ def main():
         "years": years, "large_acres": args.large_acres,
         "history": {"large_diablo": n_d, "large_other": n_n, "homes_and_apartments_destroyed": homes,
                     "single_family_homes_destroyed": homes_single, "homes_destroyed_other_winds": homes_other,
-                    "homes_per_year": [homes_single / years, homes / years]},
+                    "homes_per_year": [homes_single / years, homes / years],
+                    "buildings_destroyed": buildings, "buildings_per_year": buildings / years},
         "diablo": {k: v for k, v in diablo.items() if k != "p"}, "onshore": {k: v for k, v in onshore.items() if k != "p"},
         "per_event": per_event,
         "rate_per_year": {"diablo_fires": r_d, "onshore_fires": r_n, "onshore_fires_from_large_fires": r_n_large,

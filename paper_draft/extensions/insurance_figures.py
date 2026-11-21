@@ -8,7 +8,7 @@ fig2_risk_vs_fair   ZIP maps side by side: modeled yearly burn chance, growth of
 fig3_premium_vs_eal per ZIP: average premium against the expected yearly wildfire loss of an average policy
 fig4_hills_flats    hill ZIPs against flatland ZIPs on four measures
 The modeled loss is shown as a range: the model as run (upper), and scaled so that the predicted buildings burned
-per year match the homes destroyed in the 1923-2025 record (lower). Numbers used in the titles are written to
+per year match the buildings destroyed in the 1923-2025 record (lower; 1991 apartments counted as their 7 buildings). Numbers used in the titles are written to
 figure_numbers.json.
 """
 import argparse
@@ -132,9 +132,9 @@ def fig2(table, zones, bounds, out, numbers):
     rho = spearmanr(both["p_annual"], both["fair_growth"]).statistic
     numbers["fig2_spearman_risk_vs_fair_growth"] = float(rho)
     numbers["fig2_zips"] = int(len(both))
-    title(fig, "Homes have moved to the FAIR Plan mostly where the model puts the risk",
+    title(fig, "FAIR Plan policies grew most in the hills, but not only there",
           f"Left: modeled yearly burn chance of the buildings in each ZIP code. Right: California FAIR Plan policies in\n"
-          f"June 2026 divided by FAIR Plan dwellings in 2022 (insurer of last resort). Rank correlation over the "
+          f"June 2026 divided by FAIR Plan policies in September 2022 (insurer of last resort). Rank correlation over the "
           f"{len(both)} ZIP codes\nwith both figures: {rho:.2f}.")
     fig.savefig(out / "fig2_risk_vs_fair.png", dpi=200)
     plt.close(fig)
@@ -148,7 +148,7 @@ def fig3(table, scale, out, numbers):
     ax.barh(y, t["premium"], height=0.72, color=NODATA, label="average premium (all perils, costs and profit)")
     ax.barh(y, t["wildfire_eal"], height=0.72, color=ORANGES[1], label="expected wildfire loss, model as run")
     ax.barh(y, t["wildfire_eal"] * scale, height=0.72, color=ORANGE,
-            label="expected wildfire loss, matched to homes destroyed 1923-2025")
+            label="expected wildfire loss, matched to buildings destroyed 1923-2025")
     for i, r in t.iterrows():
         lo, hi = r.wildfire_eal_share_of_premium * scale, r.wildfire_eal_share_of_premium
         text = f"${r.premium:,.0f}   wildfire {lo:.0%}-{hi:.0%}" if hi >= 0.05 else f"${r.premium:,.0f}   wildfire <{max(hi, 0.01):.0%}"
@@ -166,7 +166,9 @@ def fig3(table, scale, out, numbers):
     top = t.iloc[::-1].head(2)
     numbers["fig3_top"] = {r.zip: {"premium": r.premium, "eal_model": r.wildfire_eal, "eal_matched": r.wildfire_eal * scale}
                            for r in top.itertuples()}
-    title(fig, "In Claremont and Montclair, wildfire alone takes a third or more of the premium",
+    lo, hi = (top.wildfire_eal_share_of_premium * scale).min(), top.wildfire_eal_share_of_premium.max()
+    numbers["fig3_top_share_range"] = [float(lo), float(hi)]
+    title(fig, f"In {' and '.join(NAMES[z] for z in top['zip'])}, wildfire alone takes {lo:.0%} to {hi:.0%} of the premium",
           "Expected yearly wildfire loss of an average policy = modeled yearly burn chance x average dwelling coverage\n"
           "(a burned house is a total loss; contents and living expenses not counted). Premium and coverage: CA Dept. of\n"
           "Insurance SB 824 data by ZIP code. Hill ZIP codes in bold.")
@@ -213,7 +215,7 @@ def fig4(table, scale, out, numbers):
     title(fig, f"Hills: {ratio:.0f}x the modeled wildfire risk, yet no more per dollar of coverage",
           f"Averages weighted by homeowners policies. Hills: {', '.join(g['Hills']['zips'])}. Flats: the other "
           f"{len(g['Flats']['zips'])} ZIP codes\nof the study area. Bars of the second panel show the model as run; "
-          f"matched to the homes destroyed in 1923-2025 the share is {scale:.2f} times that.")
+          f"matched to the buildings destroyed in 1923-2025 the share is {scale:.2f} times that.")
     fig.savefig(out / "fig4_hills_flats.png", dpi=200)
     plt.close(fig)
 
@@ -230,7 +232,7 @@ def main():
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     annual = json.loads(args.annual.read_text())
-    scale = annual["history"]["homes_per_year"][1] / annual["predicted_buildings_burned_per_year"]
+    scale = annual["history"]["buildings_per_year"] / annual["predicted_buildings_burned_per_year"]
     table = pd.read_csv(args.table, dtype={"zip": str})
     table = table[(table.share_in_squares >= args.min_share) & (table.policies >= 100)]
     fair = pd.read_csv(args.fair, dtype={"zip": str})
@@ -241,7 +243,7 @@ def main():
     x0, y0, x1, y1 = zones.total_bounds
     pad = 300
     bounds = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
-    numbers = {"scale_to_homes_record": scale}
+    numbers = {"scale_to_buildings_record": scale}
     fig1(args.burn, zones, bounds, args.out, numbers)
     fig2(table, zones, bounds, args.out, numbers)
     fig3(table, scale, args.out, numbers)

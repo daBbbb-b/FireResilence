@@ -7,3 +7,6 @@ That list ends with 1991. The final row adds the only subsequent fire of 100 acr
 in the CAL FIRE FRAP perimeters (paper_draft/inputs/frap/frap_domain_26910.geojson: SIBLEY #2, 1998, 200 acres; origin
 and date from FPA-FOD). All other FRAP fires in the domain lie 5-15 km outside the squares. Period covered: 1923-2025
 (103 years).
+apartment_buildings_destroyed: buildings that held the destroyed apartments. 1991: the Parkwood Apartments, "a complex of
+seven buildings, containing 456 apartments" (USFA-TR-060, J. G. Routley, 1992). The model counts buildings
+(footprints), so annual_burn.py compares it with homes_destroyed + apartment_buildings_destroyed.

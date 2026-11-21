@@ -63,9 +63,10 @@ EXT_V4 = DRAFT / "extension_results"
 EXT_CORRECTED = DRAFT / "corrected_results"
 EXT_URBAN = DRAFT / "urban_results"
 EXT = {"urban": EXT_URBAN, "corrected": EXT_CORRECTED, "v4": EXT_V4}[FIRESET]
+EXTNAME = EXT.relative_to(DRAFT).as_posix()            # for the source column of the facts
 SNAPSHOTS = RES if FIRESET == "v4" else EXT / "snapshots"
-FIGDIR = ROOT / "paper_figures"
-FIGDIR.mkdir(exist_ok=True)
+FIGDIR = ROOT / "paper_figures" if FIRESET == "urban" else ROOT / "paper_figures" / f"fireset_{FIRESET}"
+FIGDIR.mkdir(parents=True, exist_ok=True)       # other fire sets never overwrite the paper's figures
 
 METRICS = ["safety", "connectivity", "reliability", "efficiency"]
 MINUTES = np.arange(0, 121, 10)
@@ -204,7 +205,8 @@ if FIRESET == "v4":
 scores["class_label_v4"] = (high.H.map({True: "H", False: "L"}) + v4_high_P.map({True: "H", False: "L"})
                             + high.V.map({True: "H", False: "L"})).where(defined)
 for label, count in scores.class_label_v4.value_counts().items():
-    fact(f"v4_class_{label}_squares", int(count), "classes with the V4 exposure definition (equal to the V4 README)")
+    fact(f"v4_class_{label}_squares", int(count), f"classes of the {FIRESET} fires with the V4 exposure definition"
+         + (" (equal to the V4 README)" if FIRESET == "v4" else ""))
 fact("class_agreement_with_v4_exposure", float((scores.class_code[defined] == v4_code[defined]).mean()),
      "share of squares in the same class under both exposure definitions")
 
@@ -217,11 +219,14 @@ fact("V_median", float(scores.V.median()), "recomputed")
 fact("V_max", float(scores.V.max()), "recomputed")
 fact("V_zero_squares", int((scores.V == 0).sum()), "recomputed")
 fact("H_zero_squares", int((scores.H == 0).sum()), "square_indicators.csv")
-fact("P_people_max", float(scores.P_people.max()), "extension_results/reference120_fires.csv pop_closed")
-fact("P_people_sum_over_squares", float(scores.P_people.sum()), "extension_results/reference120_fires.csv pop_closed")
-fact("P_zero_squares", int((scores.P_people == 0).sum()), "extension_results/reference120_fires.csv pop_closed")
-fact("P_burn_max", float(scores.P_burn.max()), "exposed_population_by_fire.csv")
-fact("P_burn_sum_over_squares", float(scores.P_burn.sum()), "exposed_population_by_fire.csv")
+REF_SOURCE = f"{EXT.relative_to(ROOT).as_posix()}/reference120_fires.csv pop_closed"
+BURN_SOURCE = ("experiment_v4 exposed_population_by_fire.csv" if FIRESET == "v4"
+               else f"{EXT.relative_to(ROOT).as_posix()}/exposure_ref240.csv horizon 120")
+fact("P_people_max", float(scores.P_people.max()), REF_SOURCE)
+fact("P_people_sum_over_squares", float(scores.P_people.sum()), REF_SOURCE)
+fact("P_zero_squares", int((scores.P_people == 0).sum()), REF_SOURCE)
+fact("P_burn_max", float(scores.P_burn.max()), BURN_SOURCE)
+fact("P_burn_sum_over_squares", float(scores.P_burn.sum()), BURN_SOURCE)
 for m in METRICS:
     fact(f"min_AUC_{m}", float(scores[m].min()), "recomputed")
 
@@ -431,14 +436,14 @@ spearman.round(2)
 # ### How much do the classes depend on the threshold rule?
 #
 # All three dimensions are strongly right-skewed, so "at or above the mean" selects a tail. The table compares the
-# mean rule with two alternatives: at or above the median (strictly above zero for hazard, whose median is zero),
-# and the top quarter of squares.
+# mean rule of the main classification with two alternatives: at or above the median for exposure and
+# vulnerability with any nonzero score for hazard (most squares have none, so its median is zero), and the top
+# quarter of squares.
 
 # %%
 def classify(rule):
     if rule == "mean":
-        cut = scores.loc[defined, AXES3].mean()
-        flags = scores[AXES3].ge(cut)
+        flags = high.copy()                     # the main classification (H and P means over all 111 squares)
     elif rule == "median":
         cut = scores.loc[defined, AXES3].median()
         flags = scores[AXES3].ge(cut)
@@ -554,7 +559,7 @@ fact("stability64_spearman_p10_max", float(at64.spearman_p10.max()), "bootstrap,
 fact("stability64_jaccard_p10_min", float(at64.jaccard_p10.min()), "bootstrap, 2000 resamples")
 fact("stability64_jaccard_p10_max", float(at64.jaccard_p10.max()), "bootstrap, 2000 resamples")
 fact("stability64_class_agreement_p10", float(class_stability.agreement_p10.iloc[-1]), "bootstrap, 2000 resamples")
-for name, key in [("vulnerability", "V"), ("exposed_population_120", "P"), ("composite_score", "Q")]:
+for name, key in [("vulnerability", "V"), ("exposed_population_120", "P"), ("composite_score", "Q"), ("efficiency", "efficiency")]:
     row = at64.set_index("metric").loc[name]
     fact(f"stability64_{key}_spearman_p10", float(row.spearman_p10), "bootstrap, 2000 resamples")
     fact(f"stability64_{key}_jaccard_p10", float(row.jaccard_p10), "bootstrap, 2000 resamples")
@@ -715,17 +720,19 @@ pd.crosstab(labels_k["four AUCs", 3].rename("K = 3 cluster"), cluster_data.class
 # ## 5. What reduces the loss? Road protection and fuel clearing
 #
 # This experiment (L5-METHOD-015 and L5-SENS-016 in the team's ELMFIRE line) uses 22 target squares: the 12 with the
-# highest loss and the 12 with the most affected residents (2 in both). In each square 10 road corridors are chosen
-# on ignitions 1–16 and tested on ignitions 17–32. Loss is the share of road nodes that either burn or lose every
+# highest loss and the 12 with the most affected residents (2 in both). In each square up to 10 road corridors are
+# chosen on ignitions 1–16 (210 in all; three squares with sparse networks have 5, 7 and 8) and tested on ignitions
+# 17–32. Loss is the share of road nodes that either burn or lose every
 # route to an exit within 120 minutes (a simpler indicator than the four AUCs above). Options:
 #
-# - **A**: the 10 chosen corridors never close, and neither do the junctions at their ends;
-# - **A-arc**: the same 10 corridors never close, but their end junctions can still burn;
-# - **A-random**, **A-random-arc**: the same with 10 random corridors;
+# - **A**: the chosen corridors never close, and neither do the junctions at their ends;
+# - **A-arc**: the same corridors never close, but their end junctions can still burn;
+# - **A-random**, **A-random-arc**: the same with as many random corridors;
 # - **B60**, **B30**: wildland fuel is removed within 60 m or 30 m of the chosen corridors and the fires are simulated again.
 #
 # The effect is the mean over squares of (baseline − option) on the held-out fires; the interval is a bootstrap over
-# ignitions within each square (2,000 resamples), as in the original analysis.
+# ignitions within each square (2,000 resamples), as in the original analysis. For the share of V removed (next
+# table), each resample recomputes both the reduction and the baseline it is divided by.
 
 # %%
 heldout = pd.read_csv(DRAFT / "inputs/mitigation/heldout_fires_by_radius.csv")
@@ -734,6 +741,9 @@ TARGET_SETS = {"high-loss squares": targets.index[targets.in_T1_high_risk],
                "most-affected squares": targets.index[targets.in_T2_most_affected],
                "all 22 squares": targets.index}
 OPTIONS = ["A", "A-arc", "A-random", "A-random-arc", "B60", "B30"]
+fact("mitigation_corridors_total", int(targets.corridors_chosen.sum()), "targets.csv corridors_chosen")
+fact("mitigation_squares_with_10_corridors", int((targets.corridors_chosen == 10).sum()), "targets.csv corridors_chosen")
+fact("mitigation_corridors_min", int(targets.corridors_chosen.min()), "targets.csv corridors_chosen")
 
 
 def paired_effect(table, option, column, boot=2000, seed=20261103):
@@ -746,6 +756,21 @@ def paired_effect(table, option, column, boot=2000, seed=20261103):
     rng = np.random.default_rng(seed)
     resampled = np.array([np.mean([g[rng.integers(0, len(g), len(g))].mean() for g in groups]) for _ in range(boot)])
     return 100 * np.mean([g.mean() for g in groups]), 100 * np.percentile(resampled, 2.5), 100 * np.percentile(resampled, 97.5)
+
+
+def paired_ratio_ci(table, option, column, boot=2000, seed=20261103):
+    """Interval of mean(base - option) / mean(base) over squares, both resampled together by ignition."""
+    keys = ["grid_id", "ignition_rank", "wind"]
+    base = table[table.option == "baseline"].set_index(keys)[column]
+    alternative = table[table.option == option].set_index(keys)[column].reindex(base.index)
+    pair = pd.DataFrame({"base": base, "alt": alternative}).dropna().groupby(level=[0, 1]).mean()
+    groups = [g.to_numpy() for _, g in pair.groupby(level=0)]
+    rng = np.random.default_rng(seed)
+    ratios = []
+    for _ in range(boot):
+        means = np.array([g[rng.integers(0, len(g), len(g))].mean(axis=0) for g in groups])
+        ratios.append((means[:, 0] - means[:, 1]).mean() / means[:, 0].mean())
+    return np.percentile(ratios, 2.5), np.percentile(ratios, 97.5)
 
 
 def mitigation_table(radius):
@@ -812,11 +837,12 @@ def indicator_mitigation(folder):
         base = sub[sub.option == "baseline"].groupby("grid_id")[["V", "residents"]].mean()
         for option in V4_OPTIONS:
             effect, low, high_ = paired_effect(sub, option, "V")
+            share_low, share_high = paired_ratio_ci(sub, option, "V")
             after = sub[sub.option == option].groupby("grid_id")[["V", "residents"]].mean()
             rows.append({"squares": set_name, "option": option, "baseline V x100": 100 * base.V.mean(),
                          "reduction of V x100": effect, "low": low, "high": high_,
                          "share of V removed": effect / (100 * base.V.mean()),
-                         "share low": low / (100 * base.V.mean()), "share high": high_ / (100 * base.V.mean()),
+                         "share low": share_low, "share high": share_high,
                          "baseline residents without safe route": base.residents.sum(),
                          "residents regaining a safe route": (base.residents - after.residents).sum(),
                          "share of residents": (base.residents - after.residents).sum() / base.residents.sum()})
@@ -833,20 +859,20 @@ for option in V4_OPTIONS:
     fact(f"mitigation_corrected_{option}_share_of_V_removed_22", float(union_v4_corrected.loc[option, "share of V removed"]), "building inputs corrected only")
     fact(f"mitigation_corrected_{option}_share_of_residents_22", float(union_v4_corrected.loc[option, "share of residents"]), "building inputs corrected only")
     fact(f"mitigation_v4_{option}_share_of_V_ci_22", f"{100 * union_v4.loc[option, 'share low']:.0f}-{100 * union_v4.loc[option, 'share high']:.0f}", "bootstrap over ignitions, percent")
-fact("mitigation_v4_baseline_V_22", float(union_v4["baseline V x100"].iloc[0] / 100), "extension_results/mitigation_baseline_fires.csv")
-fact("mitigation_v4_baseline_residents_22", float(union_v4["baseline residents without safe route"].iloc[0]), "extension_results/mitigation_baseline_fires.csv")
+fact("mitigation_v4_baseline_V_22", float(union_v4["baseline V x100"].iloc[0] / 100), f"{EXTNAME}/mitigation_baseline_fires.csv")
+fact("mitigation_v4_baseline_residents_22", float(union_v4["baseline residents without safe route"].iloc[0]), f"{EXTNAME}/mitigation_baseline_fires.csv")
 for option in V4_OPTIONS:
-    fact(f"mitigation_v4_{option}_share_of_V_removed_22", float(union_v4.loc[option, "share of V removed"]), "extension_results")
-    fact(f"mitigation_v4_{option}_share_of_residents_22", float(union_v4.loc[option, "share of residents"]), "extension_results")
-    fact(f"mitigation_v4_{option}_residents_22", float(union_v4.loc[option, "residents regaining a safe route"]), "extension_results")
+    fact(f"mitigation_v4_{option}_share_of_V_removed_22", float(union_v4.loc[option, "share of V removed"]), EXTNAME)
+    fact(f"mitigation_v4_{option}_share_of_residents_22", float(union_v4.loc[option, "share of residents"]), EXTNAME)
+    fact(f"mitigation_v4_{option}_residents_22", float(union_v4.loc[option, "residents regaining a safe route"]), EXTNAME)
 for set_name, key in [("high-loss squares", "T1"), ("most-affected squares", "T2")]:
     for option in ["A", "A-arc", "B60"]:
-        fact(f"mitigation_v4_{option}_share_of_V_removed_{key}", float(mitigation_v4.loc[(set_name, option), "share of V removed"]), "extension_results")
+        fact(f"mitigation_v4_{option}_share_of_V_removed_{key}", float(mitigation_v4.loc[(set_name, option), "share of V removed"]), EXTNAME)
 mitigation_v4.round(3)
 
 # %%
-OPTION_STYLE = {"A": ("10 chosen corridors\n+ their junctions", BLUE, ""), "A-arc": ("10 chosen corridors,\nroads only", BLUE, "///"),
-                "A-random": ("10 random corridors\n+ their junctions", GREY, ""), "A-random-arc": ("10 random corridors,\nroads only", GREY, "///"),
+OPTION_STYLE = {"A": ("chosen corridors\n+ their junctions", BLUE, ""), "A-arc": ("chosen corridors,\nroads only", BLUE, "///"),
+                "A-random": ("random corridors\n+ their junctions", GREY, ""), "A-random-arc": ("random corridors,\nroads only", GREY, "///"),
                 "B60": ("Clear fuel within 60 m", GREEN, ""), "B30": ("Clear fuel within 30 m", GREEN, "///")}
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained", width_ratios=[1.15, 1.0, 0.9])
 positions = np.arange(len(V4_OPTIONS))[::-1]
@@ -938,14 +964,14 @@ for name, values in exposure.items():
                  "squares in class HHH": int((code == 7).sum())})
 exposure_table = pd.DataFrame(rows).set_index("definition")
 for name, key in [("inside burned area (V4 tables)", "footprint"), ("without a safe route", "unsafe"), ("all residents of the square", "all")]:
-    fact(f"exposure_{key}_sum", float(exposure_table.loc[name, "sum over squares"]), "extension_results/reference120_fires.csv")
-    fact(f"exposure_{key}_max", float(exposure_table.loc[name, "largest square"]), "extension_results/reference120_fires.csv")
-    fact(f"exposure_{key}_spearman_with_main", float(exposure_table.loc[name, "Spearman with main definition"]), "extension_results")
-    fact(f"exposure_{key}_class_agreement", float(exposure_table.loc[name, "squares keeping their class"]), "extension_results")
-    fact(f"exposure_{key}_HHH_squares", int(exposure_table.loc[name, "squares in class HHH"]), "extension_results")
+    fact(f"exposure_{key}_sum", float(exposure_table.loc[name, "sum over squares"]), f"{EXTNAME}/reference120_fires.csv")
+    fact(f"exposure_{key}_max", float(exposure_table.loc[name, "largest square"]), f"{EXTNAME}/reference120_fires.csv")
+    fact(f"exposure_{key}_spearman_with_main", float(exposure_table.loc[name, "Spearman with main definition"]), EXTNAME)
+    fact(f"exposure_{key}_class_agreement", float(exposure_table.loc[name, "squares keeping their class"]), EXTNAME)
+    fact(f"exposure_{key}_HHH_squares", int(exposure_table.loc[name, "squares in class HHH"]), EXTNAME)
 cut_off = exposure["without a safe route"].sum() - scores.P_people.sum()
 fact("residents_cut_off_but_not_reached", float(cut_off), "without a safe route minus reached by fire")
-fact("share_cut_off_among_unsafe", float(cut_off / exposure["without a safe route"].sum()), "extension_results")
+fact("share_cut_off_among_unsafe", float(cut_off / exposure["without a safe route"].sum()), EXTNAME)
 exposure_table.round(2)
 
 # %% [markdown]
@@ -989,7 +1015,7 @@ for h in HORIZONS:
     horizon_rows.append(row)
     for key, value in row.items():
         if key != "horizon (min)":
-            fact(f"horizon{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "extension_results/ref240_fires.csv")
+            fact(f"horizon{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"{EXTNAME}/ref240_fires.csv")
 horizon_table = pd.DataFrame(horizon_rows).set_index("horizon (min)")
 
 wind_rows = []
@@ -1002,7 +1028,7 @@ for h in (120, 240):
     wind_rows.append(row)
     for key, value in row.items():
         if key != "horizon (min)":
-            fact(f"wind45_h{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), "extension_results/extreme240_fires.csv")
+            fact(f"wind45_h{h}_" + re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_"), float(value), f"{EXTNAME}/extreme240_fires.csv")
 wind_table = pd.DataFrame(wind_rows).set_index("horizon (min)")
 display(horizon_table.round(3))
 wind_table.round(3)
@@ -1125,7 +1151,7 @@ own, imported, sent = own.where(defined), imported.where(defined), sent.where(de
 received = own + imported
 share_imported = (imported / received).where(received > 0)
 V_with_spill = scores.V + imported
-fact("spill_fire_square_pairs", int(len(spill)), "extension_results/spill120_pairs.csv")
+fact("spill_fire_square_pairs", int(len(spill)), f"{EXTNAME}/spill120_pairs.csv")
 fact("spill_fires_reaching_other_squares", int(spill.loc[spill.unit != spill.grid_id, "fire"].nunique()), "distinct fires")
 fact("spill_squares_receiving", int((imported > 0).sum()), "squares with any loss from fires started elsewhere")
 fact("spill_imported_to_own_ratio", float(imported.sum() / own.sum()), "sum over squares, 120 min, reference winds")
@@ -1148,7 +1174,7 @@ for label, winds in [("reference winds", ["diablo", "onshore"]), ("Diablo 25 mph
         spill_rows.append({"winds": label, "horizon (min)": h, "imported / own": i.sum() / o.sum(),
                            "median share imported": (i / (o + i)).where(o + i > 0).median()})
         key = re.sub(r"[^a-z0-9]+", "_", label.lower()).strip("_")
-        fact(f"spill_ratio_{key}_h{h}", float(i.sum() / o.sum()), "extension_results/spill240_pairs.csv")
+        fact(f"spill_ratio_{key}_h{h}", float(i.sum() / o.sum()), f"{EXTNAME}/spill240_pairs.csv")
 spill_table = pd.DataFrame(spill_rows)
 display(share_imported.describe().round(3).to_frame("share of loss imported"))
 spill_table.round(3)
@@ -1197,7 +1223,7 @@ regional = pd.read_csv(EXT / "regional120_pairs.csv")
 regional_nofire = pd.read_csv(EXT / "regional120_nofire.csv")
 regional_log = pd.read_csv(EXT / "regional_fires_log.csv")
 N_PER_CITY = int(regional_log.loc[regional_log.unit.str.startswith("LA_"), "rank"].max())
-fact("regional_ignitions_per_city", N_PER_CITY, "extension_results/regional_fires_log.csv")
+fact("regional_ignitions_per_city", N_PER_CITY, f"{EXTNAME}/regional_fires_log.csv")
 fact("regional_fires_simulated", int(regional_log.unit.str.startswith("LA_").sum()), "three winds")
 fact("regional_fires_failed", int((~regional_log.ok).sum()), "ELMFIRE runs that failed")
 for wind, part in regional_log[regional_log.unit.str.startswith("LA_")].groupby("wind"):
@@ -1414,7 +1440,8 @@ plt.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, end_loss.max()), cmap=c
 ax.plot([], [], color=BLUE, label="1991 perimeter"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
 
 ax = axs[1]
-for table, style, name in [(overlap, "-", "final inputs"), (overlap_corrected, "--", "buildings corrected"), (overlap_before, ":", "as first run")]:
+SELECTED_NAME = {"urban": "final inputs", "corrected": "buildings corrected (selected)", "v4": "as first run (selected)"}[FIRESET]
+for table, style, name in [(overlap, "-", SELECTED_NAME), (overlap_corrected, "--", "buildings corrected"), (overlap_before, ":", "as first run")]:
     for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
         part = table[table.wind == wind]
         part = part[part.simulated_minutes == part.simulated_minutes.max()]
@@ -1598,9 +1625,11 @@ steps_table.round(4)
 # `paper_draft/extensions/clearance.py` adds capacity. Every origin node holds 0.6 vehicles per resident at minute 0;
 # a link carries at most lanes × capacity per lane (by road class, lanes from OpenStreetMap) per 10-minute step and
 # only until it or one of its end nodes closes; the largest number of vehicles that can have left the square by each
-# step is a maximum flow in the time-expanded network, providing an upper bound on clearance assuming full
-# driver information and unrestricted downstream capacity. Vehicles are ready at minute 0, or in equal shares over the
-# first 30, 60 or 90 minutes.
+# step is a maximum flow in the time-expanded network, assuming full driver information and unrestricted downstream
+# capacity. A link that closes inside a 10-minute step loses that whole step's capacity, so the result depends on the
+# step length and is not a strict upper bound. Vehicles are ready at minute 0, or in equal shares over the first 30,
+# 60 or 90 minutes. The fire figures are the reduction against the same square without fire: vehicles that could
+# have left by minute 120 without fire but not with it.
 
 # %%
 clearance_all = pd.read_csv(EXT / "clearance120.csv")
@@ -1621,19 +1650,19 @@ fact("clearance_vehicles_per_exit_lane_max", float(lane_demand.max()), "vehicles
 fact("clearance_squares_95pct_within_20min", int((minutes_to_95 <= 20).sum()), "no fire")
 fact("clearance_squares_95pct_within_30min", int((minutes_to_95 <= 30).sum()), "no fire")
 fact("clearance_slowest_square_minutes", float(minutes_to_95.max()), "no fire, minutes until 95% can have left")
-fact("clearance_fire_shortfall_vehicles", float(shortfall.sum()), "vehicles that cannot leave within 120 min, mean over fires, summed over squares")
-fact("clearance_fire_shortfall_share", float(shortfall.sum() / no_fire.vehicles.sum()), "of all vehicles")
-fact("clearance_fire_shortfall_largest_square_share", float((shortfall / no_fire.vehicles).max()), "largest square")
+fact("clearance_fire_shortfall_vehicles", float(shortfall.sum()), "fewer vehicles out by 120 min than without fire, mean over fires, summed over squares")
+fact("clearance_fire_shortfall_share", float(shortfall.sum() / no_fire.vehicles.sum()), "reduction against no fire, share of all vehicles")
+fact("clearance_fire_shortfall_largest_square_share", float((shortfall / no_fire.vehicles).max()), "reduction against no fire, largest square")
 departure_rows = []
 for minutes, part in clearance_all.groupby("departure_minutes"):       # vehicles become ready over this many minutes
     base = part[part.wind == "none"].set_index("grid_id")
     burning = part[part.wind != "none"]
     lost = pd.Series(base.left_120.reindex(burning.grid_id).to_numpy() - burning.left_120.to_numpy(),
                      index=burning.grid_id.to_numpy()).groupby(level=0).mean()
-    departure_rows.append({"departures spread over (min)": minutes, "vehicles that cannot leave": lost.sum(),
+    departure_rows.append({"departures spread over (min)": minutes, "fewer vehicles out than without fire": lost.sum(),
                            "share of all vehicles": lost.sum() / base.vehicles.sum(),
                            "largest share in a square": (lost / base.vehicles).max()})
-    fact(f"clearance_departure{minutes}_shortfall_share", float(lost.sum() / base.vehicles.sum()), "vehicles ready in equal shares over this time")
+    fact(f"clearance_departure{minutes}_shortfall_share", float(lost.sum() / base.vehicles.sum()), "reduction against no fire, vehicles ready in equal shares over this time")
     fact(f"clearance_departure{minutes}_shortfall_vehicles", float(lost.sum()), "mean over fires, summed over squares")
 display(pd.DataFrame(departure_rows).set_index("departures spread over (min)").round(4))
 unsafe_share = (unsafe_after / per_square.pop_total)
@@ -1641,7 +1670,7 @@ fact("clearance_spearman_shortfall_vs_unsafe", float(spearmanr((shortfall / no_f
      "share of vehicles that cannot leave against share of residents without a safe route")
 pd.DataFrame({"exit lanes": no_fire.exit_lanes, "vehicles per exit lane": lane_demand,
               "minutes until 95% can leave, no fire": minutes_to_95,
-              "share that cannot leave in 120 min, with fire": shortfall / no_fire.vehicles}).describe().T.round(3)
+              "share fewer out by 120 min than without fire": shortfall / no_fire.vehicles}).describe().T.round(3)
 
 # %% [markdown]
 # Inside a 1.5 km square capacity does not bind: with a median of 43 exit lanes almost every square can empty within
@@ -1768,6 +1797,25 @@ closure_table.round(3)
 # The level of every result grows with the closure distance: from 30 m to 120 m, a fourfold distance, mean V and the
 # residents reached grow between two- and threefold. The order of the squares changes little: the Spearman
 # correlation with the 60 m ranking stays above 0.95 and 20 or 21 of the 23 most vulnerable squares are the same.
+#
+# **Exit links.** An exit link is the part of an OpenStreetMap road from the last node inside a square to the
+# square's boundary. In the main analysis it closes when fire comes within 60 m of any part of the original road, so a
+# fire beyond the boundary can close an exit. An external review rebuilt the contact set of each exit link from its own
+# geometry and recomputed all reference fires (`paper_draft/extensions/review_checks/`); the per-square result is
+# `exit_prefix_sensitivity.csv`. It is only available for the final inputs.
+
+# %%
+if FIRESET == "urban":
+    prefix = pd.read_csv(EXT / "exit_prefix_sensitivity.csv").set_index("grid_id")
+    assert np.allclose(prefix.V_stored, scores.V.reindex(prefix.index), equal_nan=True, atol=1e-9)
+    v_prefix = prefix.V_prefix_only.reindex(scores.index)
+    prefix_classes = classes_from(v_prefix, scores.P_people)
+    fact("prefix_mean_v", float(v_prefix.mean()), "exit links closed on their own geometry")
+    fact("prefix_spearman_with_v", float(spearmanr(v_prefix[defined], scores.V[defined])[0]), "exit_prefix_sensitivity.csv")
+    fact("prefix_top23_overlap", len(set(v_prefix.nlargest(23).index) & set(scores.V.nlargest(23).index)), "exit_prefix_sensitivity.csv")
+    fact("prefix_squares_changing_class", int((prefix_classes != scores.class_code)[defined].sum()), "exit_prefix_sensitivity.csv")
+    fact("prefix_squares_v_lower", int((prefix.V_prefix_only < prefix.V_stored - 1e-9).sum()), "exit_prefix_sensitivity.csv")
+    display(pd.DataFrame({"V": scores.V, "V, exit links on own geometry": v_prefix}).describe().T.round(4))
 
 # %% [markdown]
 # ## 15. A second real fire: ELMFIRE's validation case for the 2017 Tubbs Fire

@@ -1,7 +1,8 @@
 # Acceptance of the 2026-11-20 audit — 2026-11-21
 
 The audit in this directory (branch `validation/continuous-fire-audit-20261120`, Suwen Mei) was run against
-`tianche/paper-draft` at `5538d45` before merging. Runs were made on the simulation host (boxA), with the
+`tianche/paper-draft` at `4f7920e` before merging (the next commit, `5538d45`, only adds a contribution line to the
+paper). Runs were made on the simulation host (boxA), with the
 repository tree at that commit plus this directory, and the raw fire archives read in place.
 
 ## What was run

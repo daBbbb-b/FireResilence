@@ -12,6 +12,7 @@
 - 可复现 notebook：[`notebooks/paper_draft_results.ipynb`](notebooks/paper_draft_results.ipynb)（由 `paper_draft/notebook_source.py` 经 `paper_draft/build_notebook.py` 生成）
 - 局限说明与数据来源：[`paper_draft/CAVEATS.md`](paper_draft/CAVEATS.md)
 - 论文图：`paper_figures/fig1`–`fig12`
+- 11/24 展示用 slide：[`paper_draft/slide/REKINDLE_slide.pdf`](paper_draft/slide/REKINDLE_slide.pdf)（一页；附备用图的版本 `REKINDLE_slide_with_backup.pdf`，讲稿 `speaker_notes.md`）
 
 ## 重点探索的方向
 

@@ -1,5 +1,7 @@
 \documentclass[10pt,twocolumn]{article}
 \usepackage[margin=0.75in,columnsep=0.25in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -11,6 +13,11 @@
 \titlespacing*{\section}{0pt}{1.4ex plus .4ex}{0.6ex}
 \titlespacing*{\subsection}{0pt}{1.0ex plus .3ex}{0.4ex}
 \graphicspath{{../../paper_figures/}}
+% Full-width figures fill most of a page; let them sit on top of a page or on a page of their own near their text.
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\dblfloatpagefraction}{0.5}
+\renewcommand{\textfraction}{0.05}
+\setcounter{dbltopnumber}{2}
 \input{facts.tex}
 \newcommand{\AUC}{\mathrm{AUC}}
 
@@ -57,7 +64,12 @@ nearly unchanged while burning \fact[pct]{tubbs_threshold_building_cells_burned_
 \fact[pct]{tubbs_building_cells_burned_share}\% of building cells inside the observed perimeter. The input updates
 raised mean $V$ by a factor of \fact[one]{step_v4_to_urban_V_ratio_of_means} and shifted rankings moderately (Spearman
 \fact[two]{step_v4_to_urban_spearman_V} with the initial run), while the divergence of $H$, $P$, and $V$ held at every
-stage. $V$ is a relative screening measure, not an evacuation time.
+stage. $V$ is a relative screening measure, not an evacuation time. A second set of
+\fact[int]{real_fires_diablo} fires, driven hour by hour by \fact{real_events_used} historical Diablo wind events and
+scaled to the 1923--2025 hills fire record, gives hill ZIP codes \fact[int]{ins_risk_ratio} times the yearly burn
+chance of the flats; yet in 2021--2023 hill homeowners paid about the same per \$1,000 of coverage
+(\$\fact[two]{ins_hills_rate} versus \$\fact[two]{ins_flats_rate}), and FAIR Plan policies grew faster in the hills
+(\fact[one]{ins_hills_fair_growth}-fold versus \fact[one]{ins_flats_fair_growth}-fold from 2022 to 2026).
 \end{abstract}
 
 \section{Introduction and related work}
@@ -86,12 +98,14 @@ neighbourhoods of a city against its hazard map. Conversely, traffic simulations
 
 We adopt the four dynamic performance indicators of Jana et al.\ \cite{jana2025}, integrate them over the course of
 each fire, and evaluate them across every neighbourhood of Berkeley and Oakland under several thousand simulated fires
-using a parsimonious network model. We ask four questions: (i) How much egress do neighbourhoods lose in the first two
+using a parsimonious network model. We ask five questions: (i) How much egress do neighbourhoods lose in the first two
 hours of a fire, and where? (ii) Does egress vulnerability align with the hazard map and with exposed population?
 (iii) Which interventions recover the lost egress? (iv) How sensitive are these findings to longer fires, stronger or
-gusty winds, cross-boundary and city-wide ignitions, and real-fire benchmarks? All inputs are public: OpenStreetMap
-streets, LANDFIRE fuels, tree canopy cover, CAL~FIRE hazard zones, a 30\,m population raster, Overture building
-footprints, and CAL~FIRE historical fire perimeters. Section~2 describes the data and methods, Section~3 presents the
+gusty winds, cross-boundary and city-wide ignitions, and real-fire benchmarks? (v) Do homeowners insurance premiums and
+moves to the state's insurer of last resort follow the modelled yearly wildfire risk? All inputs are public:
+OpenStreetMap streets, LANDFIRE fuels, tree canopy cover, CAL~FIRE hazard zones, a 30\,m population raster, Overture
+building footprints, CAL~FIRE historical fire perimeters, the national wildfire ignition record, hourly airport weather,
+and insurance data by ZIP code. Section~2 describes the data and methods, Section~3 presents the
 results, and Section~4 gives our conclusions, limitations, and future work.
 
 \section{Data and methods}
@@ -104,9 +118,9 @@ census-block population to 30\,m pixels \cite{enviroatlas} (median \fact[int]{re
 per square). The dataset is a cross-section combining an October 2026 OpenStreetMap extract, LANDFIRE 2024 fuels
 \cite{landfire}, and the 2024 (state) and 2025 (local) CAL~FIRE hazard zone editions.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.74\textwidth]{fig1_maps.png}
+\includegraphics[width=0.88\textwidth]{fig1_maps.png}
 \caption{The \fact{n_squares} study squares (1.5\,km) in Berkeley and Oakland, north up. (a) Hazard $H$: share of the
 square in CAL~FIRE Fire Hazard Severity Zones, weighted 1 / 0.67 / 0.33 for very high / high / moderate.
 (b) Exposure $P$: residents at road nodes reached by fire within 120 minutes, mean of 64 fire samples.
@@ -252,6 +266,25 @@ spread uniformly over 30--90 minutes. The model assumes full driver information 
 A link that closes inside a step loses that whole step's capacity, so the result depends on the step length and is
 not a strict upper bound on clearance. With fire, we report the reduction against the same square without fire.
 
+\paragraph{Realistic fires and insurance.} The fires above ignite every square by design. To estimate instead the
+yearly chance that a building burns, we ran a second set of fires. Ignitions follow the density of the
+\fact{real_ignitions_recorded} wildfire ignitions recorded inside the study squares in 1992--2024 \cite{fpafod} (500\,m
+kernel, with 20\% spread evenly over burnable cells). Hourly observations at Oakland airport in 1973--2025
+\cite{isd} contain \fact{real_events_season} fire-season Diablo events (wind from 330$^\circ$ to 100$^\circ$, at least
+15\,mph, relative humidity at most 30\%); \fact{real_events_used} of them, spread evenly by severity and including
+20~October 1991, drive \fact[int]{real_fires_diablo} eight-hour fires with hourly WindNinja wind fields and fuel
+moisture, complemented by \fact[int]{real_fires_onshore} onshore fires. The yearly rate of fires is set so that the
+predicted number of fires of at least 100 acres matches the \fact{real_history_large_diablo} Diablo and
+\fact{real_history_large_other} other such fires in the East Bay hills in 1923--2025 \cite{hef2005}. Without
+firefighting, the model then predicts \fact[one]{real_over_record} times the \fact[int]{real_history_buildings_per_year}
+buildings destroyed per year in that record, so we report each loss as a range from the model as run to the model
+scaled by \fact[two]{real_scale}. Insurance data are average homeowners premiums, dwelling coverage, and policy counts
+for 2021--2023 by ZIP code from the California Department of Insurance \cite{cdisb824}, and policies of the California
+FAIR Plan, the insurer of last resort, in September 2022 and June 2026 by ZIP code \cite{cait}. The expected yearly
+wildfire loss of an average policy is the ZIP code's yearly burn chance times its average dwelling coverage, counting
+a burned house as a total loss. We compare the \fact{ins_zips} ZIP codes with at least half of their buildings inside
+the study squares and at least 100 policies; \fact{ins_hills_zips} of them lie in the hills.
+
 \section{Results}
 
 \subsection{Egress loss is small on average and concentrated}
@@ -266,9 +299,9 @@ vulnerability. $V$ has a median of \fact[three]{V_median} and a maximum of \fact
 squares, indicator curves decline nearly linearly without levelling off by 120 minutes, indicating that a two-hour
 horizon truncates total loss; the Diablo wind produces larger losses than the onshore wind across all four indicators.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.92\textwidth]{fig2_degradation.png}
+\includegraphics[width=\textwidth]{fig2_degradation.png}
 \caption{Mean egress indicators during the first 120 minutes of a fire. Black: mean over all squares, with the band
 between the 10th and 90th percentile of squares. Red: mean of the 23 most vulnerable squares (top 20\%), split by wind
 profile (dashed Diablo, dotted onshore). Each square contributes the mean of its 64 fire samples.}
@@ -300,9 +333,9 @@ have none), and top-quarter cutoffs keep \fact[pct]{class_agreement_mean_vs_top_
 is high on all three dimensions under every rule, so the classes describe relative position rather than fixed
 categories.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.95\textwidth]{fig3_dimensions.png}
+\includegraphics[width=\textwidth]{fig3_dimensions.png}
 \caption{(a) Vulnerability against hazard for the 110 squares with a defined score; marker area grows with exposure
 and red marks high exposure; dashed lines are the class thresholds (means). (b) Spearman rank correlation between
 hazard $H$, exposure $P$, vulnerability $V$, and the four AUCs ($S$ Safety, $C$ Connectivity, $R$ Reliability,
@@ -325,9 +358,9 @@ distinct ignitions---a stricter test for the \fact{squares_with_reused_ignitions
 cells---changes results only slightly (Spearman \fact[two]{distinct_spearman_p10_min} to
 \fact[two]{distinct_spearman_p10_max}, with \fact{distinct_squares_changing_class} square changing class).
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.8\textwidth]{fig4_stability.png}
+\includegraphics[width=\textwidth]{fig4_stability.png}
 \caption{Stability of the square ranking against the choice of ignitions: 10th percentile over 2{,}000 resamples of
 (a) the Spearman correlation with the original ranking and (b) the Jaccard overlap of the 23 most extreme squares.
 Dashed lines are the acceptance levels 0.90 and 0.75. Open markers repeat the test with distinct ignitions only.}
@@ -346,9 +379,9 @@ partition (\fact{legacy_clusters_sizes} squares) based on a radial fire model an
 over (adjusted Rand index \fact[two]{ari_new_k2_vs_legacy_k2}). Squares therefore form a continuum along the three
 dimensions rather than discrete neighbourhood types.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.8\textwidth]{fig5_clusters.png}
+\includegraphics[width=\textwidth]{fig5_clusters.png}
 \caption{K-means on standardised indicators of 110 squares. (a) Silhouette score for $K=2$ to 6 with the four AUCs
 and with $H$, $P$, $V$ as features. (b, c) Squares on the first two principal components of the four AUCs, coloured
 by cluster for $K=2$ and $K=3$.}
@@ -382,9 +415,9 @@ trees along roads. In the earlier node-loss version of this experiment (initial 
 once the assumed contact distance was reduced to 30\,m (Fig.~\ref{fig:mitigation}c), showing that the benefit of a
 given clearing width depends on roadside fuel and on a closure distance we have not calibrated.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.95\textwidth]{fig6_mitigation.png}
+\includegraphics[width=\textwidth]{fig6_mitigation.png}
 \caption{Idealised interventions in the 22 target squares, measured on fires not used to choose the corridors
 (120 minutes). (a) Share of vulnerability $V$ removed, with 95\% bootstrap intervals over ignitions. (b) Share of
 residents without a safe route who regain one. Filled bars protect corridors with their end junctions or clear a
@@ -432,9 +465,9 @@ three times as many residents (\fact[int]{bywind_diablo_residents_reached_sum} v
 suppression, its urban spread represents an upper-stress case. Overall, which squares are vulnerable is largely a
 property of the squares themselves, whereas the magnitude of loss depends on fire conditions.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.8\textwidth]{fig7_horizon_wind.png}
+\includegraphics[width=\textwidth]{fig7_horizon_wind.png}
 \caption{Vulnerability $V$ of each square (one dot per square) under (a) evaluation horizons of 180 and 240 minutes
 against 120 minutes, reference winds, and (b) a 45\,mph against a 25\,mph Diablo wind, 240 minutes. Points above the
 dashed line lose more.}
@@ -454,9 +487,9 @@ Adding imported loss to $V$ reorders squares only moderately (Spearman \fact[two
 \fact{spill_top23_overlap} of the top 23 shared, \fact[pct]{spill_class_agreement}\% keeping their class), as the most
 vulnerable squares lose roughly as much to neighbouring fires as to their own (Fig.~\ref{fig:spill}b).
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.8\textwidth]{fig8_spillover.png}
+\includegraphics[width=\textwidth]{fig8_spillover.png}
 \caption{Loss of egress from fires that started in other squares, 120 minutes, reference winds. (a) Share of each
 square's loss (own plus imported) that comes from other squares; grey squares lose nothing. (b) Own against imported
 loss on log scales (values below $10^{-5}$ drawn at $10^{-5}$); red marks the 23 squares with the highest $V$.}
@@ -481,9 +514,9 @@ Spearman \fact[two]{regional_stability_n2048_spearman_p10}, top-23 overlap
 \fact[two]{regional_wind45_to_25_ratio} without altering the spatial pattern (Spearman
 \fact[two]{regional_wind45_spearman_25} with 25\,mph).
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.8\textwidth]{fig9_regional.png}
+\includegraphics[width=\textwidth]{fig9_regional.png}
 \caption{Loss of egress from fires that start anywhere in Berkeley or Oakland (city-stratified ignitions, 120
 minutes, reference winds). (a) Mean loss per regional fire; grey squares are never affected. (b) Regional loss
 against the vulnerability $V$ of the per-square design on symmetric log scales; red marks squares in the top 23 under
@@ -563,9 +596,9 @@ evacuees in Hiller Highlands \cite{usfa1992}---likely occur later in the simulat
 Tunnel-like fire is probably underestimated. Because the mapped perimeter has no time stamps and the modelled fire
 also burns outside it, we cannot establish the direction of the bias in the full two-hour loss.
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.95\textwidth]{fig10_tunnel.png}
+\includegraphics[width=\textwidth]{fig10_tunnel.png}
 \caption{(a) Loss of egress in the squares reached by the mapped 1991 Tunnel Fire perimeter (blue), if the whole
 area had burned before evacuation (120-minute evaluation). (b) Share of the 1991 perimeter burned by ELMFIRE fires
 started at the six fuel cells around the 1991 flare-up, with the final inputs (solid; line: median, band: range),
@@ -607,9 +640,9 @@ divergence of the three dimensions holds across all four input stages: Spearman 
 between $P$ and $V$ stays within $\pm0.03$. What changes across stages are absolute loss levels and the relative
 efficacy of interventions (Section~3.5).
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.9\textwidth]{fig11_correction.png}
+\includegraphics[width=\textwidth]{fig11_correction.png}
 \caption{The same ignitions, winds, and street networks across four fire-input stages: 1 initial run, 2 building
 inputs corrected, 3 all footprints and canopy vegetation, 4 terrain-following wind (final inputs). (a) Vulnerability
 $V$ of each square with final inputs against stage 1 (grey) and stage 2 (red), 120 minutes. (b) Residents at road nodes
@@ -716,14 +749,75 @@ Distance & Mean $V$ & Residents & Spearman & Top 23 \\
 \end{tabular}
 \end{table}
 
-\begin{figure*}[t]
+\begin{figure*}[tp]
 \centering
-\includegraphics[width=0.9\textwidth]{fig12_safe_destinations.png}
+\includegraphics[width=\textwidth]{fig12_safe_destinations.png}
 \caption{Vulnerability when a resident has to reach a node at least 1{,}500\,m from the fire on the whole street
 network instead of the boundary of the square (120 minutes, reference winds, each square's own fires). (a) $V$ under
 the two rules; blue marks the squares with low hazard, low exposure and high $V$ in the main analysis. (b) Map of $V$
 with safe destinations. (c) Mean loss by indicator (Safety, Connectivity, Reliability, Efficiency).}
 \label{fig:safe}
+\end{figure*}
+
+\subsection{Wildfire risk concentrates in the hills, but premiums follow coverage}\label{sec:insurance}
+
+The realistic fires place almost all of the yearly risk in a narrow band along the ridge from Claremont to Montclair
+(Figure~\ref{fig:burnchance}): \fact[int]{ins_buildings_above_200} buildings burn more often than once in 200 years
+and \fact[int]{ins_buildings_1e3_200} between once in 1{,}000 and once in 200 years, while
+\fact[int]{ins_buildings_below_1e4} burn less often than once in 10{,}000 years. Weighted by homeowners policies, the
+model as run burns \fact[two]{ins_hills_burned_per_1000} buildings per 1{,}000 per year in the hill ZIP codes and
+\fact[two]{ins_flats_burned_per_1000} in the flats, a ratio of \fact[int]{ins_risk_ratio} (Figure~\ref{fig:hillsflats}).
+The model orders ZIP codes much as insurers do: Spearman \fact[two]{ins_spearman_risk_insurer_high} with the share of
+policies that insurers place in high or extreme wildfire risk \cite{cdisb824}.
+
+Premiums, however, follow coverage. A line of \$\fact[int]{ins_premium_base} plus \$\fact[two]{ins_premium_slope} per
+\$1{,}000 of dwelling coverage explains \fact[pct]{ins_premium_r2}\% of the variance of the average premium across ZIP
+codes; the small remainder rises only weakly with modelled risk (Spearman \fact[two]{ins_spearman_resid_risk}), and
+premium per \$1{,}000 of coverage does not rise with it at all (Spearman \fact[two]{ins_spearman_risk_rate}). Hill policies
+paid \$\fact[two]{ins_hills_rate} per \$1{,}000 of coverage and flatland policies \$\fact[two]{ins_flats_rate}. In
+\fact{ins_top_zips}, the expected wildfire loss alone equals \fact{ins_top_share}\% of the average premium
+(Figure~\ref{fig:premium}); across the hills it is \fact{ins_hills_share}\%, in the flats \fact{ins_flats_share}\%.
+FAIR Plan policies grew \fact[one]{ins_hills_fair_growth}-fold in the hills and \fact[one]{ins_flats_fair_growth}-fold
+in the flats between 2022 and 2026 (Figure~\ref{fig:fair}). Across the \fact{ins_zips_fair} ZIP codes with both counts,
+the rank correlation with modelled risk is \fact[two]{ins_spearman_risk_fair} ($p = \fact[two]{ins_spearman_risk_fair_p}$),
+and several flatland ZIP codes also grew severalfold. These are ZIP-code averages of 2021--2023: they show that average
+prices did not rise with modelled risk, not how single homes are priced.
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig13_burn_chance.png}
+\caption{Modelled chance that a building burns in a given year, for each 30\,m cell with at least one building inside
+the compared ZIP codes (outlined, with the names of six hill ZIP codes). \fact[int]{real_fires_diablo} fires under
+\fact{real_events_used} historical Diablo wind events (\fact{real_events_years}) plus onshore fires, started where
+fires have been recorded and scaled to the large fires of the 1923--2025 hills record.}
+\label{fig:burnchance}
+\end{figure*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{fig14_risk_vs_fair.png}
+\caption{(a) Modelled buildings burned per 1{,}000 per year in each ZIP code. (b) California FAIR Plan policies in June
+2026 divided by those in September 2022. Growth is largest in the hills, but several flatland ZIP codes also grew
+severalfold (Spearman \fact[two]{ins_spearman_risk_fair} over \fact{ins_zips_fair} ZIP codes).}
+\label{fig:fair}
+\end{figure*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{fig15_premium_vs_loss.png}
+\caption{Average homeowners premium of 2021--2023 (grey) against the expected yearly wildfire loss of an average
+policy, for the model as run (light) and matched to the buildings destroyed in 1923--2025 (dark). Labels give the
+premium and the loss as a share of it. Hill ZIP codes in bold.}
+\label{fig:premium}
+\end{figure*}
+
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth]{fig16_hills_flats.png}
+\caption{Hill against flatland ZIP codes, averages weighted by homeowners policies. (a) Modelled buildings burned per
+1{,}000 per year. (b) Expected wildfire loss as a share of the premium, matched to the record and as run. (c) Premium
+per \$1{,}000 of dwelling coverage. (d) FAIR Plan policies in 2026 relative to 2022.}
+\label{fig:hillsflats}
 \end{figure*}
 
 \section{Conclusions, limitations, and future work}
@@ -738,11 +832,18 @@ and raised loss levels. The ranking does not survive a change of question: city-
 \fact[two]{regional_spearman_with_V} with $V$) highlight the squares next to large fuel areas, in closer agreement with
 the hazard map. At every input stage, hazard, exposure, and vulnerability diverged. Our intervention experiment argues
 for treating the fuel along corridors and near junctions: clearing it restores a route to far more residents than
-protecting road segments alone, which helps the network indicators a little and the residents hardly at all.
+protecting road segments alone, which helps the network indicators a little and the residents hardly at all. Fires
+driven by historical Diablo winds and scaled to the fire record put the yearly risk in a narrow band of hill ZIP codes,
+\fact[int]{ins_risk_ratio} times that of the flats, while average premiums per dollar of coverage were the same and
+policies moved to the FAIR Plan faster in the hills.
 
 \paragraph{Limitations and future work.} Vulnerability $V$ is a relative, scenario-conditioned screening measure of
 free-flow egress loss, not an evacuation time, congestion metric, casualty estimate, or annual risk. Because every
 square is ignited by design and fires are unsuppressed, results are conditional on ignition rather than probabilistic.
+The yearly burn chances of Section~\ref{sec:insurance} rest on thirteen large fires in a century and on airport winds
+that are weaker than ridge winds; without suppression the model burns \fact[one]{real_over_record} times the buildings
+of the record, which is why we report a range. The insurance comparison uses ZIP-code averages and counts a burned house
+as a total loss.
 Compared against the 1991 Tunnel Fire, the final inputs reach a plausible eight-hour extent but spread several times too
 slowly in the first hour, so early road closures are likely simulated too late; building cells lack tree canopy, winds are
 constant in time, and fuels reflect 2024 conditions. Under the 45\,mph Diablo wind, WindNinja assigns
@@ -769,7 +870,10 @@ from result tables in the repository (\texttt{paper\_draft/urban\_results} for f
 \texttt{paper\_draft/extension\_results} for initial runs). Simulation and network scripts reside in
 \texttt{experiment\_v4/src} and \texttt{paper\_draft/extensions}, where \texttt{corrected\_inputs.py} documents the two
 input fixes and \texttt{fetch\_buildings.py}, \texttt{fetch\_tree\_canopy.py}, \texttt{terrain\_winds.py}, and
-\texttt{build\_urban\_inputs.py} prepare the final inputs (ELMFIRE~1.1, commit f4927b7; WindNinja~4.0). AI tools
+\texttt{build\_urban\_inputs.py} prepare the final inputs (ELMFIRE~1.1, commit f4927b7; WindNinja~4.0). The realistic
+fires and the insurance comparison are made by \texttt{ignition\_density.py}, \texttt{diablo\_events.py},
+\texttt{event\_winds.py}, \texttt{annual\_burn.py}, and \texttt{insurance\_vs\_burn.py}; their results are in
+\texttt{paper\_draft/urban\_results/realism}. AI tools
 assisted with code and writing.\par}
 
 \small
@@ -796,6 +900,16 @@ assisted with code and writing.\par}
 \bibitem{nfpa1992} National Fire Protection Association. \emph{Oakland/Berkeley Hills Fire, October 20, 1991}. NFPA Fire Investigations, 1992.
 \bibitem{tcc} USDA Forest Service. Tree Canopy Cover (TCC) for the conterminous United States, NLCD product suite v2025-6, 1985--2025. \url{https://data.fs.usda.gov/geodata/rastergateway/treecanopycover/}
 \bibitem{forthofer2014} J. M. Forthofer, B. W. Butler, and N. S. Wagenbrenner. A comparison of three approaches for simulating fine-scale surface winds in support of wildland fire management. Part I. Model formulation and comparison against measurements. \emph{Int. J. Wildland Fire} 23(7):969--981, 2014. Software: WindNinja 4.0, \url{https://github.com/firelab/windninja}
+\bibitem{fpafod} K. C. Short. Spatial wildfire occurrence data for the United States, 1992--2024 (FPA\_FOD\_20260615).
+USDA Forest Service Research Data Archive, 2026.
+\bibitem{isd} NOAA National Centers for Environmental Information. Integrated Surface Database, hourly observations at
+Oakland International Airport (KOAK), 1973--2025. \url{https://www.ncei.noaa.gov/products/land-based-station/integrated-surface-database}
+\bibitem{hef2005} Hills Emergency Forum. Fires in the Oakland--Berkeley Hills (rev.\ 2005). Hosted by Cal OES.
+\url{https://www.caloes.ca.gov/wp-content/uploads/Fire-Rescue/Documents/OES-Fires-in-the-Oakland-Berkeley-Hills-History.pdf}
+\bibitem{cdisb824} California Department of Insurance. Residential property coverage amounts, wildfire risk and losses
+by ZIP code (SB 824 data), 2018--2023.
+\bibitem{cait} California Insurance Tracker. FAIR Plan residential policies by ZIP code (September 2022 and June 2026).
+\url{https://cainsurancetracker.com}, retrieved 21 November 2026.
 \bibitem{elmfirevv} ELMFIRE developers. ELMFIRE verification and validation suite, case ``2017 Tubbs Fire landscape reconstruction'', distributed with ELMFIRE~1.1. \url{https://github.com/lautenberger/elmfire}
 \end{thebibliography}
 

@@ -958,3 +958,54 @@ tubbs_suite_recall,0.8702,urban_results/tubbs_validation.csv
 tubbs_suite_area_ratio,1.438,urban_results/tubbs_validation.csv
 tubbs_observed_km2,93.02,area enclosed by the VIIRS detections of the first 12 hours
 tubbs_building_cells_in_observed,14158,building cells of the case inside the observed area
+real_ignitions_recorded,153,"urban_results/realism/ignitions/summary.json, FPA-FOD 1992-2024"
+real_ignitions_with_time,131,urban_results/realism/ignitions/summary.json
+real_ignitions_in_diablo_hour,1,urban_results/realism/ignitions/summary.json
+real_ignition_mass_oakland,0.9399,share of the ignition density in Oakland
+real_events_season,57,urban_results/realism/events/diablo_events_season.csv
+real_events_used,8,urban_results/realism/events/diablo_events_top.json
+real_events_years,1975-2004,years of the 8 events
+real_fires_diablo,16384,urban_results/realism/annual/annual_burn.json
+real_fires_onshore,4096,urban_results/realism/annual/annual_burn.json
+real_history_years,103,1923-2025
+real_history_large_diablo,7,fires of at least 100 acres
+real_history_large_other,6,fires of at least 100 acres
+real_history_buildings,4003,single-family homes plus apartment buildings
+real_history_buildings_per_year,38.86,1923-2025
+real_q_large_diablo,0.8397,share of Diablo fires that reach 100 acres
+real_rate_diablo,0.08093,Diablo ignitions per year in the domain
+real_rate_diablo_ci,0.038-0.152,"90% interval, Poisson on 7 fires"
+real_predicted_buildings_per_year,96.36,model as run
+real_over_record,2.479,predicted over recorded buildings burned per year
+real_scale,0.4033,factor that matches the record
+real_p_mean_building_cells,0.0002211,mean yearly burn chance of building cells
+real_p99_building_cells,0.005197,99th percentile
+ins_zips,23,ZIP codes compared
+ins_zips_fair,16,ZIP codes with FAIR Plan counts in both years
+ins_hills_zips,10,ZIP codes
+ins_hills_burned_per_1000,1.019,"buildings burned per 1,000 per year, weighted by policies"
+ins_hills_premium,2316,"average premium, dollars per year"
+ins_hills_rate,2.78,"premium per $1,000 of dwelling coverage"
+ins_hills_share,17-43,"wildfire loss over premium, percent"
+ins_hills_fair_growth,4.017,FAIR Plan policies June 2026 over September 2022
+ins_flats_zips,13,ZIP codes
+ins_flats_burned_per_1000,0.04187,"buildings burned per 1,000 per year, weighted by policies"
+ins_flats_premium,1594,"average premium, dollars per year"
+ins_flats_rate,2.872,"premium per $1,000 of dwelling coverage"
+ins_flats_share,1-2,"wildfire loss over premium, percent"
+ins_flats_fair_growth,2.586,FAIR Plan policies June 2026 over September 2022
+ins_risk_ratio,24.34,hills over flats
+ins_spearman_risk_fair,0.4382,ZIP codes with both FAIR Plan counts
+ins_spearman_risk_fair_p,0.08953,two-sided
+ins_spearman_risk_insurer_high,0.7977,model against the insurers' share of policies in high or extreme wildfire risk (SB 824)
+ins_spearman_risk_rate,-0.2628,"model against premium per $1,000"
+ins_premium_base,307.4,premium = base + slope x coverage/1000
+ins_premium_slope,2.364,"dollars per $1,000 of coverage"
+ins_premium_r2,0.9749,coverage alone
+ins_spearman_resid_risk,0.3844,premium left after coverage against modeled risk
+ins_top_zips,Claremont and Montclair,highest expected wildfire loss
+ins_top_share,33-90,"wildfire loss over premium in those two, percent"
+ins_buildings_below_1e4,111346,"building count by yearly burn chance, inside the compared ZIP codes"
+ins_buildings_1e4_1e3,61721,"building count by yearly burn chance, inside the compared ZIP codes"
+ins_buildings_1e3_200,15502,"building count by yearly burn chance, inside the compared ZIP codes"
+ins_buildings_above_200,4235,"building count by yearly burn chance, inside the compared ZIP codes"

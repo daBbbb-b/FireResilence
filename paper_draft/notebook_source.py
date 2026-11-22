@@ -25,6 +25,8 @@
 # | `paper_draft/extension_results/*.csv` | per-fire summaries from the fires as first run (`FIRESET = "v4"`, first step in section 11) and the evaluation of the mapped historical perimeters |
 # | `paper_draft/inputs/regional/ignition_manifest.json` | ignition design of the earlier regional panel (research repository, Line A) |
 # | `paper_draft/inputs/frap/` | CAL FIRE FRAP perimeters that intersect the study area, and the 1991 Tunnel Fire proxy ignition |
+# | `paper_draft/urban_results/realism/` | realistic fires of section 16: ignition record, Diablo events, yearly burn chance per building (`annual/annual_burn_buildings.npz`) and per ZIP code with insurance data |
+# | `paper_draft/inputs/insurance/` | FAIR Plan policies by ZIP code (2022, 2026) and the ZIP code areas (`zip_zones.geojson`, US Census ZCTA 2020) |
 #
 # **Outputs.** `paper_figures/fig*.png` and `paper_draft/RESULTS_FACTS.csv` (one row per number quoted in the paper).
 #
@@ -286,7 +288,7 @@ def continuous_map(ax, values, title, label, cmap="cividis_r"):
     plt.colorbar(mappable, ax=ax, shrink=0.62, pad=0.02, label=label)
 
 
-fig, axs = plt.subplots(2, 2, figsize=(7.2, 7.4), layout="constrained")
+fig, axs = plt.subplots(2, 2, figsize=(6.2, 6.5), layout="constrained")
 continuous_map(axs[0, 0], scores.H, "(a) Hazard H", "CAL FIRE hazard score")
 continuous_map(axs[0, 1], scores.P_people, "(b) Exposure P", "residents reached by fire")
 continuous_map(axs[1, 0], scores.V, "(c) Vulnerability V", "1 − mean AUC")
@@ -303,15 +305,15 @@ for grid_id, lab in scores.class_label.items():
                                       hatch="///", linewidth=0.4))
     elif lab[1] == "H":
         axs[1, 1].plot(x - X0 + 0.75, y - Y0 + 0.75, "o", color=BLACK, markersize=3.2)
-axs[1, 1].legend(handles=[
+fig.legend(handles=[
     Patch(color=HV_COLOURS["LL"], label="low H, low V"), Patch(color=HV_COLOURS["LH"], label="low H, high V"),
     Patch(color=HV_COLOURS["HL"], label="high H, low V"), Patch(color=HV_COLOURS["HH"], label="high H, high V"),
     Line2D([], [], marker="o", color=BLACK, linestyle="", markersize=3.2, label="high exposure P"),
     Patch(facecolor="white", edgecolor=GREY, hatch="///", label="V undefined")],
-    loc="upper right", bbox_to_anchor=(1.02, 1.0), frameon=False, fontsize=7, ncol=1)
+    loc="outside lower center", frameon=False, fontsize=7.5, ncol=3, columnspacing=1.2)
 for ax in axs.flat:  # 3 km scale bar
     ax.plot([0, 3], [-0.1, -0.1], color=BLACK, linewidth=2, clip_on=False)
-    ax.text(1.5, 0.15, "3 km", ha="center", va="bottom", fontsize=7)
+    ax.text(1.5, 0.15, "3 km", ha="center", va="bottom", fontsize=8)
 fig.savefig(FIGDIR / "fig1_maps.png")
 plt.show()
 
@@ -346,13 +348,13 @@ for ax, m in zip(axs, METRICS):
     ax.grid(alpha=0.25, linewidth=0.5)
 axs[0].set_ylabel("Share retained")
 axs[0].set_ylim(0.72, 1.005)
-axs[0].legend(handles=[
+fig.legend(handles=[
     Line2D([], [], color=BLACK, linewidth=1.6, label="all squares, mean"),
     Patch(color=GREY, alpha=0.35, label="all squares, 10–90%"),
     Line2D([], [], color=RED, linewidth=1.6, label="23 most vulnerable"),
-    Line2D([], [], color=RED, linewidth=0.9, linestyle="--", label="  Diablo wind"),
-    Line2D([], [], color=RED, linewidth=0.9, linestyle=":", label="  onshore wind")],
-    loc="lower left", frameon=False, fontsize=6.5)
+    Line2D([], [], color=RED, linewidth=0.9, linestyle="--", label="23 most vulnerable, Diablo wind"),
+    Line2D([], [], color=RED, linewidth=0.9, linestyle=":", label="23 most vulnerable, onshore wind")],
+    loc="outside lower center", ncol=3, frameon=False, fontsize=7.5)
 fig.savefig(FIGDIR / "fig2_degradation.png")
 plt.show()
 
@@ -396,7 +398,7 @@ ax.set_title("(a) Squares", loc="left")
 ax.legend(handles=[Line2D([], [], marker="o", color=RED, linestyle="", markersize=5, label="high exposure P"),
                    Line2D([], [], marker="o", color=BLUE, linestyle="", markersize=5, label="low exposure P"),
                    Line2D([], [], color=GREY, linewidth=0.8, linestyle="--", label="mean (class threshold)")],
-          frameon=False, fontsize=6.5, loc="upper left", bbox_to_anchor=(0.2, 1.03))
+          frameon=False, fontsize=7.5, loc="upper left", bbox_to_anchor=(0.2, 1.03))
 
 ax = axs[1]
 labels = ["H", "P", "V", "S", "C", "R", "E"]
@@ -405,7 +407,7 @@ ax.set_xticks(range(7), labels); ax.set_yticks(range(7), labels)
 for i in range(7):
     for j in range(7):
         value = spearman.to_numpy()[i, j]
-        ax.text(j, i, f"{value:.1f}".replace("-0.0", "0.0"), ha="center", va="center", fontsize=6,
+        ax.text(j, i, f"{value:.1f}".replace("-0.0", "0.0"), ha="center", va="center", fontsize=7,
                 color="white" if abs(value) > 0.6 else BLACK)
 ax.set_title("(b) Spearman correlation", loc="left")
 for side in ax.spines.values():
@@ -417,7 +419,7 @@ ax.barh(range(8), class_counts.to_numpy(), color=bar_colours, edgecolor=BLACK, l
 ax.set_yticks(range(8), [f"{lab[0]} / {lab[1]} / {lab[2]}" for lab in class_counts.index])
 ax.invert_yaxis()
 for i, count in enumerate(class_counts.to_numpy()):
-    ax.text(count + 0.8, i, str(count), va="center", fontsize=7)
+    ax.text(count + 0.8, i, str(count), va="center", fontsize=8)
 ax.set_xlabel("Squares"); ax.set_xlim(0, class_counts.max() * 1.18)
 ax.set_title("(c) Classes H / P / V", loc="left")
 fig.savefig(FIGDIR / "fig3_dimensions.png")
@@ -618,7 +620,7 @@ for ax, column, bar, ylabel in zip(axs, ["spearman_p10", "jaccard_p10"], [0.90, 
     ax.set_xlabel("Fire samples per square"); ax.set_ylabel(ylabel)
     ax.set_ylim(0.5, 1.01); ax.grid(alpha=0.25, linewidth=0.5)
 axs[0].set_title("(a) Whole ranking", loc="left"); axs[1].set_title("(b) Top 20% of squares", loc="left")
-axs[1].legend(frameon=False, fontsize=6.5, loc="lower right")
+axs[1].legend(frameon=False, fontsize=7.5, loc="lower right")
 fig.savefig(FIGDIR / "fig4_stability.png")
 plt.show()
 distinct_stability.set_index("metric")[["spearman_p10", "jaccard_p10"]].round(3)
@@ -692,7 +694,7 @@ for (set_name, colour, marker) in [("four AUCs", RED, "o"), ("H, P, V", BLUE, "s
     ax.plot(range(2, 7), cluster_table.loc[set_name].silhouette, color=colour, marker=marker, markersize=4, label=set_name)
 ax.set_xlabel("Number of clusters K"); ax.set_ylabel("Silhouette score"); ax.set_ylim(0, 1)
 ax.set_xticks(range(2, 7)); ax.grid(alpha=0.25, linewidth=0.5)
-ax.legend(frameon=False, title="Features", title_fontsize=7); ax.set_title("(a) Cluster quality", loc="left")
+ax.legend(frameon=False, title="Features", title_fontsize=8); ax.set_title("(a) Cluster quality", loc="left")
 
 for ax, k, title in zip(axs[1:], (2, 3), ("(b) K = 2", "(c) K = 3")):
     lab = labels_k["four AUCs", k]
@@ -702,7 +704,8 @@ for ax, k, title in zip(axs[1:], (2, 3), ("(b) K = 2", "(c) K = 3")):
         ax.scatter(components[members, 0], components[members, 1], s=12, color=colour, alpha=0.8, linewidth=0,
                    label=f"cluster {rank + 1} (n = {members.sum()})")
     ax.set_xlabel(f"PC1 ({pca.explained_variance_ratio_[0]:.0%})"); ax.set_ylabel(f"PC2 ({pca.explained_variance_ratio_[1]:.0%})")
-    ax.legend(frameon=False, fontsize=6.5); ax.set_title(title, loc="left")
+    ax.set_xlim(components[:, 0].min() - 0.8, components[:, 0].max() + 3.5)     # room for the legend
+    ax.legend(frameon=False, fontsize=7.5, loc="center right", bbox_to_anchor=(1.0, 0.33)); ax.set_title(title, loc="left")
 fig.savefig(FIGDIR / "fig5_clusters.png")
 plt.show()
 display(loadings.round(2))
@@ -892,13 +895,13 @@ for ax, column, title, xlabel in [(axs[0], "share of V removed", "(a) Vulnerabil
             ax.plot(100 * union_v4_corrected.loc[option, column], position, marker="^", color=BLACK, markersize=4.5,
                     markerfacecolor="white", linestyle="")
     ax.set_xlim(0, 100); ax.set_xlabel(xlabel); ax.set_title(title, loc="left")
-    ax.set_yticks(positions, [OPTION_STYLE[o][0] for o in V4_OPTIONS] if ax is axs[0] else [], fontsize=7)
+    ax.set_yticks(positions, [OPTION_STYLE[o][0] for o in V4_OPTIONS] if ax is axs[0] else [], fontsize=8)
 marker_handles = [Line2D([], [], marker="D", color=BLACK, markerfacecolor="white", linestyle="", markersize=4,
                          label="fires as first run")]
 if FIRESET == "urban":
     marker_handles.append(Line2D([], [], marker="^", color=BLACK, markerfacecolor="white", linestyle="", markersize=4.5,
                                  label="buildings corrected"))
-axs[1].legend(handles=marker_handles, frameon=False, fontsize=6.5, loc="lower right")
+axs[1].legend(handles=marker_handles, frameon=False, fontsize=7.5, loc="lower right")
 
 ax = axs[2]
 for option, colour, marker, style, label in [("A-arc", BLUE, "o", "-", "roads only"), ("B60", GREEN, "s", "-", "clear 60 m"),
@@ -906,7 +909,7 @@ for option, colour, marker, style, label in [("A-arc", BLUE, "o", "-", "roads on
     ax.plot(by_radius.columns, by_radius.loc[option], color=colour, marker=marker, markersize=4, linestyle=style, label=label)
 ax.set_xticks([30, 60, 90, 120]); ax.set_xlabel("Contact distance (m)")
 ax.set_ylabel("Reduction of road nodes lost (pp)"); ax.set_ylim(0, None); ax.grid(alpha=0.25, linewidth=0.5)
-ax.legend(frameon=False, fontsize=6.5, loc="upper right"); ax.set_title("(c) Earlier fires", loc="left")
+ax.legend(frameon=False, fontsize=7.5, loc="upper right"); ax.set_title("(c) Earlier fires", loc="left")
 fig.savefig(FIGDIR / "fig6_mitigation.png")
 plt.show()
 by_radius.round(2)
@@ -1195,7 +1198,7 @@ ax.scatter(np.maximum(own.reindex(top), floor), np.maximum(imported.reindex(top)
 ax.plot([floor, 0.3], [floor, 0.3], color=GREY, linewidth=0.8, linestyle="--", label="imported = own")
 ax.set_xscale("log"); ax.set_yscale("log")
 ax.set_xlabel("Own loss (fires started in the square)"); ax.set_ylabel("Imported loss (one fire in every other square)")
-ax.set_title("(b) Own against imported loss", loc="left"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+ax.set_title("(b) Own against imported loss", loc="left"); ax.legend(frameon=False, loc="upper left", fontsize=7.5)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig8_spillover.png")
 plt.show()
@@ -1294,7 +1297,7 @@ both = list(set(R.nlargest(23).index) & set(scores.V.nlargest(23).index))
 ax.scatter(scores.V[both], R[both], s=14, color=RED, zorder=3, label="top 23 under both")
 ax.set_xscale("symlog", linthresh=1e-3); ax.set_yscale("symlog", linthresh=1e-5)
 ax.set_xlabel("V (fires inside each square)"); ax.set_ylabel("Regional loss (fires anywhere)")
-ax.set_title("(b) Two designs compared", loc="left"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+ax.set_title("(b) Two designs compared", loc="left"); ax.legend(frameon=False, loc="upper left", fontsize=7.5)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig9_regional.png")
 plt.show()
@@ -1437,7 +1440,7 @@ for poly in getattr(outline, "geoms", [outline]):
 xs = [square_corner_km(g)[0] - X0 for g in tunnel.index]; ys = [square_corner_km(g)[1] - Y0 for g in tunnel.index]
 ax.set_xlim(min(xs) - 2.5, max(xs) + 4); ax.set_ylim(min(ys) - 2.5, max(ys) + 4)
 plt.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, end_loss.max()), cmap=cm), ax=ax, shrink=0.6, label="loss")
-ax.plot([], [], color=BLUE, label="1991 perimeter"); ax.legend(frameon=False, loc="upper left", fontsize=6.5)
+ax.plot([], [], color=BLUE, label="1991 fire"); ax.legend(frameon=False, loc="lower left", fontsize=7.5)
 
 ax = axs[1]
 SELECTED_NAME = {"urban": "final inputs", "corrected": "buildings corrected (selected)", "v4": "as first run (selected)"}[FIRESET]
@@ -1451,7 +1454,8 @@ for table, style, name in [(overlap, "-", SELECTED_NAME), (overlap_corrected, "-
         if style == "-":
             ax.fill_between(g.min().index, 100 * g.min(), 100 * g.max(), color=colour, alpha=0.18, linewidth=0)
 ax.set_xlabel("Minutes after ignition"); ax.set_ylabel("Share of 1991 perimeter burned (%)")
-ax.set_title("(b) Perimeter reached", loc="left"); ax.legend(frameon=False, fontsize=5.5, loc="upper left")
+ax.set_title("(b) Perimeter reached", loc="left")
+ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
 ax.grid(alpha=0.25, linewidth=0.5)
 
 ax = axs[2]
@@ -1462,11 +1466,13 @@ for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE
         values = [max(bench_table.loc[(k, wind, minute), "buildings"], 1) for k in main_steps]
         ax.plot(positions, values, color=colour, marker="o", markersize=3, linestyle=style, linewidth=1.1,
                 label=speed if minute == 480 else None)
-ax.axhline(BUILDINGS_1991, color=BLUE, linewidth=0.9, linestyle="--"); ax.text(-0.3, BUILDINGS_1991 * 1.15, "1991 total", color=BLUE, fontsize=6)
-ax.axhline(FIRST_HOUR_1991, color=BLUE, linewidth=0.9, linestyle=":"); ax.text(-0.3, FIRST_HOUR_1991 * 1.15, "1991, hour 1", color=BLUE, fontsize=6)
+ax.axhline(BUILDINGS_1991, color=BLUE, linewidth=0.9, linestyle="--", label="1991 total")
+ax.axhline(FIRST_HOUR_1991, color=BLUE, linewidth=0.9, linestyle=":", label="1991, hour 1")
 ax.set_yscale("log"); ax.set_xticks(positions, ["1", "2", "+fp", "3", "4"]); ax.set_xlabel("Fire inputs (step)")
 ax.set_ylabel("Buildings in burned cells")
-ax.set_title("(c) Step by step", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right", title="solid 8 h, dotted 1 h", title_fontsize=6)
+ax.set_title("(c) Step by step", loc="left")
+ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2,
+          title="model: solid 8 h, dotted 1 h", title_fontsize=7)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig10_tunnel.png")
 plt.show()
@@ -1584,11 +1590,11 @@ fact("steps_fires_compared", int(len(step["v4"]["log"].join(final["log"], lsuffi
 fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7), layout="constrained")
 ax = axs[0]
 ax.scatter(step["v4"]["V"][defined], final["V"][defined], s=9, facecolor="none", edgecolor=GREY, linewidth=0.7, zorder=2, label="as first run")
-ax.scatter(step["corrected"]["V"][defined], final["V"][defined], s=9, color=RED, zorder=3, label="building inputs corrected")
+ax.scatter(step["corrected"]["V"][defined], final["V"][defined], s=9, color=RED, zorder=3, label="buildings corrected")
 lim = float(final["V"].max()) * 1.05
 ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
 ax.set_xlabel("V with the earlier inputs"); ax.set_ylabel("V with the final inputs")
-ax.set_title("(a) Vulnerability", loc="left"); ax.grid(alpha=0.25, linewidth=0.5); ax.legend(frameon=False, fontsize=6, loc="lower right")
+ax.set_title("(a) Vulnerability", loc="left"); ax.grid(alpha=0.25, linewidth=0.5); ax.legend(frameon=False, fontsize=7, loc="lower right")
 ax = axs[1]
 names = ["1", "2", "3", "4"]
 reached = [step[k]["P"].sum() for k in order]
@@ -1597,14 +1603,15 @@ x = np.arange(len(order))
 ax.bar(x - 0.2, reached, width=0.4, color=BLUE, label="at nodes reached by fire")
 ax.bar(x + 0.2, stranded, width=0.4, color=ORANGE, label="without a safe route")
 ax.set_xticks(x, names); ax.set_xlabel("Fire inputs (step)"); ax.set_ylabel("Residents, sum over squares")
-ax.set_title("(b) Residents affected", loc="left"); ax.legend(frameon=False, fontsize=6, loc="upper left"); ax.grid(alpha=0.25, linewidth=0.5, axis="y")
+ax.set_ylim(0, max(reached + stranded) * 1.35)
+ax.set_title("(b) Residents affected", loc="left"); ax.legend(frameon=False, fontsize=7, loc="upper left"); ax.grid(alpha=0.25, linewidth=0.5, axis="y")
 ax = axs[2]
 for key, colour, style in [("v4", GREY, ":"), ("corrected", SKY, "--"), ("uniform", ORANGE, "-."), ("urban", RED, "-")]:
     log = step[key]["log"]
     values = np.sort(log[log.wind == "diablo"].reached_cells.to_numpy())
     ax.plot(values, np.arange(1, len(values) + 1) / len(values), color=colour, linestyle=style, linewidth=1.2, label=step[key]["label"][:1])
 ax.set_xscale("log"); ax.set_xlabel("Cells burned in 240 min, Diablo"); ax.set_ylabel("Share of fires")
-ax.set_title("(c) Fire size", loc="left"); ax.legend(frameon=False, fontsize=6, loc="lower right", title="step", title_fontsize=6)
+ax.set_title("(c) Fire size", loc="left"); ax.legend(frameon=False, fontsize=7, loc="lower right", title="step", title_fontsize=7)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig11_correction.png")
 plt.show()
@@ -1738,7 +1745,7 @@ ax.scatter(scores.V[llh], V_safe[llh], s=16, color=SKY, zorder=3, label="low H, 
 lim = float(max(scores.V.max(), V_safe.max())) * 1.05
 ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
 ax.set_xlabel("V, exits at the square boundary"); ax.set_ylabel("V, safe destinations")
-ax.set_title("(a) Two exit rules", loc="left"); ax.legend(frameon=False, fontsize=6.5, loc="upper left")
+ax.set_title("(a) Two exit rules", loc="left"); ax.legend(frameon=False, fontsize=7.5, loc="lower right")
 ax.grid(alpha=0.25, linewidth=0.5)
 continuous_map(axs[1], V_safe, "(b) V, safe destinations", "1 − mean AUC")
 ax = axs[2]
@@ -1747,8 +1754,8 @@ positions = np.arange(4)
 ax.bar(positions - width / 2, [1 - scores[m][defined].mean() for m in METRICS], width, color=GREY, label="square boundary")
 ax.bar(positions + width / 2, [1 - safe_part[m][defined].mean() for m in METRICS], width, color=BLUE, label="safe destinations")
 ax.set_xticks(positions, ["S", "C", "R", "E"]); ax.set_ylabel("Mean loss (1 − AUC)")
-ax.set_ylim(0, 0.08)
-ax.set_title("(c) By indicator", loc="left"); ax.legend(frameon=False, fontsize=6.5)
+ax.set_ylim(0, 0.105)
+ax.set_title("(c) By indicator", loc="left"); ax.legend(frameon=False, fontsize=7.5, loc="upper right")
 fig.savefig(FIGDIR / "fig12_safe_destinations.png")
 plt.show()
 safe_table.round(3)
@@ -1864,7 +1871,146 @@ tubbs[["members", "jaccard", "precision", "recall", "area_ratio", "building_cell
 # so it cannot test the first-hour weakness found on the Tunnel Fire.
 
 # %% [markdown]
-# ## 16. Register of numbers quoted in the paper
+# ## 16. Realistic fires and homeowners insurance by ZIP code
+#
+# The fires above sample ignitions evenly inside each square under two fixed winds, which answers how egress fails
+# once a fire starts, not how likely a building is to burn in a given year. For that we ran a second set of fires
+# (`paper_draft/extensions/`, outputs in `paper_draft/urban_results/realism/`):
+#
+# - **Where fires start**: ignition density from the FPA-FOD record of US wildfires 1992–2024 (kernel density, 500 m,
+#   plus 20% spread evenly over burnable cells; `ignition_density.py`).
+# - **Weather**: hourly observations at Oakland airport (KOAK) 1973–2025. A Diablo hour has wind from 330° to 100°,
+#   at least 15 mph and relative humidity at most 30% (`diablo_events.py`). Eight of the fire-season (September to
+#   December) events, spread evenly by severity and including 20 October 1991, drive the fires hour by hour with
+#   WindNinja wind fields and fuel moisture of each hour (`event_winds.py`); 2,048 ignitions per event, 480 minutes.
+# - **How often**: thirteen fires of at least 100 acres burned in the East Bay hills in 1923–2025, seven under
+#   Diablo winds (`paper_draft/inputs/history/east_bay_hills_fires.csv`). The yearly rate of fires is set so that
+#   the predicted number of large fires matches this record (`annual_burn.py`). The model with this rate predicts
+#   more buildings burned per year than the record shows (no firefighting is simulated), so every loss is reported
+#   as a range: the model as run, and scaled down so that buildings burned per year match the record.
+# - **Insurance**: average homeowners premium, dwelling coverage and policy count of 2021–2023 by ZIP code from
+#   the California Department of Insurance (SB 824 data), and California FAIR Plan policies (the insurer of last
+#   resort) in September 2022 and June 2026 by ZIP code (`paper_draft/inputs/insurance/`).
+#
+# The expected yearly wildfire loss of an average policy is the yearly burn chance of the ZIP code's buildings times
+# its average dwelling coverage, counting a burned house as a total loss. A ZIP code is in the comparison when at
+# least half of its buildings lie inside the study squares and it has at least 100 policies.
+
+# %%
+import sys
+sys.path.insert(0, str(DRAFT / "extensions"))
+import insurance_figures as INS
+
+REAL = EXT_URBAN / "realism"
+annual = json.loads((REAL / "annual" / "annual_burn.json").read_text())
+ign = json.loads((REAL / "ignitions" / "summary.json").read_text())
+season_events = pd.read_csv(REAL / "events" / "diablo_events_season.csv")
+top_events = json.loads((REAL / "events" / "diablo_events_top.json").read_text())
+scale = annual["history"]["buildings_per_year"] / annual["predicted_buildings_burned_per_year"]
+ins = INS.load_table(REAL / "annual" / "insurance_zip_annual_burn.csv", DRAFT / "inputs" / "insurance" / "fair_plan_zip.csv")
+zones, zone_bounds = INS.load_zones(DRAFT / "inputs" / "insurance" / "zip_zones.geojson", ins["zip"])
+SRC_R = "urban_results/realism"
+
+fact("real_ignitions_recorded", ign["points_in_domain"], f"{SRC_R}/ignitions/summary.json, FPA-FOD 1992-2024")
+fact("real_ignitions_with_time", ign["with_time"], f"{SRC_R}/ignitions/summary.json")
+fact("real_ignitions_in_diablo_hour", ign["in_diablo_hour"], f"{SRC_R}/ignitions/summary.json")
+fact("real_ignition_mass_oakland", ign["city_mass"]["Oakland"], "share of the ignition density in Oakland")
+fact("real_events_season", len(season_events), f"{SRC_R}/events/diablo_events_season.csv")
+fact("real_events_used", len(top_events), f"{SRC_R}/events/diablo_events_top.json")
+fact("real_events_years", f"{min(e['event'][1:5] for e in top_events)}-{max(e['event'][1:5] for e in top_events)}", "years of the 8 events")
+fact("real_fires_diablo", annual["diablo"]["fires"], f"{SRC_R}/annual/annual_burn.json")
+fact("real_fires_onshore", annual["onshore"]["fires"], f"{SRC_R}/annual/annual_burn.json")
+fact("real_history_years", annual["years"], "1923-2025")
+fact("real_history_large_diablo", annual["history"]["large_diablo"], "fires of at least 100 acres")
+fact("real_history_large_other", annual["history"]["large_other"], "fires of at least 100 acres")
+fact("real_history_buildings", annual["history"]["buildings_destroyed"], "single-family homes plus apartment buildings")
+fact("real_history_buildings_per_year", annual["history"]["buildings_per_year"], "1923-2025")
+fact("real_q_large_diablo", annual["diablo"]["q_large"], "share of Diablo fires that reach 100 acres")
+fact("real_rate_diablo", annual["rate_per_year"]["diablo_fires"], "Diablo ignitions per year in the domain")
+fact("real_rate_diablo_ci", "{:.3f}-{:.3f}".format(*annual["rate_per_year"]["diablo_fires_90ci"]), "90% interval, Poisson on 7 fires")
+fact("real_predicted_buildings_per_year", annual["predicted_buildings_burned_per_year"], "model as run")
+fact("real_over_record", 1 / scale, "predicted over recorded buildings burned per year")
+fact("real_scale", scale, "factor that matches the record")
+fact("real_p_mean_building_cells", annual["annual_prob_building_cells"]["mean"], "mean yearly burn chance of building cells")
+fact("real_p99_building_cells", annual["annual_prob_building_cells"]["p50_p90_p99_max"][2], "99th percentile")
+
+fact("ins_zips", len(ins), "ZIP codes compared")
+fact("ins_zips_fair", int(ins.fair_growth.notna().sum()), "ZIP codes with FAIR Plan counts in both years")
+groups = INS.group_summary(ins, scale)
+for name in ("Hills", "Flats"):
+    g, k = groups[name], name.lower()
+    fact(f"ins_{k}_zips", len(g["zips"]), "ZIP codes")
+    fact(f"ins_{k}_burned_per_1000", g["risk"], "buildings burned per 1,000 per year, weighted by policies")
+    fact(f"ins_{k}_premium", g["premium"], "average premium, dollars per year")
+    fact(f"ins_{k}_rate", g["rate"], "premium per $1,000 of dwelling coverage")
+    fact(f"ins_{k}_share", f"{100 * g['share_lo']:.0f}-{100 * g['share_hi']:.0f}", "wildfire loss over premium, percent")
+    fact(f"ins_{k}_fair_growth", g["fair"], "FAIR Plan policies June 2026 over September 2022")
+fact("ins_risk_ratio", groups["Hills"]["risk"] / groups["Flats"]["risk"], "hills over flats")
+both = ins.dropna(subset=["fair_growth"])
+rho_fair = spearmanr(both.p_annual, both.fair_growth)
+fact("ins_spearman_risk_fair", rho_fair.statistic, "ZIP codes with both FAIR Plan counts")
+fact("ins_spearman_risk_fair_p", rho_fair.pvalue, "two-sided")
+fact("ins_spearman_risk_insurer_high", spearmanr(ins.p_annual, ins.share_high_extreme).statistic,
+     "model against the insurers' share of policies in high or extreme wildfire risk (SB 824)")
+fact("ins_spearman_risk_rate", spearmanr(ins.p_annual, ins.rate_per_1000).statistic, "model against premium per $1,000")
+X = np.column_stack([np.ones(len(ins)), ins.cov_a / 1000])
+coef, *_ = np.linalg.lstsq(X, ins.premium, rcond=None)
+resid = ins.premium - X @ coef
+fact("ins_premium_base", coef[0], "premium = base + slope x coverage/1000")
+fact("ins_premium_slope", coef[1], "dollars per $1,000 of coverage")
+fact("ins_premium_r2", 1 - resid.var() / ins.premium.var(), "coverage alone")
+fact("ins_spearman_resid_risk", spearmanr(resid, ins.p_annual).statistic, "premium left after coverage against modeled risk")
+top2 = ins.sort_values("wildfire_eal", ascending=False).head(2)
+fact("ins_top_zips", " and ".join(INS.NAMES[z] for z in top2.zip), "highest expected wildfire loss")
+fact("ins_top_share", f"{100 * (top2.wildfire_eal_share_of_premium * scale).min():.0f}-{100 * top2.wildfire_eal_share_of_premium.max():.0f}",
+     "wildfire loss over premium in those two, percent")
+
+# %% [markdown]
+# ### Figures 13–16: where the risk is, and what the insurance market shows
+
+# %%
+numbers = {"scale_to_buildings_record": scale}
+with plt.rc_context(INS.STYLE):
+    for draw in (lambda: INS.fig1(REAL / "annual" / "annual_burn_buildings.npz", zones, zone_bounds,
+                                  FIGDIR / "fig13_burn_chance.png", numbers, paper=True),
+                 lambda: INS.fig2(ins, zones, zone_bounds, FIGDIR / "fig14_risk_vs_fair.png", numbers, paper=True),
+                 lambda: INS.fig3(ins, scale, FIGDIR / "fig15_premium_vs_loss.png", numbers, paper=True),
+                 lambda: INS.fig4(ins, scale, FIGDIR / "fig16_hills_flats.png", numbers, paper=True)):
+        draw()
+        plt.show()
+for label, n in numbers["fig1_buildings_per_class"].items():
+    fact("ins_buildings_" + {"less than 1 in 10,000 years": "below_1e4", "1 in 10,000 to 1 in 1,000 years": "1e4_1e3",
+                             "1 in 1,000 to 1 in 200 years": "1e3_200", "more often than 1 in 200 years": "above_200"}[label],
+         n, "building count by yearly burn chance, inside the compared ZIP codes")
+stored = json.loads((REAL / "figures" / "figure_numbers.json").read_text())
+assert stored["fig1_buildings_per_class"] == numbers["fig1_buildings_per_class"]
+assert abs(stored["fig4_risk_ratio"] - numbers["fig4_risk_ratio"]) < 1e-9
+print("[OK] numbers match the stored slide figures (urban_results/realism/figures/figure_numbers.json)")
+pd.DataFrame(groups).T.drop(columns="zips").round(3)
+
+# %% [markdown]
+# **Figure 13.** Modeled chance that a building burns in a given year, by 30 m cell with at least one building,
+# inside the compared ZIP codes (names given for the hill ZIP codes). The risk sits in a narrow band along the ridge
+# from Claremont to Montclair; almost all buildings of the flats burn less often than once in 10,000 years.
+#
+# **Figure 14.** (a) Modeled buildings burned per 1,000 per year in each ZIP code. (b) FAIR Plan policies in June 2026
+# over September 2022. Growth is largest in the hills, but several flatland ZIP codes also grew several-fold, and
+# the rank correlation over the ZIP codes with both counts is modest.
+#
+# **Figure 15.** Average homeowners premium of 2021–2023 (grey) and the expected yearly wildfire loss of an average
+# policy, as run (light) and matched to the buildings destroyed in 1923–2025 (dark). Hill ZIP codes in bold.
+#
+# **Figure 16.** Hill against flatland ZIP codes, averages weighted by homeowners policies: (a) modeled risk,
+# (b) wildfire loss as a share of the premium, (c) premium per $1,000 of coverage, (d) growth of FAIR Plan policies.
+#
+# The hills carry about 24 times the modeled risk of the flats, yet paid about the same per dollar of coverage in
+# 2021–2023: premiums follow coverage almost exactly, the small remainder rises only weakly with modeled risk, and
+# the premium per $1,000 of coverage does not rise with it. Insurers'
+# own risk scores agree with the model's ranking of ZIP codes. Policies moved to the FAIR Plan faster in the hills.
+# The data are averages by ZIP code before the 2025 rate filings and do not show individual pricing.
+
+# %% [markdown]
+# ## 17. Register of numbers quoted in the paper
 
 # %%
 def tex_forms(value):

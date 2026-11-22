@@ -13,4 +13,4 @@ nbformat>=5.9
 scikit-learn>=1.4
 nbconvert>=7
 ipykernel>=6
-rasterio>=1.3  # paper_draft/extensions only
+rasterio>=1.3  # paper_draft/extensions and section 16 of the notebook

@@ -4,12 +4,13 @@ The first section is the one slide; the others are backup figures for questions.
 
 ## Hazard, exposure, and egress loss point to different places
 
-About 2 minutes. Motivation in one sentence, then data, method and results only.
-1. Motivation (10 s): Hazard maps show where wildfire burns, not whether residents can still drive out, or whether insurance prices that risk.
-2. Data and method (30 s): We split Berkeley and Oakland into 111 squares of 1.5 km. ELMFIRE simulates 6,276 fires on LANDFIRE fuels, Overture buildings and WindNinja winds. A road closes when fire comes within 60 m, and every ten minutes for two hours we compute four egress indicators on the OpenStreetMap network. Their average loss is vulnerability V, which we compare with CAL FIRE hazard H and residents reached P.
-3. Results (40 s): The three point to different places: H and V correlate at only 0.53, and P is unrelated to both. The top fifth of squares holds half of all loss. In 22 target squares, clearing fuel 60 m along up to ten corridors per square removes half of V; keeping the roads open alone removes 17%.
-4. Insurance (35 s): A second set of 16,384 fires, started where fires have been recorded, driven by 8 historical Diablo wind events and scaled to the 1923–2025 fire record, gives every building a yearly burn chance. Against Department of Insurance data by ZIP code: hill ZIP codes carry 24 times the risk of the flats but paid the same per $1,000 of coverage; wildfire alone is 17 to 43% of the hill premium; FAIR Plan policies grew 4.0 times in the hills and 2.6 times in the flats.
-5. Caveat (5 s): Airport winds understate ridge winds, and without firefighting the model burns 2.5 times the record, so we report a range.
+About 2 minutes. No motivation: method on data, then results, then next steps.
+1. Data and method (30 s): We split Berkeley and Oakland into 111 squares of 1.5 km. In each square we simulated 64 fires with ELMFIRE, using LANDFIRE fuels, Overture buildings and WindNinja terrain winds. A road closes when fire comes within 60 m. Every ten minutes for two hours we measure four egress indicators on the OpenStreetMap network; their average loss is a square's vulnerability V, which we compare with CAL FIRE hazard H and the residents the fire reaches, P.
+2. Result 1 (25 s): The three point to different places. H and V correlate at only 0.53, and P is unrelated to both. On the map, blue squares have low hazard but high vulnerability, because their street networks are sparse.
+3. Result 2 (15 s): Loss is concentrated: the top fifth of squares holds half of it. The ranking holds with four-hour fires, 45 mph winds and gusts; what changes is how much is lost, not which squares lose it.
+4. Result 3 (20 s): In 22 target squares, clearing fuel within 60 m of up to ten key roads per square gives a safe route back to 54% of cut-off residents. Keeping those roads open alone helps only 2%, because fire mostly reaches people at their own junctions.
+5. Result 4 (20 s): A second set of 16,384 fires, started where fires have been recorded, driven by 8 historical Diablo wind events and scaled to the 1923–2025 fire record, gives hill ZIP codes 24 times the yearly burn risk of the flats. Yet hill homes paid the same premium per $1,000 of coverage, and FAIR Plan policies grew 4.0-fold in the hills against 2.6-fold in the flats.
+6. Next and caveat (10 s): Next, we will model queueing on the arterials leaving the hills and add time-varying winds, scored against the 1991 fire's progression. The fires are unsuppressed and burn 2.5 times the record, so we report a range.
 
 ## Backup 1 · Yearly burn chance of each building
 

@@ -1,0 +1,38 @@
+{
+  "scope": "stored CSVs only; no ELMFIRE execution, input rasters, or physical calibration",
+  "status": "PASS",
+  "source": "paper_draft/urban_results",
+  "counts": {
+    "n_squares": 111,
+    "snapshot_rows": 92352,
+    "fire_samples_total": 7104,
+    "distinct_fires_simulated": 6276,
+    "fire_samples_reused": 828,
+    "ignition_draws": 3552,
+    "reused_ignition_draws": 414,
+    "undefined_efficiency_sample_groups": 64,
+    "auc_mismatches": 0,
+    "endpoint_mismatches": 0,
+    "metric_increases": 0,
+    "spill120_pairs": 10786,
+    "spill120_cross_square_pairs": 5999,
+    "spill120_cross_square_fires": 3399,
+    "extended_240_rows": 21312,
+    "safety_changed_at_120_with_240_horizon": 71,
+    "increased_unsafe_population_at_120_with_240_horizon": 69,
+    "tunnel_benchmark_rows": 432,
+    "tunnel_benchmark_groups": 108
+  },
+  "unverified": [
+    "ELMFIRE binary, patched source and original wind/fuel/building input files",
+    "fire arrival raster temporal/geospatial continuity and raster georeferencing",
+    "historical first-hour spread-speed and perimeter predictive validity",
+    "modelled 60-m road closure rule and traffic congestion"
+  ],
+  "notes": [
+    "Cross-square pairs evidence fire exposure outside an ignition's square, not a spatial connectivity proof for a single fire perimeter.",
+    "Safety at t<=120 depends on whether closures after t=120 are considered; this follows the closure(horizon) cap in extended_egress.py. It is not evidence by itself that 120- and 240-minutes fire rasters differ."
+  ],
+  "failures": [],
+  "failure_count": 0
+}

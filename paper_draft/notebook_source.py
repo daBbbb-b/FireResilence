@@ -21,8 +21,8 @@
 # | `contrib_priority_mitigation/fire_results/targets.csv` | the 22 target squares of that experiment |
 # | `paper_draft/inputs/legacy_clustering/cluster_results.csv` | earlier K-means result on the previous indicator set (branch `gcliu/vulnerability-analysis`) |
 # | `paper_draft/urban_results/` | every table of the fires behind the paper (`FIRESET = "urban"`, the default): building inputs corrected, every building footprint, tree-canopy vegetation in developed cells, terrain-following wind. Per-snapshot indicators in `snapshots/`, per-fire summaries of the 120- and 240-minute, 45 mph, gusty-wind, cross-boundary, regional and intervention runs, and the 1991 Tunnel Fire comparisons |
-# | `paper_draft/corrected_results/` | the same tables from the fires with only the two building inputs corrected (`FIRESET = "corrected"`), used as the second step in section 11 and in the comparisons of sections 5 and 10 |
-# | `paper_draft/extension_results/*.csv` | per-fire summaries from the fires as first run (`FIRESET = "v4"`, first step in section 11) and the evaluation of the mapped historical perimeters |
+# | `paper_draft/corrected_results/` | the same tables from the fires with only the two building inputs corrected (`FIRESET = "corrected"`), kept to reproduce the earlier tables |
+# | `paper_draft/extension_results/*.csv` | per-fire summaries from the fires behind experiment_v4 (`FIRESET = "v4"`) and the evaluation of the mapped historical perimeters |
 # | `paper_draft/inputs/regional/ignition_manifest.json` | ignition design of the earlier regional panel (research repository, Line A) |
 # | `paper_draft/inputs/frap/` | CAL FIRE FRAP perimeters that intersect the study area, and the 1991 Tunnel Fire proxy ignition |
 # | `paper_draft/urban_results/realism/` | realistic fires of section 16: ignition record, Diablo events, yearly burn chance per building (`annual/annual_burn_buildings.npz`) and per ZIP code with insurance data |
@@ -51,7 +51,7 @@ from sklearn.metrics import silhouette_score, adjusted_rand_score
 ROOT = Path.cwd()
 if ROOT.name == "notebooks":
     ROOT = ROOT.parent
-# Three sets of fires for the same ignitions and winds (section 11 compares them):
+# Three sets of fires for the same ignitions and winds:
 # "urban":     the fires behind the paper. Building inputs corrected, every building footprint, tree-canopy vegetation in
 #              developed cells and terrain-following wind (paper_draft/extensions/build_urban_inputs.py, terrain_winds.py).
 # "corrected": only the two building inputs corrected (paper_draft/extensions/corrected_inputs.py).
@@ -877,7 +877,7 @@ mitigation_v4.round(3)
 OPTION_STYLE = {"A": ("chosen corridors\n+ their junctions", BLUE, ""), "A-arc": ("chosen corridors,\nroads only", BLUE, "///"),
                 "A-random": ("random corridors\n+ their junctions", GREY, ""), "A-random-arc": ("random corridors,\nroads only", GREY, "///"),
                 "B60": ("Clear fuel within 60 m", GREEN, ""), "B30": ("Clear fuel within 30 m", GREEN, "///")}
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 3.0), layout="constrained", width_ratios=[1.15, 1.0, 0.9])
+fig, axs = plt.subplots(1, 2, figsize=(5.6, 2.8), layout="constrained", width_ratios=[1.3, 1.0])
 positions = np.arange(len(V4_OPTIONS))[::-1]
 for ax, column, title, xlabel in [(axs[0], "share of V removed", "(a) Vulnerability V", "Share of V removed (%)"),
                                   (axs[1], "share of residents", "(b) Residents", "Share regaining a safe route (%)")]:
@@ -889,40 +889,17 @@ for ax, column, title, xlabel in [(axs[0], "share of V removed", "(a) Vulnerabil
             ax.errorbar(value, position, xerr=[[value - 100 * union_v4.loc[option, "share low"]],
                                                [100 * union_v4.loc[option, "share high"] - value]],
                         color=BLACK, linewidth=0.9, capsize=2)
-        ax.plot(100 * union_v4_before.loc[option, column], position, marker="D", color=BLACK, markersize=4,
-                markerfacecolor="white", linestyle="")
-        if FIRESET == "urban":
-            ax.plot(100 * union_v4_corrected.loc[option, column], position, marker="^", color=BLACK, markersize=4.5,
-                    markerfacecolor="white", linestyle="")
     ax.set_xlim(0, 100); ax.set_xlabel(xlabel); ax.set_title(title, loc="left")
     ax.set_yticks(positions, [OPTION_STYLE[o][0] for o in V4_OPTIONS] if ax is axs[0] else [], fontsize=8)
-marker_handles = [Line2D([], [], marker="D", color=BLACK, markerfacecolor="white", linestyle="", markersize=4,
-                         label="fires as first run")]
-if FIRESET == "urban":
-    marker_handles.append(Line2D([], [], marker="^", color=BLACK, markerfacecolor="white", linestyle="", markersize=4.5,
-                                 label="buildings corrected"))
-axs[1].legend(handles=marker_handles, frameon=False, fontsize=7.5, loc="lower right")
-
-ax = axs[2]
-for option, colour, marker, style, label in [("A-arc", BLUE, "o", "-", "roads only"), ("B60", GREEN, "s", "-", "clear 60 m"),
-                                             ("B30", GREEN, "s", ":", "clear 30 m")]:
-    ax.plot(by_radius.columns, by_radius.loc[option], color=colour, marker=marker, markersize=4, linestyle=style, label=label)
-ax.set_xticks([30, 60, 90, 120]); ax.set_xlabel("Contact distance (m)")
-ax.set_ylabel("Reduction of road nodes lost (pp)"); ax.set_ylim(0, None); ax.grid(alpha=0.25, linewidth=0.5)
-ax.legend(frameon=False, fontsize=7.5, loc="upper right"); ax.set_title("(c) Earlier fires", loc="left")
 fig.savefig(FIGDIR / "fig6_mitigation.png")
 plt.show()
-by_radius.round(2)
 
 # %% [markdown]
 # **Figure 6.** Effect of idealised interventions in the 22 target squares, measured on fires that were not used to
 # choose the corridors (120 minutes, final fire inputs). (a) Share of the vulnerability V removed, with 95% bootstrap
 # intervals over ignitions. (b) Share of the residents left without a safe route who regain one. Filled bars protect
 # corridors together with their end junctions or clear a 60 m band; hatched bars protect the road only or clear a
-# 30 m band; diamonds give the same quantity for the fires as first run, in which no building could spread fire, and
-# triangles for the fires with only the building inputs corrected.
-# (c) The node-loss experiment of the team's ELMFIRE line (fires as first run): dependence on the assumed
-# distance at which fire closes a road.
+# 30 m band.
 
 # %% [markdown]
 # ### Where do the target squares fall in the eight classes?
@@ -1428,7 +1405,7 @@ import geopandas as gpd
 
 frap = gpd.read_file(DRAFT / "inputs/frap/frap_domain_26910.geojson").to_crs(26910)
 outline = frap.loc[frap.FIRE_NAME == "TUNNEL"].geometry.iloc[0]
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.9), layout="constrained", gridspec_kw={"width_ratios": [1.1, 1, 1]})
+fig, axs = plt.subplots(1, 2, figsize=(5.6, 2.9), layout="constrained", gridspec_kw={"width_ratios": [1.1, 1]})
 ax = axs[0]
 end_loss = tunnel.loss.reindex(squares)
 cm = plt.get_cmap("magma_r")
@@ -1443,36 +1420,15 @@ plt.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, end_loss.max()), cmap=c
 ax.plot([], [], color=BLUE, label="1991 fire"); ax.legend(frameon=False, loc="lower left", fontsize=7.5)
 
 ax = axs[1]
-SELECTED_NAME = {"urban": "final inputs", "corrected": "buildings corrected (selected)", "v4": "as first run (selected)"}[FIRESET]
-for table, style, name in [(overlap, "-", SELECTED_NAME), (overlap_corrected, "--", "buildings corrected"), (overlap_before, ":", "as first run")]:
-    for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
-        part = table[table.wind == wind]
-        part = part[part.simulated_minutes == part.simulated_minutes.max()]
-        g = part.groupby("minute").recall
-        ax.plot(g.median().index, 100 * g.median(), color=colour, linestyle=style, marker="o" if style == "-" else None,
-                markersize=3, linewidth=1.2, label=f"{name}, {speed}")
-        if style == "-":
-            ax.fill_between(g.min().index, 100 * g.min(), 100 * g.max(), color=colour, alpha=0.18, linewidth=0)
+for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
+    part = overlap[overlap.wind == wind]
+    part = part[part.simulated_minutes == part.simulated_minutes.max()]
+    g = part.groupby("minute").recall
+    ax.plot(g.median().index, 100 * g.median(), color=colour, marker="o", markersize=3, linewidth=1.2, label=speed)
+    ax.fill_between(g.min().index, 100 * g.min(), 100 * g.max(), color=colour, alpha=0.18, linewidth=0)
 ax.set_xlabel("Minutes after ignition"); ax.set_ylabel("Share of 1991 perimeter burned (%)")
 ax.set_title("(b) Perimeter reached", loc="left")
-ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
-ax.grid(alpha=0.25, linewidth=0.5)
-
-ax = axs[2]
-main_steps = ["as_first_run", "corrected", "all_footprints", "canopy10", "terrain_wind"]
-positions = np.arange(len(main_steps))
-for wind, colour, speed in [("diablo", RED, "25 mph"), ("diablo_extreme", PURPLE, "45 mph")]:
-    for minute, style in [(480, "-"), (60, ":")]:
-        values = [max(bench_table.loc[(k, wind, minute), "buildings"], 1) for k in main_steps]
-        ax.plot(positions, values, color=colour, marker="o", markersize=3, linestyle=style, linewidth=1.1,
-                label=speed if minute == 480 else None)
-ax.axhline(BUILDINGS_1991, color=BLUE, linewidth=0.9, linestyle="--", label="1991 total")
-ax.axhline(FIRST_HOUR_1991, color=BLUE, linewidth=0.9, linestyle=":", label="1991, hour 1")
-ax.set_yscale("log"); ax.set_xticks(positions, ["1", "2", "+fp", "3", "4"]); ax.set_xlabel("Fire inputs (step)")
-ax.set_ylabel("Buildings in burned cells")
-ax.set_title("(c) Step by step", loc="left")
-ax.legend(frameon=False, fontsize=7, loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2,
-          title="model: solid 8 h, dotted 1 h", title_fontsize=7)
+ax.legend(frameon=False, fontsize=7.5, loc="upper left", title="north-east wind", title_fontsize=7.5)
 ax.grid(alpha=0.25, linewidth=0.5)
 fig.savefig(FIGDIR / "fig10_tunnel.png")
 plt.show()
@@ -1480,28 +1436,13 @@ plt.show()
 # %% [markdown]
 # **Figure 10.** (a) Loss of egress in the squares reached by the mapped 1991 Tunnel Fire perimeter (blue), if the
 # whole area had burned before evacuation (end state, 120-minute evaluation). (b) Share of the 1991 perimeter burned
-# by ELMFIRE fires started at the six fuel cells around the proxy ignition, with the final inputs (solid; line:
-# median, band: range), with only the building inputs corrected (dashed) and as first run (dotted). (c) Buildings in
-# the cells burned after one hour (dotted) and eight hours (solid) for each step of the inputs (1 as first run,
-# 2 building inputs corrected, +fp all footprints, 3 canopy vegetation, 4 terrain wind); blue lines are the 1991
-# record (790 homes in the first hour, 3,354 structures in all).
+# by ELMFIRE fires started at the six fuel cells around the 1991 flare-up (line: median, band: range).
 
 # %% [markdown]
-# ## 11. Effects of each fire-input update
+# ## 11. Fire inputs
 #
-# We ran the same ignitions, winds, and street networks across four fire-input stages:
-#
-# 1. **Initial run** (`experiment_v4/output` and `paper_draft/extension_results`): original 12-column building
-#    fuel table (unreadable by ELMFIRE 1.1) and building-size raster in square metres.
-# 2. **Building inputs corrected** (`paper_draft/corrected_results`, `extensions/corrected_inputs.py`): 16-column
-#    building fuel table and building size in metres.
-# 3. **Built-up area updated** (`extensions/build_urban_inputs.py`): every cell intersecting a building footprint
-#    classified as a building cell (matching ELMFIRE's validation cases, replacing the 10% roof-cover rule), and
-#    non-building developed cells with at least 10% NLCD tree canopy assigned vegetation fuel.
-# 4. **Terrain-following wind** (`extensions/terrain_winds.py`, WindNinja): spatially distributed wind fields
-#    replacing uniform winds. All primary results above use this final stage.
-#
-# Section 10 scores these stages on the 1991 Tunnel Fire; this section evaluates their impact across all squares.
+# What the final inputs contain, read from the receipts written by the scripts that prepared them
+# (`extensions/build_urban_inputs.py`, `fetch_tree_canopy.py`, `terrain_winds.py`).
 
 # %%
 assert FIRESET == "urban", ("Sections 11 to 16 compare or extend the fires behind the paper. With FIRESET = 'corrected' or 'v4' "
@@ -1533,97 +1474,9 @@ for profile, wind in receipt["terrain_winds"]["profiles"].items():
     fact(f"inputs_wind_{profile}_tunnel_ignition", wind["cell_tunnel_ignition"]["speed_mph"], "terrain-following wind in the 1991 ignition cell, mph")
 fact("inputs_wind_mesh_m", receipt["terrain_winds"]["mesh_m"], "WindNinja mesh")
 
-STEPS = {"v4": ("1 as first run", EXT_V4, ""), "corrected": ("2 building inputs corrected", EXT_CORRECTED, ""),
-         "uniform": ("3 + all footprints, canopy vegetation", EXT, "uniformwind_"), "urban": ("4 + terrain wind (paper)", EXT, "")}
-step = {}
-for key, (label, folder, prefix) in STEPS.items():
-    table = pd.read_csv(folder / f"{prefix}reference120_fires.csv")
-    V, P = square_V(table, 120), table.groupby("grid_id").pop_closed.mean()
-    step[key] = {"label": label, "V": V, "P": P, "class": classes_from(V, P),
-                 "unsafe": (table.pop_unsafe - table.pop_unsafe_at_0).groupby(table.grid_id).mean(),
-                 "log": pd.read_csv(folder / f"{prefix}ref240_fires_log.csv").set_index("case")}
-final = step["urban"]
-assert np.allclose(final["V"], scores.V, equal_nan=True)
-unsafe_after = final["unsafe"]
-
-rows = {}
-for key, s in step.items():
-    V, P = s["V"], s["P"]
-    row = {"median V": V.median(), "mean V": V.mean(), "largest V": V.max(),
-           "residents at nodes reached by fire (sum)": P.sum(), "residents without a safe route (sum)": s["unsafe"].sum(),
-           "Spearman of H and V": spearmanr(scores.H[defined], V[defined])[0],
-           "Spearman of P and V": spearmanr(P[defined], V[defined])[0],
-           "squares with high V": int((V >= V.mean())[defined].sum()),
-           "Spearman of V with the final set": spearmanr(V[defined], final["V"][defined])[0],
-           "top-23 squares shared with the final set": len(set(V.nlargest(23).index) & set(final["V"].nlargest(23).index)),
-           "squares in the same class as in the final set": float((s["class"] == final["class"])[defined].mean())}
-    for wind in ("diablo", "onshore", "diablo_extreme"):
-        part = s["log"][s["log"].wind == wind]
-        if len(part):
-            row[f"cells burned in 240 min, median, {wind}"] = part.reached_cells.median()
-            row[f"cells burned in 240 min, mean, {wind}"] = part.reached_cells.mean()
-    rows[s["label"]] = row
-    for name, value in row.items():
-        fact(f"step_{key}_" + re.sub(r"[^a-z0-9]+", "_", name.lower()).strip("_"), float(value), "120 min, reference winds, fire set " + key)
-steps_table = pd.DataFrame(rows)
-
-order = list(step)
-for a, b in list(zip(order[:-1], order[1:])) + [("v4", "urban"), ("corrected", "urban")]:
-    Va, Vb, Pa, Pb = step[a]["V"], step[b]["V"], step[a]["P"], step[b]["P"]
-    pair = f"step_{a}_to_{b}"
-    fact(f"{pair}_spearman_V", float(spearmanr(Va[defined], Vb[defined])[0]), "V of the two fire sets, 110 squares")
-    fact(f"{pair}_top23_overlap", len(set(Va.nlargest(23).index) & set(Vb.nlargest(23).index)), "top 23 by V")
-    fact(f"{pair}_class_agreement", float((step[a]["class"] == step[b]["class"])[defined].mean()), "squares in the same class")
-    fact(f"{pair}_squares_V_higher", int((Vb > Va + 1e-9)[defined].sum()), "squares whose V rose")
-    fact(f"{pair}_squares_V_lower", int((Vb < Va - 1e-9)[defined].sum()), "squares whose V fell")
-    fact(f"{pair}_spearman_P", float(spearmanr(Pa, Pb)[0]), "residents reached")
-    fact(f"{pair}_P_ratio", float(Pb.sum() / Pa.sum()), "residents reached, sum over squares")
-    fact(f"{pair}_unsafe_ratio", float(step[b]["unsafe"].sum() / step[a]["unsafe"].sum()), "residents without a safe route, sum over squares")
-    fact(f"{pair}_V_ratio_of_means", float(Vb.mean() / Va.mean()), "mean V")
-    both = step[a]["log"].join(step[b]["log"], lsuffix="_a", rsuffix="_b", how="inner")
-    for wind in ("diablo", "onshore"):
-        part = both[both.wind_b == wind]
-        fact(f"{pair}_fires_larger_{wind}", float((part.reached_cells_b > part.reached_cells_a).mean()), "same ignition and wind")
-        fact(f"{pair}_fires_smaller_{wind}", float((part.reached_cells_b < part.reached_cells_a).mean()), "same ignition and wind")
-fact("steps_fires_compared", int(len(step["v4"]["log"].join(final["log"], lsuffix="_a", rsuffix="_b", how="inner"))), "fires with the same ignition and wind in the first and the final set")
-
-fig, axs = plt.subplots(1, 3, figsize=(7.2, 2.7), layout="constrained")
-ax = axs[0]
-ax.scatter(step["v4"]["V"][defined], final["V"][defined], s=9, facecolor="none", edgecolor=GREY, linewidth=0.7, zorder=2, label="as first run")
-ax.scatter(step["corrected"]["V"][defined], final["V"][defined], s=9, color=RED, zorder=3, label="buildings corrected")
-lim = float(final["V"].max()) * 1.05
-ax.plot([0, lim], [0, lim], color=GREY, linewidth=0.8, linestyle="--")
-ax.set_xlabel("V with the earlier inputs"); ax.set_ylabel("V with the final inputs")
-ax.set_title("(a) Vulnerability", loc="left"); ax.grid(alpha=0.25, linewidth=0.5); ax.legend(frameon=False, fontsize=7, loc="lower right")
-ax = axs[1]
-names = ["1", "2", "3", "4"]
-reached = [step[k]["P"].sum() for k in order]
-stranded = [step[k]["unsafe"].sum() for k in order]
-x = np.arange(len(order))
-ax.bar(x - 0.2, reached, width=0.4, color=BLUE, label="at nodes reached by fire")
-ax.bar(x + 0.2, stranded, width=0.4, color=ORANGE, label="without a safe route")
-ax.set_xticks(x, names); ax.set_xlabel("Fire inputs (step)"); ax.set_ylabel("Residents, sum over squares")
-ax.set_ylim(0, max(reached + stranded) * 1.35)
-ax.set_title("(b) Residents affected", loc="left"); ax.legend(frameon=False, fontsize=7, loc="upper left"); ax.grid(alpha=0.25, linewidth=0.5, axis="y")
-ax = axs[2]
-for key, colour, style in [("v4", GREY, ":"), ("corrected", SKY, "--"), ("uniform", ORANGE, "-."), ("urban", RED, "-")]:
-    log = step[key]["log"]
-    values = np.sort(log[log.wind == "diablo"].reached_cells.to_numpy())
-    ax.plot(values, np.arange(1, len(values) + 1) / len(values), color=colour, linestyle=style, linewidth=1.2, label=step[key]["label"][:1])
-ax.set_xscale("log"); ax.set_xlabel("Cells burned in 240 min, Diablo"); ax.set_ylabel("Share of fires")
-ax.set_title("(c) Fire size", loc="left"); ax.legend(frameon=False, fontsize=7, loc="lower right", title="step", title_fontsize=7)
-ax.grid(alpha=0.25, linewidth=0.5)
-fig.savefig(FIGDIR / "fig11_correction.png")
-plt.show()
-steps_table.round(4)
-
-# %% [markdown]
-# **Figure 11.** The same ignitions, winds and street networks with four sets of fire inputs (1 as first run,
-# 2 building inputs corrected, 3 all footprints and canopy vegetation, 4 terrain-following wind: the fires behind
-# the paper). (a) Vulnerability V of each square with the final inputs against the first run (grey) and against the
-# corrected building inputs (red). (b) Residents at road nodes that fire reaches and residents left without a safe
-# route, summed over the squares (120 minutes). (c) Cumulative distribution of the area burned in 240 minutes per
-# fire under the Diablo wind.
+reference = pd.read_csv(EXT / "reference120_fires.csv")
+assert np.allclose(square_V(reference, 120), scores.V, equal_nan=True)
+unsafe_after = (reference.pop_unsafe - reference.pop_unsafe_at_0).groupby(reference.grid_id).mean()
 
 # %% [markdown]
 # ## 12. Does road capacity bind inside a square?

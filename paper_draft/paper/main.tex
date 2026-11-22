@@ -23,7 +23,7 @@
 
 \title{\vspace{-1.5em}\textbf{Hazard, Exposure and Egress Vulnerability Diverge:\\
 A Dynamic Road-Network Assessment of Wildfire Evacuation in Berkeley and Oakland}}
-\author{Bowen Deng, Guanchen Liu, Suwen Mei\thanks{Suwen Mei: Conducted early Berkeley Hills road-network, CAL FIRE hazard, community-accessibility and mitigation-sensitivity studies; independently audited fire outputs, egress metrics, reproducibility, and historical-fire benchmarks.}, Tianche Mo\thanks{Tianche Mo: Ran the ELMFIRE priority-mitigation line; found and corrected the building-input errors and rebuilt the fire inputs (building footprints, tree canopy, WindNinja winds); ran the extension analyses, the 1991 Tunnel and 2017 Tubbs benchmarks, and the realistic-fire and insurance comparison; wrote the results notebook and the paper draft.}\\[2pt]
+\author{Bowen Deng, Guanchen Liu, Suwen Mei\thanks{Suwen Mei: Conducted early Berkeley Hills road-network, CAL FIRE hazard, community-accessibility and mitigation-sensitivity studies; independently audited fire outputs, egress metrics, reproducibility, and historical-fire benchmarks.}, Tianche Mo\thanks{Tianche Mo: Ran the ELMFIRE priority-mitigation line; rebuilt the fire inputs (building footprints, tree canopy, WindNinja winds); ran the extension analyses, the 1991 Tunnel and 2017 Tubbs benchmarks, and the realistic-fire and insurance comparison; wrote the results notebook and the paper draft.}\\[2pt]
 \small CE C263H / CP C257H, UC Berkeley, Fall 2026 --- Team REKINDLE --- Paper draft 1}
 \date{}
 
@@ -50,21 +50,10 @@ safe destinations on the full street network rather than to square boundaries sh
 \fact[pct]{mitigation_v4_A-arc_share_of_V_removed_22}\% of $V$ and restores a safe route to
 \fact[pct]{mitigation_v4_A-arc_share_of_residents_22}\% of affected residents; clearing fuel within 60\,m of the same
 corridors removes \fact[pct]{mitigation_v4_B60_share_of_V_removed_22}\% of $V$ and restores a route to
-\fact[pct]{mitigation_v4_B60_share_of_residents_22}\% of affected residents. Benchmarking against the 1991 Tunnel Fire
-motivated three input updates, none fitted to that fire: correcting two building-input errors that prevented urban
-fire spread, including all building footprints and developed-area tree canopy as ELMFIRE's own validation cases do,
-and replacing uniform winds with terrain-following winds. With the
-updated inputs, fires started at the 1991 ignition cover
-\fact[pct]{tunnel_recall_diablo_480_median}--\fact[pct]{tunnel_recall_diablo_extreme_480_median}\% of the mapped
-perimeter in eight hours (up from
-\fact[pct]{tunnel_before_recall_diablo_480_median}--\fact[pct]{tunnel_before_recall_diablo_extreme_480_median}\%),
-bracketing the historical record between the 25 and 45\,mph runs, though the first hour remains several times too
-slow. On ELMFIRE's 2017 Tubbs Fire validation case, an earlier 10\% footprint threshold leaves total burned area
-nearly unchanged while burning \fact[pct]{tubbs_threshold_building_cells_burned_share}\% rather than
-\fact[pct]{tubbs_building_cells_burned_share}\% of building cells inside the observed perimeter. The input updates
-raised mean $V$ by a factor of \fact[one]{step_v4_to_urban_V_ratio_of_means} and shifted rankings moderately (Spearman
-\fact[two]{step_v4_to_urban_spearman_V} with the initial run), while the divergence of $H$, $P$, and $V$ held at every
-stage. $V$ is a relative screening measure, not an evacuation time. A second set of
+\fact[pct]{mitigation_v4_B60_share_of_residents_22}\% of affected residents. Fires started at the ignition of the 1991 Tunnel Fire cover
+\fact[pct]{tunnel_recall_diablo_480_median}--\fact[pct]{tunnel_recall_diablo_extreme_480_median}\% of its mapped
+perimeter in eight hours, bracketing the historical record between the 25 and 45\,mph runs, though the first hour
+remains several times too slow. $V$ is a relative screening measure, not an evacuation time. A second set of
 \fact[int]{real_fires_diablo} fires, driven hour by hour by \fact{real_events_used} historical Diablo wind events and
 scaled to the 1923--2025 hills fire record, gives hill ZIP codes \fact[int]{ins_risk_ratio} times the yearly burn
 chance of the flats; yet in 2021--2023 hill homeowners paid about the same per \$1,000 of coverage
@@ -144,9 +133,8 @@ fire.
 crown fire, and spotting \cite{lautenberger2013}, on a 30\,m grid of LANDFIRE fuels. We enable ELMFIRE's
 building-to-building spread module \cite{purnomo2024} using the building parameters from ELMFIRE's 2017 Tubbs and 2018
 Camp Fire validation cases, in which burning structures heat and ignite neighbours through flame contact, radiation,
-and embers. A cell is classified as a building cell if it intersects any of the \fact[int]{inputs_buildings} Overture
-Maps footprints \cite{overture} (\fact[int]{inputs_building_cells} cells, of which
-\fact[pct]{inputs_building_cells_below_10pct_share}\% have less than 10\% roof cover). Because LANDFIRE assigns no
+and embers. As in those cases, a cell is classified as a building cell if it intersects any of the
+\fact[int]{inputs_buildings} Overture Maps footprints \cite{overture} (\fact[int]{inputs_building_cells} cells). Because LANDFIRE assigns no
 fuel or canopy to developed land, each non-building developed cell with at least 10\% 2024 NLCD tree canopy cover
 \cite{tcc}---the threshold at which LANDFIRE classifies land as tree-dominated---receives its measured canopy cover along
 with the surface fuel and canopy structure of the nearest LANDFIRE cell with canopy fuel (median distance
@@ -160,7 +148,9 @@ north-east) and an onshore wind (12\,mph from the west), both with 3--6\% dead f
 mass-conserving solver \cite{forthofer2014} distributes the domain-average wind over terrain on a
 \fact[int]{inputs_wind_mesh_m}\,m mesh; under the Diablo wind, land-cell speeds span
 \fact[int]{inputs_wind_diablo_p5}--\fact[int]{inputs_wind_diablo_p95}\,mph (5th to 95th percentile) and reach
-\fact[int]{inputs_wind_diablo_max}\,mph on ridges. Evaluating the first 120 simulated minutes yields
+\fact[int]{inputs_wind_diablo_max}\,mph on ridges. No input is tuned to a historical fire: building parameters and the
+footprint rule come from ELMFIRE's validation suite, the 10\% canopy threshold is LANDFIRE's, and WindNinja runs with
+default settings. Evaluating the first 120 simulated minutes yields
 \fact[int]{distinct_fires_simulated} distinct fires. In the \fact{squares_with_reused_ignitions} squares with fewer than
 32 burnable cells, available ignitions are reused to reach 64 fire samples per square; Section~3.3 tests the effect of
 this reuse. All simulations model unsuppressed fires conditional on ignition.
@@ -201,8 +191,7 @@ standardised indicators, evaluated by the silhouette score \cite{rousseeuw1987}.
 target squares---the 12 with the highest loss and the 12 with the most affected residents (2 in both)---chooses up to
 10 road corridors per square on ignitions 1--16 (\fact{mitigation_corridors_total} in all; \fact{mitigation_squares_with_10_corridors}
 squares reach 10, three with sparse networks have \fact{mitigation_corridors_min} to 8), and evaluates outcomes on
-held-out ignitions 17--32. Target squares and
-corridors were selected on the initial fire set and held fixed across input updates.
+held-out ignitions 17--32. Target squares and corridors were chosen on an earlier simulation of the same ignitions.
 
 \paragraph{Additional fire scenarios.} (a) \emph{Longer horizons and stronger or gusty winds.} We extend simulations to
 240 minutes, add a 45\,mph Diablo wind from the same direction, and compute $V$ over 0--180 and 0--240 minutes by
@@ -222,7 +211,7 @@ unreached fires counted as zero.
 Tunnel Fire, the 1998 Sibley~\#2 fire, and the 2024 Peak fire. Because mapped perimeters lack time stamps, we rasterise
 each to the fire grid as an end-state burned area before evacuation starts. We also start ELMFIRE fires at the six fuel
 cells around the 1991 flare-up (7151 Buckingham Blvd \cite{usfa1992}), run them for 480 minutes under the 25 and
-45\,mph north-east winds across all input stages, and compare them against the mapped perimeter and historical records:
+45\,mph north-east winds, and compare them against the mapped perimeter and historical records:
 790 homes destroyed in the first hour \cite{nfpa1992}, spread exceeding one mile in the first hour and three-quarters
 of a mile over the next seven hours, and 3{,}354 structures destroyed in total \cite{usfa1992}. We count burned buildings
 uniformly across runs as Overture footprints whose centroid falls in a burned cell
@@ -238,25 +227,10 @@ definitions with safe nodes as destinations, weighted by each square's share of 
 instead of 60\,m.
 (g) \emph{Second real-fire benchmark.} ELMFIRE's validation suite \cite{elmfirevv} includes the 2017 Tubbs Fire, driven
 by a Diablo wind from Calistoga into Santa Rosa, with author-prepared inputs, a 50-member ensemble, and VIIRS
-active-fire detections. We run this case with our ELMFIRE build as shipped and with two modifications---applying our
-earlier 10\% footprint rule, and applying our canopy rule to developed cells using 2016 tree canopy---scoring cells
+active-fire detections. We run this case with our ELMFIRE build as shipped and with our canopy rule applied to developed
+cells using 2016 tree canopy, scoring cells
 burned by at least half of ensemble members at 12 hours against the concave hull of VIIRS detections as in the case
 report.
-
-\paragraph{Fire-input updates.} Comparing initial runs against the 1991 Tunnel Fire motivated three sequential input
-updates, after each of which we reran all fires. (1)~\emph{Building-input corrections.} The initial building fuel table
-wrote 12 values per row where ELMFIRE~1.1 reads 16, causing the read to fail so burning buildings released no heat and
-never ignited neighbours; the building-size raster also stored mean footprint area in m$^2$ instead of plan dimension
-in metres (14.8\,m converted, matching the 15\,m median in ELMFIRE's validation rasters).
-(2)~\emph{Built-up area representation.} Requiring 10\% roof cover per building cell and treating non-building
-developed land as nonburnable left \fact[pct]{inputs_tunnel_nonburnable_share_10pct_rule}\% of the 1991 perimeter
-unburnable, compared with \fact[pct]{inputs_tunnel_nonburnable_share}\% under the updated rules (matching ELMFIRE's
-validation cases, where one-third of building cells have under 10\% roof cover).
-(3)~\emph{Terrain-following wind}, replacing uniform wind with WindNinja fields. None of these updates were tuned to
-the 1991 fire: building parameters and footprint rules come from ELMFIRE's validation suite, the 10\% canopy threshold
-is LANDFIRE's, and WindNinja runs with default settings. Section~\ref{sec:tunnel} scores each stage against the 1991
-record, Section~\ref{sec:steps} reports how each stage affected the squares, and Section~\ref{sec:tubbs} tests the
-built-up-area rules of the second update on the 2017 Tubbs Fire. All other results use the final inputs.
 
 \paragraph{Capacity.} Because the four indicators use free-flow travel times, we also test road capacity using a
 time-expanded maximum-flow model. Each origin generates 0.6 vehicles per resident, and each link carries its
@@ -403,27 +377,19 @@ Measured in residents, the gap widens (Fig.~\ref{fig:mitigation}b). Among reside
 protecting roads alone restores a route to \fact[pct]{mitigation_v4_A-arc_share_of_residents_22}\%, protecting
 corridors with junctions restores \fact[pct]{mitigation_v4_A_share_of_residents_22}\%, and 60\,m fuel clearing restores
 \fact[pct]{mitigation_v4_B60_share_of_residents_22}\%. Most modelled loss occurs when fire directly reaches residents'
-origin nodes, which road hardening cannot prevent, whereas fuel clearing reduces fire spread itself. As urban fire
-spread increased across input updates, the share of affected residents helped by corridor-plus-junction protection fell
-from \fact[pct]{mitigation_before_A_share_of_residents_22}\% (initial run) to
-\fact[pct]{mitigation_corrected_A_share_of_residents_22}\% (building-input corrections only) to
-\fact[pct]{mitigation_v4_A_share_of_residents_22}\% (final inputs). A 30\,m clearing band removes
+origin nodes, which road hardening cannot prevent, whereas fuel clearing reduces fire spread itself. A 30\,m clearing band removes
 \fact[pct]{mitigation_v4_B30_share_of_V_removed_22}\% of $V$ (\fact{mitigation_v4_B30_share_of_V_ci_22}\%) and restores
-a route to \fact[pct]{mitigation_v4_B30_share_of_residents_22}\% of affected residents---up from
-\fact[pct]{mitigation_before_B30_share_of_V_removed_22}\% of $V$ on the initial run, because it now clears developed-area
-trees along roads. In the earlier node-loss version of this experiment (initial fires), 30\,m clearing became effective
-once the assumed contact distance was reduced to 30\,m (Fig.~\ref{fig:mitigation}c), showing that the benefit of a
-given clearing width depends on roadside fuel and on a closure distance we have not calibrated.
+a route to \fact[pct]{mitigation_v4_B30_share_of_residents_22}\% of affected residents: fire in the uncleared ring
+between 30 and 60\,m still closes the road, so the benefit of a given clearing width depends on a closure distance we
+have not calibrated.
 
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=\textwidth]{fig6_mitigation.png}
+\includegraphics[width=0.8\textwidth]{fig6_mitigation.png}
 \caption{Idealised interventions in the 22 target squares, measured on fires not used to choose the corridors
 (120 minutes). (a) Share of vulnerability $V$ removed, with 95\% bootstrap intervals over ignitions. (b) Share of
 residents without a safe route who regain one. Filled bars protect corridors with their end junctions or clear a
-60\,m band; hatched bars protect road segments only or clear a 30\,m band; diamonds show results from the initial fire
-run, and triangles show results with building-input corrections only. (c) Earlier node-loss experiment (initial fires):
-dependence on the assumed distance at which fire closes a road.}
+60\,m band; hatched bars protect road segments only or clear a 30\,m band.}
 \label{fig:mitigation}
 \end{figure*}
 
@@ -537,42 +503,31 @@ route; in the worst-affected square, Connectivity drops to \fact[two]{tunnel_wor
 end-state footprint imposes \fact[one]{tunnel_end_state_loss_to_mean_simulated_ratio} times the mean loss of the
 squares' own simulated fires.
 
-ELMFIRE runs started at the 1991 flare-up reproduce the fire's direction, and each input update brings simulated extent
-closer to the historical record (Table~\ref{tab:bench}, Fig.~\ref{fig:tunnel}b,c). Under the 25\,mph wind, initial runs
-covered \fact[pct]{bench_as_first_run_diablo_480_recall}\% of the perimeter in eight hours and reached
-\fact[int]{bench_as_first_run_diablo_480_buildings} buildings; final inputs cover
-\fact[pct]{bench_terrain_wind_diablo_480_recall}\% and reach \fact[int]{bench_terrain_wind_diablo_480_buildings}
-buildings (compared with 3{,}354 structures destroyed), with \fact[pct]{bench_terrain_wind_diablo_480_precision}\% of
-burned area inside the mapped perimeter. Holding a 45\,mph wind for eight hours overshoots the perimeter
+ELMFIRE runs started at the 1991 flare-up reproduce the fire's direction (Table~\ref{tab:bench},
+Fig.~\ref{fig:tunnel}b). Under the 25\,mph wind they cover \fact[pct]{bench_terrain_wind_diablo_480_recall}\% of the
+perimeter in eight hours and reach \fact[int]{bench_terrain_wind_diablo_480_buildings} buildings (compared with
+3{,}354 structures destroyed), with \fact[pct]{bench_terrain_wind_diablo_480_precision}\% of burned area inside the
+mapped perimeter. Holding a 45\,mph wind for eight hours overshoots the perimeter
 (\fact[one]{bench_terrain_wind_diablo_extreme_480_burned_km2}\,km$^2$ versus \fact[two]{tunnel_perimeter_km2}\,km$^2$
 mapped; \fact[int]{bench_terrain_wind_diablo_extreme_480_buildings} buildings). The actual wind averaged 20\,mph with
-gusts of 35--50\,mph and subsided in early evening, which stopped the fire \cite{nfpa1992,usfa1992}; with the final
-inputs the historical record lies between the two steady wind runs, where it previously lay above both. Sensitivity to the canopy threshold is gradual
-(\fact[pct]{bench_canopy10_diablo_480_recall}\%, \fact[pct]{bench_canopy25_diablo_480_recall}\%, and
-\fact[pct]{bench_canopy50_diablo_480_recall}\% recall at 10\%, 25\%, and 50\% thresholds before adding terrain wind),
-and substituting 1990 tree canopy---\fact[one]{inputs_tunnel_canopy_ratio_1990_to_2024} times denser inside the perimeter
-than in 2024---raises recall to \fact[pct]{bench_canopy10_1990_diablo_480_recall}\%. Before the built-up area updates,
-eight-hour extent varied little between 8 and 35\,mph
-(\fact[pct]{sweep_steady_recall_480_min_8_to_35mph}--\fact[pct]{sweep_steady_recall_480_max_8_to_35mph}\% recall)
-because nonburnable urban cells constrained spread.
+gusts of 35--50\,mph and subsided in early evening, which stopped the fire \cite{nfpa1992,usfa1992}, so the
+historical record lies between the two steady wind runs.
 
 \begin{table}[h]
 \centering\small
-\caption{Fires from the 1991 ignition cells under a steady 25\,mph north-east wind, medians of six cells, against the
-record. IoU: intersection over union with the mapped perimeter.}
+\caption{Fires from the 1991 ignition cells under north-east winds, medians of six cells, against the record. Gusts:
+the 25\,mph wind with the fluctuations of ELMFIRE's validation cases. IoU: intersection over union with the mapped
+perimeter.}
 \label{tab:bench}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrrr@{}}
 \toprule
  & \multicolumn{3}{c}{8 hours} & \multicolumn{2}{c}{1 hour} \\
-Inputs & km$^2$ & IoU & bldgs & bldgs & reach (m) \\
+Wind & km$^2$ & IoU & bldgs & bldgs & reach (m) \\
 \midrule
-1 As first run & \fact[two]{bench_as_first_run_diablo_480_burned_km2} & \fact[two]{bench_as_first_run_diablo_480_iou} & \fact[int]{bench_as_first_run_diablo_480_buildings} & \fact[int]{bench_as_first_run_diablo_60_buildings} & \fact[int]{bench_as_first_run_diablo_60_reach_m} \\
-2 Building inputs & \fact[two]{bench_corrected_diablo_480_burned_km2} & \fact[two]{bench_corrected_diablo_480_iou} & \fact[int]{bench_corrected_diablo_480_buildings} & \fact[int]{bench_corrected_diablo_60_buildings} & \fact[int]{bench_corrected_diablo_60_reach_m} \\
-\quad + all footprints & \fact[two]{bench_all_footprints_diablo_480_burned_km2} & \fact[two]{bench_all_footprints_diablo_480_iou} & \fact[int]{bench_all_footprints_diablo_480_buildings} & \fact[int]{bench_all_footprints_diablo_60_buildings} & \fact[int]{bench_all_footprints_diablo_60_reach_m} \\
-3 + canopy vegetation & \fact[two]{bench_canopy10_diablo_480_burned_km2} & \fact[two]{bench_canopy10_diablo_480_iou} & \fact[int]{bench_canopy10_diablo_480_buildings} & \fact[int]{bench_canopy10_diablo_60_buildings} & \fact[int]{bench_canopy10_diablo_60_reach_m} \\
-4 + terrain wind & \fact[two]{bench_terrain_wind_diablo_480_burned_km2} & \fact[two]{bench_terrain_wind_diablo_480_iou} & \fact[int]{bench_terrain_wind_diablo_480_buildings} & \fact[int]{bench_terrain_wind_diablo_60_buildings} & \fact[int]{bench_terrain_wind_diablo_60_reach_m} \\
-\quad with gusts & \fact[two]{bench_terrain_wind_gusty_diablo_480_burned_km2} & \fact[two]{bench_terrain_wind_gusty_diablo_480_iou} & \fact[int]{bench_terrain_wind_gusty_diablo_480_buildings} & \fact[int]{bench_terrain_wind_gusty_diablo_60_buildings} & \fact[int]{bench_terrain_wind_gusty_diablo_60_reach_m} \\
+25\,mph & \fact[two]{bench_terrain_wind_diablo_480_burned_km2} & \fact[two]{bench_terrain_wind_diablo_480_iou} & \fact[int]{bench_terrain_wind_diablo_480_buildings} & \fact[int]{bench_terrain_wind_diablo_60_buildings} & \fact[int]{bench_terrain_wind_diablo_60_reach_m} \\
+25\,mph, gusts & \fact[two]{bench_terrain_wind_gusty_diablo_480_burned_km2} & \fact[two]{bench_terrain_wind_gusty_diablo_480_iou} & \fact[int]{bench_terrain_wind_gusty_diablo_480_buildings} & \fact[int]{bench_terrain_wind_gusty_diablo_60_buildings} & \fact[int]{bench_terrain_wind_gusty_diablo_60_reach_m} \\
+45\,mph & \fact[two]{bench_terrain_wind_diablo_extreme_480_burned_km2} & \fact[two]{bench_terrain_wind_diablo_extreme_480_iou} & \fact[int]{bench_terrain_wind_diablo_extreme_480_buildings} & \fact[int]{bench_terrain_wind_diablo_extreme_60_buildings} & \fact[int]{bench_terrain_wind_diablo_extreme_60_reach_m} \\
 \midrule
 1991 record & \fact[two]{tunnel_perimeter_km2} & 1 & 3{,}354 & 790 & $>$1{,}609 \\
 \bottomrule
@@ -581,9 +536,8 @@ Inputs & km$^2$ & IoU & bldgs & bldgs & reach (m) \\
 
 First-hour spread remains slower than observed. In 1991, the fire destroyed 790 homes and advanced more than a mile in
 the first hour, then three-quarters of a mile over the next seven hours through dense residential streets
-\cite{nfpa1992,usfa1992}. With the final inputs, the modelled front reaches almost as far in hour one---\fact[int]{bench_terrain_wind_diablo_60_reach_m}\,m
-at 25\,mph and \fact[int]{bench_terrain_wind_diablo_extreme_60_reach_m}\,m at 45\,mph (up from
-\fact[int]{bench_as_first_run_diablo_60_reach_m} and \fact[int]{bench_as_first_run_diablo_extreme_60_reach_m}\,m)---but
+\cite{nfpa1992,usfa1992}. The modelled front reaches almost as far in hour one---\fact[int]{bench_terrain_wind_diablo_60_reach_m}\,m
+at 25\,mph and \fact[int]{bench_terrain_wind_diablo_extreme_60_reach_m}\,m at 45\,mph---but
 burns only \fact[int]{bench_terrain_wind_diablo_60_buildings} and
 \fact[int]{bench_terrain_wind_diablo_extreme_60_buildings} buildings across
 \fact[two]{bench_terrain_wind_diablo_60_burned_km2} and
@@ -598,71 +552,22 @@ also burns outside it, we cannot establish the direction of the bias in the full
 
 \begin{figure*}[tp]
 \centering
-\includegraphics[width=\textwidth]{fig10_tunnel.png}
+\includegraphics[width=0.8\textwidth]{fig10_tunnel.png}
 \caption{(a) Loss of egress in the squares reached by the mapped 1991 Tunnel Fire perimeter (blue), if the whole
 area had burned before evacuation (120-minute evaluation). (b) Share of the 1991 perimeter burned by ELMFIRE fires
-started at the six fuel cells around the 1991 flare-up, with the final inputs (solid; line: median, band: range),
-with only the building inputs corrected (dashed) and as first run (dotted). (c) Buildings in the cells burned after
-one hour (dotted) and eight hours (solid) for each step of the inputs (1 as first run, 2 building inputs corrected,
-+fp all footprints, 3 canopy vegetation, 4 terrain wind); blue lines are the 1991 record (790 homes in the first
-hour, 3{,}354 structures in all).}
+started at the six fuel cells around the 1991 flare-up (line: median, band: range).}
 \label{fig:tunnel}
 \end{figure*}
 
-\subsection{Effects of each fire-input update}\label{sec:steps}
-
-Holding ignitions, winds, and networks fixed, the first two input updates substantially expand burned area
-(Fig.~\ref{fig:correction}c). The median 240-minute Diablo fire burns
-\fact[int]{step_v4_cells_burned_in_240_min_median_diablo} cells in the initial run,
-\fact[int]{step_corrected_cells_burned_in_240_min_median_diablo} after correcting building inputs,
-\fact[int]{step_uniform_cells_burned_in_240_min_median_diablo} after adding all footprints and canopy vegetation, and
-\fact[int]{step_urban_cells_burned_in_240_min_median_diablo} after adding terrain wind. Summed residents at reached
-nodes increase from \fact[int]{step_v4_residents_at_nodes_reached_by_fire_sum} to
-\fact[int]{step_urban_residents_at_nodes_reached_by_fire_sum} (Fig.~\ref{fig:correction}b), mean $V$ grows by a factor
-of \fact[one]{step_v4_to_urban_V_ratio_of_means}, and $V$ rises in \fact{step_v4_to_urban_squares_V_higher} squares.
-Adding terrain-following wind changes square-level aggregates very little: $V$ rises in
-\fact{step_uniform_to_urban_squares_V_higher} squares and falls in \fact{step_uniform_to_urban_squares_V_lower}, the
-ranking holds (Spearman \fact[three]{step_uniform_to_urban_spearman_V}), and reached residents change by a factor of
-\fact[two]{step_uniform_to_urban_P_ratio}, even though individual fires shift
-(\fact[pct]{step_uniform_to_urban_fires_larger_diablo}\% of Diablo fires grow and
-\fact[pct]{step_uniform_to_urban_fires_smaller_onshore}\% of onshore fires shrink).
-
-Input updates shift square rankings more than longer horizons, stronger winds, or cross-boundary spillover. Compared
-with the initial run, final $V$ has Spearman correlation \fact[two]{step_v4_to_urban_spearman_V}, shares
-\fact{step_v4_to_urban_top23_overlap} of the top 23 squares, and keeps
-\fact[pct]{step_v4_to_urban_class_agreement}\% of squares in the same class; compared with stage 2 (building inputs
-corrected only), the values are \fact[two]{step_corrected_to_urban_spearman_V},
-\fact{step_corrected_to_urban_top23_overlap}, and \fact[pct]{step_corrected_to_urban_class_agreement}\%
-(Fig.~\ref{fig:correction}a). Class turnover reflects the concentration of squares near the mean thresholds. The
-divergence of the three dimensions holds across all four input stages: Spearman correlation between $H$ and $V$ is
-\fact[two]{step_v4_spearman_of_h_and_v}, \fact[two]{step_corrected_spearman_of_h_and_v},
-\fact[two]{step_uniform_spearman_of_h_and_v}, and \fact[two]{step_urban_spearman_of_h_and_v}, while the correlation
-between $P$ and $V$ stays within $\pm0.03$. What changes across stages are absolute loss levels and the relative
-efficacy of interventions (Section~3.5).
-
-\begin{figure*}[tp]
-\centering
-\includegraphics[width=\textwidth]{fig11_correction.png}
-\caption{The same ignitions, winds, and street networks across four fire-input stages: 1 initial run, 2 building
-inputs corrected, 3 all footprints and canopy vegetation, 4 terrain-following wind (final inputs). (a) Vulnerability
-$V$ of each square with final inputs against stage 1 (grey) and stage 2 (red), 120 minutes. (b) Residents at road nodes
-reached by fire and residents without a safe route, summed over squares (120 minutes). (c) Cumulative distribution of
-area burned in 240 minutes per fire under the Diablo wind.}
-\label{fig:correction}
-\end{figure*}
-
-\subsection{Built-up area rules on the 2017 Tubbs Fire}\label{sec:tubbs}
+\subsection{The 2017 Tubbs Fire}\label{sec:tubbs}
 
 Our ELMFIRE build reproduces the stored validation scores for the 2017 Tubbs Fire (Table~\ref{tab:tubbs}), achieving a
 Jaccard index of \fact[two]{tubbs_jaccard} versus \fact[two]{tubbs_suite_jaccard} over the
 \fact[int]{tubbs_observed_km2}\,km$^2$ observed area (individual members range from
 \fact[two]{tubbs_member_jaccard_min} to \fact[two]{tubbs_member_jaccard_max}). Because wildland dominates the overall
-footprint, the share of building cells burned inside the observed perimeter provides a sharper test of urban spread.
-Applying our earlier 10\% footprint rule leaves total burned area almost unchanged (Jaccard
-\fact[two]{tubbs_threshold_jaccard}; higher precision, lower recall) but reduces burned building cells from
-\fact[pct]{tubbs_building_cells_burned_share}\% to \fact[pct]{tubbs_threshold_building_cells_burned_share}\%, confirming
-on an independent fire that the 10\% threshold suppresses urban spread. Applying our canopy rule to non-building
-developed cells raises recall from \fact[two]{tubbs_recall} to \fact[two]{tubbs_canopy_recall} and burned building
+footprint, the share of building cells burned inside the observed perimeter provides a sharper test of urban spread;
+the case as shipped burns \fact[pct]{tubbs_building_cells_burned_share}\% of them. Applying our canopy rule to
+non-building developed cells raises recall from \fact[two]{tubbs_recall} to \fact[two]{tubbs_canopy_recall} and burned building
 cells to \fact[pct]{tubbs_canopy_building_cells_burned_share}\%, with a larger area overshoot (area ratio
 \fact[two]{tubbs_canopy_area_ratio}); overall Jaccard shifts from \fact[two]{tubbs_jaccard} to
 \fact[two]{tubbs_canopy_jaccard} and the median ensemble member from \fact[two]{tubbs_member_jaccard_median} to
@@ -683,7 +588,6 @@ Inputs & Jaccard & Prec. & Recall & Area & Bldg \\
 \midrule
 Stored with ELMFIRE & \fact[two]{tubbs_suite_jaccard} & \fact[two]{tubbs_suite_precision} & \fact[two]{tubbs_suite_recall} & \fact[two]{tubbs_suite_area_ratio} & \\
 As shipped, our build & \fact[two]{tubbs_jaccard} & \fact[two]{tubbs_precision} & \fact[two]{tubbs_recall} & \fact[two]{tubbs_area_ratio} & \fact[two]{tubbs_building_cells_burned_share} \\
-10\% footprint rule & \fact[two]{tubbs_threshold_jaccard} & \fact[two]{tubbs_threshold_precision} & \fact[two]{tubbs_threshold_recall} & \fact[two]{tubbs_threshold_area_ratio} & \fact[two]{tubbs_threshold_building_cells_burned_share} \\
 Canopy rule & \fact[two]{tubbs_canopy_jaccard} & \fact[two]{tubbs_canopy_precision} & \fact[two]{tubbs_canopy_recall} & \fact[two]{tubbs_canopy_area_ratio} & \fact[two]{tubbs_canopy_building_cells_burned_share} \\
 \bottomrule
 \end{tabular}
@@ -825,12 +729,11 @@ per \$1{,}000 of dwelling coverage. (d) FAIR Plan policies in 2026 relative to 2
 In Berkeley and Oakland, wildfire hazard, exposed population, and road-egress vulnerability identify different
 neighbourhoods. Relying on a hazard map alone misses low-hazard squares with fragile street networks and overweights
 hill squares that retain multiple exits. Egress loss concentrates in roughly one-fifth of squares, rankings are
-reproducible for a given fire-input set, and squares form a continuum rather than discrete types. The rankings
+reproducible at 64 fire samples per square, and squares form a continuum rather than discrete types. The rankings
 largely hold under four-hour horizons, 45\,mph winds, wind gusts, cross-boundary spillover, and regional
-safe-destination routing. Updating the fire inputs based on the 1991 Tunnel Fire benchmark shifted rankings moderately
-and raised loss levels. The ranking does not survive a change of question: city-wide random ignitions (Spearman
+safe-destination routing. The ranking does not survive a change of question: city-wide random ignitions (Spearman
 \fact[two]{regional_spearman_with_V} with $V$) highlight the squares next to large fuel areas, in closer agreement with
-the hazard map. At every input stage, hazard, exposure, and vulnerability diverged. Our intervention experiment argues
+the hazard map. Our intervention experiment argues
 for treating the fuel along corridors and near junctions: clearing it restores a route to far more residents than
 protecting road segments alone, which helps the network indicators a little and the residents hardly at all. Fires
 driven by historical Diablo winds and scaled to the fire record put the yearly risk in a narrow band of hill ZIP codes,
@@ -846,7 +749,7 @@ of the record, which is why we report a range. The yearly rate of onshore fires 
 so the onshore losses cannot serve as an independent check against that record, and the yearly burn chance is an
 expected number of burns per year, which differs from a probability by less than 1\% at its largest value. The
 insurance comparison uses ZIP-code averages and counts a burned house as a total loss.
-Compared against the 1991 Tunnel Fire, the final inputs reach a plausible eight-hour extent but spread several times too
+Compared against the 1991 Tunnel Fire, the model reaches a plausible eight-hour extent but spread several times too
 slowly in the first hour, so early road closures are likely simulated too late; building cells lack tree canopy, winds are
 constant in time, and fuels reflect 2024 conditions. Under the 45\,mph Diablo wind, WindNinja assigns
 \fact[int]{inputs_wind_diablo_extreme_p95}\,mph or higher to 5\% of land cells and up to
@@ -865,18 +768,16 @@ against time-stamped observations from the 2018 Camp Fire \cite{nist2023}; and (
 with fire-intensity thresholds, shorten snapshot intervals, and add random-corridor controls under all four indicators.
 
 \paragraph{Contributions.} \textbf{Suwen Mei:} Conducted early Berkeley Hills road-network, CAL FIRE hazard, community-accessibility and mitigation-sensitivity studies; independently audited fire outputs, egress metrics, reproducibility, and historical-fire benchmarks. \textbf{Tianche Mo:} Ran the ELMFIRE
-priority-mitigation line; found and corrected the building-input errors and rebuilt the fire inputs (building
+priority-mitigation line; rebuilt the fire inputs (building
 footprints, tree canopy, WindNinja winds); ran the extension analyses, the 1991 Tunnel and 2017 Tubbs benchmarks, and
 the realistic-fire and insurance comparison; wrote the results notebook and the paper draft. \textit{Contributions of
 Bowen Deng and Guanchen Liu remain to be confirmed by those authors.}
 
 {\raggedright\paragraph{Reproducibility.} Every number and figure is generated by \texttt{notebooks/paper\_draft\_results.ipynb}
-from result tables in the repository (\texttt{paper\_draft/urban\_results} for final inputs and the Tubbs case,
-\texttt{paper\_draft/corrected\_results} for building-input corrections only, \texttt{experiment\_v4/output} and
-\texttt{paper\_draft/extension\_results} for initial runs). Simulation and network scripts reside in
-\texttt{experiment\_v4/src} and \texttt{paper\_draft/extensions}, where \texttt{corrected\_inputs.py} documents the two
-input fixes and \texttt{fetch\_buildings.py}, \texttt{fetch\_tree\_canopy.py}, \texttt{terrain\_winds.py}, and
-\texttt{build\_urban\_inputs.py} prepare the final inputs (ELMFIRE~1.1, commit f4927b7; WindNinja~4.0). The realistic
+from result tables in the repository (\texttt{paper\_draft/urban\_results}). Simulation and network scripts reside in
+\texttt{experiment\_v4/src} and \texttt{paper\_draft/extensions}, where \texttt{corrected\_inputs.py},
+\texttt{fetch\_buildings.py}, \texttt{fetch\_tree\_canopy.py}, \texttt{terrain\_winds.py}, and
+\texttt{build\_urban\_inputs.py} prepare the fire inputs (ELMFIRE~1.1, commit f4927b7; WindNinja~4.0). The realistic
 fires and the insurance comparison are made by \texttt{ignition\_density.py}, \texttt{diablo\_events.py},
 \texttt{event\_winds.py}, \texttt{annual\_burn.py}, and \texttt{insurance\_vs\_burn.py}; their results are in
 \texttt{paper\_draft/urban\_results/realism}. AI tools

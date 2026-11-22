@@ -1,0 +1,1182 @@
+{
+  "status": "PASS",
+  "scope": "raw arrival NPZ geometry/time checks only, not predictive calibration",
+  "grid_file": "/home/suwen02/boxa/runs/c263h-paper/20261118T010744Z-2948fff/elm/urban/fp0_veg10_wn/common/grid.json",
+  "grid_shape": [
+    1351,
+    1085
+  ],
+  "grid_affine": [
+    550530.0,
+    30.0,
+    0.0,
+    4200690.0,
+    0.0,
+    -30.0
+  ],
+  "crs_assumption": "EPSG:26910 (confirmed only if explicit CRS metadata exists)",
+  "npz_checked": 12,
+  "manifest_used": false,
+  "study_squares_used": true,
+  "runs": [
+    {
+      "case": "TUNNEL_r01_diablo_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 5811,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9581604003906,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 1"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 2,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0018,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 58,
+          "components_8_neighbor": 4,
+          "largest_component_fraction": 0.689655,
+          "burned_km2": 0.0522,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 229,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.733624,
+          "burned_km2": 0.2061,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 718,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.990251,
+          "burned_km2": 0.6462,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 1783,
+          "components_8_neighbor": 6,
+          "largest_component_fraction": 0.992148,
+          "burned_km2": 1.6047,
+          "total_square_bins_reached": 7,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 7,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 5811,
+          "components_8_neighbor": 10,
+          "largest_component_fraction": 0.763208,
+          "burned_km2": 5.2299,
+          "total_square_bins_reached": 9,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 9,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "60ca02a8e7e4f0e2103cf6b51d512e312d37318bb7350496ee713b87575af819"
+    },
+    {
+      "case": "TUNNEL_r01_diablo_extreme_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 15833,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9416198730469,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 1"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 5,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0045,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 126,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.714286,
+          "burned_km2": 0.1134,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 529,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.982987,
+          "burned_km2": 0.4761,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 1339,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.99776,
+          "burned_km2": 1.2051,
+          "total_square_bins_reached": 4,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 4,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 3329,
+          "components_8_neighbor": 8,
+          "largest_component_fraction": 0.967257,
+          "burned_km2": 2.9961,
+          "total_square_bins_reached": 6,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 6,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 15833,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.999684,
+          "burned_km2": 14.2497,
+          "total_square_bins_reached": 18,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 18,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "626c8c0223333f49967cb6aeb7c473ccd9e39111a32d9c83869aa831f4483a4b"
+    },
+    {
+      "case": "TUNNEL_r02_diablo_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 5595,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.6268310546875,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 2"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 4,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0036,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 27,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0243,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 104,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0936,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 437,
+          "components_8_neighbor": 4,
+          "largest_component_fraction": 0.97254,
+          "burned_km2": 0.3933,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 1655,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 1.4895,
+          "total_square_bins_reached": 6,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 6,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 5595,
+          "components_8_neighbor": 15,
+          "largest_component_fraction": 0.788204,
+          "burned_km2": 5.0355,
+          "total_square_bins_reached": 8,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 8,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "ae3e6254576a6055500fbca99214e9af11d66a80ccc122f070ec44d3cbb396c1"
+    },
+    {
+      "case": "TUNNEL_r02_diablo_extreme_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 16166,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9708251953125,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 2"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 2,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0018,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 34,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0306,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 209,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.1881,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 1163,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.993121,
+          "burned_km2": 1.0467,
+          "total_square_bins_reached": 5,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 5,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 3432,
+          "components_8_neighbor": 6,
+          "largest_component_fraction": 0.963869,
+          "burned_km2": 3.0888,
+          "total_square_bins_reached": 6,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 6,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 16166,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.999691,
+          "burned_km2": 14.5494,
+          "total_square_bins_reached": 18,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 18,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "c6afba105ff272167e67c183d25c58b55b41d80d8b20eb4c6a930b931578e24d"
+    },
+    {
+      "case": "TUNNEL_r03_diablo_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 5972,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9886779785156,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 3"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 8,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0072,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 86,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.465116,
+          "burned_km2": 0.0774,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 350,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.988571,
+          "burned_km2": 0.315,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 843,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.995255,
+          "burned_km2": 0.7587,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 1930,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.999482,
+          "burned_km2": 1.737,
+          "total_square_bins_reached": 7,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 7,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 5972,
+          "components_8_neighbor": 11,
+          "largest_component_fraction": 0.799732,
+          "burned_km2": 5.3748,
+          "total_square_bins_reached": 9,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 9,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "65e332b1e796e561017459a8a29d2b8a58abdc7ead4136f93eebe10c4d415495"
+    },
+    {
+      "case": "TUNNEL_r03_diablo_extreme_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 17568,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.97991943359375,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 3"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 8,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0072,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 173,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.606936,
+          "burned_km2": 0.1557,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 635,
+          "components_8_neighbor": 4,
+          "largest_component_fraction": 0.992126,
+          "burned_km2": 0.5715,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 1473,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.997963,
+          "burned_km2": 1.3257,
+          "total_square_bins_reached": 5,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 5,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 3851,
+          "components_8_neighbor": 7,
+          "largest_component_fraction": 0.915866,
+          "burned_km2": 3.4659,
+          "total_square_bins_reached": 7,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 7,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 17568,
+          "components_8_neighbor": 8,
+          "largest_component_fraction": 0.999032,
+          "burned_km2": 15.8112,
+          "total_square_bins_reached": 18,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 18,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "fa6dacb5e3d7e538904d26e2ed0b17830fc8c50f18a857304d469de398821311"
+    },
+    {
+      "case": "TUNNEL_r04_diablo_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 5545,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 480.0,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 4"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 3,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0027,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 71,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.521127,
+          "burned_km2": 0.0639,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 235,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.502128,
+          "burned_km2": 0.2115,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 711,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.997187,
+          "burned_km2": 0.6399,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 1769,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.997739,
+          "burned_km2": 1.5921,
+          "total_square_bins_reached": 6,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 6,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 5545,
+          "components_8_neighbor": 18,
+          "largest_component_fraction": 0.828494,
+          "burned_km2": 4.9905,
+          "total_square_bins_reached": 9,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 9,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "25dcf8b07208e4a9e3794e25b9faf37da198a35fa76ec643aec3b47a4eb060c4"
+    },
+    {
+      "case": "TUNNEL_r04_diablo_extreme_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 16664,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.8987731933594,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 4"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 3,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0027,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 117,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.615385,
+          "burned_km2": 0.1053,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 554,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.4986,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 1421,
+          "components_8_neighbor": 4,
+          "largest_component_fraction": 0.995778,
+          "burned_km2": 1.2789,
+          "total_square_bins_reached": 5,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 5,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 3549,
+          "components_8_neighbor": 6,
+          "largest_component_fraction": 0.973795,
+          "burned_km2": 3.1941,
+          "total_square_bins_reached": 6,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 6,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 16664,
+          "components_8_neighbor": 8,
+          "largest_component_fraction": 0.99934,
+          "burned_km2": 14.9976,
+          "total_square_bins_reached": 18,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 18,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "5099ea3426cd44081b2f86f8300fca3a802e3b602038c36a8623a5a52c265804"
+    },
+    {
+      "case": "TUNNEL_r05_diablo_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 4743,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9144287109375,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 5"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 3,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0027,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 57,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.508772,
+          "burned_km2": 0.0513,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 200,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.75,
+          "burned_km2": 0.18,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 677,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.994092,
+          "burned_km2": 0.6093,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 1664,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.999399,
+          "burned_km2": 1.4976,
+          "total_square_bins_reached": 7,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 7,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 4743,
+          "components_8_neighbor": 4,
+          "largest_component_fraction": 0.955935,
+          "burned_km2": 4.2687,
+          "total_square_bins_reached": 8,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 8,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "504c8590b1ee5d39b588880384c3e293b9b8897315c12764c3b8cf84f52a98da"
+    },
+    {
+      "case": "TUNNEL_r05_diablo_extreme_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 16807,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9735107421875,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 5"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 5,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0045,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 137,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.759124,
+          "burned_km2": 0.1233,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 536,
+          "components_8_neighbor": 3,
+          "largest_component_fraction": 0.996269,
+          "burned_km2": 0.4824,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 1334,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.99925,
+          "burned_km2": 1.2006,
+          "total_square_bins_reached": 5,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 5,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 3612,
+          "components_8_neighbor": 7,
+          "largest_component_fraction": 0.925249,
+          "burned_km2": 3.2508,
+          "total_square_bins_reached": 7,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 7,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 16807,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.999703,
+          "burned_km2": 15.1263,
+          "total_square_bins_reached": 18,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 18,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "4f01b09e03fe5cc1d961388a77a8c10af7a24e031dcdddda4aebe54c661b4eb7"
+    },
+    {
+      "case": "TUNNEL_r06_diablo_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 3899,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.8095703125,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 6"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 3,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0027,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 9,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0081,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 36,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0324,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 311,
+          "components_8_neighbor": 5,
+          "largest_component_fraction": 0.948553,
+          "burned_km2": 0.2799,
+          "total_square_bins_reached": 2,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 2,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 1064,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.9576,
+          "total_square_bins_reached": 3,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 3,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 3899,
+          "components_8_neighbor": 7,
+          "largest_component_fraction": 0.733008,
+          "burned_km2": 3.5091,
+          "total_square_bins_reached": 8,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 8,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "14173ac809a3bfe5188a6eb49d7eaa8cfd2dd84958bd30e027891c8334b5bde3"
+    },
+    {
+      "case": "TUNNEL_r06_diablo_extreme_W",
+      "shape": [
+        1351,
+        1085
+      ],
+      "finite_arrival_cells": 14638,
+      "first_arrival_min": 0.0,
+      "last_arrival_min": 479.9842529296875,
+      "ignition": {
+        "status": "not_checked",
+        "reason": "no unique manifest ignition for TUNNEL rank 6"
+      },
+      "snapshots": [
+        {
+          "minute": 0,
+          "burned_cells": 1,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0009,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 10,
+          "burned_cells": 4,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0036,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 30,
+          "burned_cells": 37,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.0333,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 60,
+          "burned_cells": 264,
+          "components_8_neighbor": 1,
+          "largest_component_fraction": 1.0,
+          "burned_km2": 0.2376,
+          "total_square_bins_reached": 1,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 1,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 120,
+          "burned_cells": 1058,
+          "components_8_neighbor": 2,
+          "largest_component_fraction": 0.995274,
+          "burned_km2": 0.9522,
+          "total_square_bins_reached": 3,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 3,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 240,
+          "burned_cells": 3130,
+          "components_8_neighbor": 6,
+          "largest_component_fraction": 0.872524,
+          "burned_km2": 2.817,
+          "total_square_bins_reached": 7,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 7,
+          "different_study_square_reached": null
+        },
+        {
+          "minute": 480,
+          "burned_cells": 14638,
+          "components_8_neighbor": 13,
+          "largest_component_fraction": 0.532381,
+          "burned_km2": 13.1742,
+          "total_square_bins_reached": 16,
+          "crossed_ignition_square": null,
+          "study_square_bins_reached": 16,
+          "different_study_square_reached": null
+        }
+      ],
+      "errors": [],
+      "status": "PASS",
+      "sha256": "0d9db15af773a33ed7bfe7ffa577e17988abe00376c527ce16fa8f03c2b1adcc"
+    }
+  ],
+  "limitations": [
+    "A single global simulation clock is required but cannot be inferred from filenames alone.",
+    "8-neighbor component counts are optional SciPy diagnostics, not a requirement that all fire spots join.",
+    "A burnt patch need not be spatially connected: spotting may ignite distant patches.",
+    "Cross-square raster hits do not establish viable evacuation or observed fire rate.",
+    "The fire model and input provenance must be audited separately."
+  ]
+}

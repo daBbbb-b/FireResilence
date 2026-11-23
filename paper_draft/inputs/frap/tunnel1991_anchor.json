@@ -1,0 +1,23 @@
+{
+  "protocol": "METHOD-008",
+  "historical_location_role": "Proxy geocoded 7151 Buckingham Boulevard vicinity, not a surveyed October 1991 ignition",
+  "address_input": "7151 Buckingham Boulevard, Oakland, California, USA",
+  "source_provider": "OpenStreetMap Nominatim search",
+  "source_query_url": "https://nominatim.openstreetmap.org/search?street=7151%20Buckingham%20Boulevard&city=Oakland&state=California&country=USA&format=json&addressdetails=1&limit=5",
+  "retrieved_utc_date": "2026-11-01",
+  "candidate_count": 1,
+  "osm_place_id_at_retrieval": 323388792,
+  "source_class": "building",
+  "source_type": "yes",
+  "source_display_name": "7151, Buckingham Boulevard, Oakland, Alameda County, California, 94618, United States",
+  "original_crs_epsg": 4326,
+  "longitude": -122.2221347,
+  "latitude": 37.8611066,
+  "prior_failed_source": {
+    "provider": "US Census Geocoder",
+    "url": "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?address=7151%20Buckingham%20Blvd%2C%20Oakland%2C%20CA&benchmark=Public_AR_Current&format=json",
+    "match_count": 0
+  },
+  "reproducibility": "Frozen input from an at-the-time unique public building geocoder result; do not re-geocode to tune overlap. OSM data under ODbL 1.0.",
+  "not_a_fire_validation": true
+}

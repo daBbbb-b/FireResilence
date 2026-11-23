@@ -1,0 +1,13 @@
+{
+ "retrieved_utc": "2026-11-20T05:47:49+00:00",
+ "source": "Overture Maps buildings, release 2026-10-21.0",
+ "footprints_downloaded": 514802,
+ "buildings_in_grid": 504575,
+ "total_plan_area_km2": 110.86078881325724,
+ "rasterized_footprint_km2": 110.63053145597685,
+ "cells_with_any_footprint": 425241,
+ "cells_footprint_fraction_at_least_0.10": 335024,
+ "cells_footprint_fraction_below_0.10": 90217,
+ "centroids_in_cells_below_0.10": 13822,
+ "centroids_in_grid": 504038
+}

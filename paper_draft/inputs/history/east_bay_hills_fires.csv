@@ -1,0 +1,17 @@
+year,month,location,acres,homes_destroyed,apartments_destroyed,apartment_buildings_destroyed,wind,ignition
+1923,9,Berkeley north of UC Berkeley campus,130,584,0,0,Diablo,smoker
+1929,6,Oakland Lake Temescal,300,0,0,0,West,unknown
+1931,11,Leona,1800,5,0,0,Diablo,unknown
+1933,11,Redwood / Joaquin Miller,1000,5,0,0,Diablo,smoker
+1937,9,Broadway Terrace,700,4,0,0,West,backyard fire
+1940,9,Broadway Terrace,30,0,0,0,West,unknown
+1946,9,Buckingham / Norfolk,1000,0,0,0,Diablo,arson and rekindle
+1955,11,Montclair,10,0,0,0,West,unknown
+1960,10,Leona,1200,2,0,0,Diablo,unknown
+1961,11,Tilden Briones Roberts and Chabot (4 fires),400,0,0,0,South-west,arson
+1968,10,Oak Knoll,204,0,0,0,West,unknown
+1970,9,Buckingham / Norfolk,204,37,0,0,Diablo,arson
+1980,12,Berkeley / Wildcat,2,5,0,0,Diablo,power line
+1990,10,Leona,200,0,0,0,West,vehicle accident
+1991,10,Buckingham / Norfolk (Tunnel Fire),1600,3354,456,7,Diablo,rekindle
+1998,8,Sibley (FRAP SIBLEY #2; FPA-FOD 1998-08-05),200,0,0,0,West (not stated; KOAK 1998-08-05 west-northwest 8-17 mph with 54-73% humidity),not stated

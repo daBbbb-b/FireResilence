@@ -1,0 +1,879 @@
+key,value,source
+fire_set,urban,"urban (complete inputs), corrected (building inputs only) or v4 (as first run)"
+n_squares,111,G1500_*.csv
+study_area_km2,249.8,111 squares of 2.25 km2
+snapshot_rows,92352,G1500_*.csv
+fire_samples_per_square,64,G1500_*.csv
+fire_samples_total,7104,G1500_*.csv
+snapshots_per_fire,13,G1500_*.csv
+distinct_fires_simulated,6276,ignition_draws.csv
+fire_samples_reused,828,ignition_draws.csv
+fires_missing_before_reuse,828,missing_fires.csv
+squares_with_reused_ignitions,26,ignition_draws.csv
+min_distinct_ignitions_in_a_square,3,ignition_draws.csv
+squares_with_under_10_distinct_ignitions,8,ignition_draws.csv
+origin_nodes_total,12923,G1500_*.csv origin_count
+origin_nodes_median_per_square,116,G1500_*.csv origin_count
+origin_nodes_min_max,2-269,G1500_*.csv origin_count
+directed_edges_total,34486,baseline_population_exit_gini.csv edge_count
+directed_edges_median_per_square,296,baseline_population_exit_gini.csv edge_count
+exits_total,3802,gateways.json
+exits_median_per_square,36,gateways.json
+origin_exit_pairs_total,471292,G1500_*.csv baseline_od_count
+residents_total,6.59e+05,grid_population_audit.csv raster_population
+residents_median_per_square,4203,grid_population_audit.csv raster_population
+v4_class_LLL_squares,38,classes of the urban fires with the V4 exposure definition
+v4_class_LHL_squares,29,classes of the urban fires with the V4 exposure definition
+v4_class_HLH_squares,20,classes of the urban fires with the V4 exposure definition
+v4_class_LLH_squares,10,classes of the urban fires with the V4 exposure definition
+v4_class_LHH_squares,5,classes of the urban fires with the V4 exposure definition
+v4_class_HLL_squares,4,classes of the urban fires with the V4 exposure definition
+v4_class_HHL_squares,2,classes of the urban fires with the V4 exposure definition
+v4_class_HHH_squares,2,classes of the urban fires with the V4 exposure definition
+class_agreement_with_v4_exposure,0.9182,share of squares in the same class under both exposure definitions
+squares_with_undefined_vulnerability,1,efficiency undefined (zero baseline) in G1500_379_2782
+threshold_H,0.1809,mean over squares
+squares_high_H,28,at or above the mean
+threshold_P,0.1879,mean over squares
+squares_high_P,43,at or above the mean
+threshold_V,0.04424,mean over squares
+squares_high_V,37,at or above the mean
+V_median,0.03334,recomputed
+V_max,0.2398,recomputed
+V_zero_squares,3,recomputed
+H_zero_squares,72,square_indicators.csv
+P_people_max,1162,paper_draft/urban_results/reference120_fires.csv pop_closed
+P_people_sum_over_squares,2.424e+04,paper_draft/urban_results/reference120_fires.csv pop_closed
+P_zero_squares,8,paper_draft/urban_results/reference120_fires.csv pop_closed
+P_burn_max,738.7,paper_draft/urban_results/exposure_ref240.csv horizon 120
+P_burn_sum_over_squares,1.412e+04,paper_draft/urban_results/exposure_ref240.csv horizon 120
+min_AUC_safety,0.7536,recomputed
+min_AUC_connectivity,0.6852,recomputed
+min_AUC_reliability,0.7853,recomputed
+min_AUC_efficiency,0.7792,recomputed
+class_LLL_squares,35,"hazard / exposure / vulnerability, recomputed"
+class_LLH_squares,10,"hazard / exposure / vulnerability, recomputed"
+class_LHL_squares,32,"hazard / exposure / vulnerability, recomputed"
+class_LHH_squares,5,"hazard / exposure / vulnerability, recomputed"
+class_HLL_squares,3,"hazard / exposure / vulnerability, recomputed"
+class_HLH_squares,19,"hazard / exposure / vulnerability, recomputed"
+class_HHL_squares,3,"hazard / exposure / vulnerability, recomputed"
+class_HHH_squares,3,"hazard / exposure / vulnerability, recomputed"
+LLH_median_origin_nodes,31,"low hazard, low exposure, high vulnerability squares"
+LLH_median_exits,15.5,"low hazard, low exposure, high vulnerability squares"
+HHH_residents,8302,residents of the squares high on all three
+highV_residents,7.522e+04,residents of the squares with high V
+spearman_V_origin_nodes,-0.3115,110 squares
+spearman_V_exits,-0.3377,110 squares
+spearman_V_residents,-0.334,110 squares
+safety_at_120min_all_squares_mean,0.9336,G1500_*.csv
+safety_at_120min_top23_mean,0.836,G1500_*.csv
+safety_at_120min_worst_square,0.7023,G1500_*.csv
+connectivity_at_120min_all_squares_mean,0.8611,G1500_*.csv
+connectivity_at_120min_top23_mean,0.7094,G1500_*.csv
+connectivity_at_120min_worst_square,0.5254,G1500_*.csv
+reliability_at_120min_all_squares_mean,0.9286,G1500_*.csv
+reliability_at_120min_top23_mean,0.831,G1500_*.csv
+reliability_at_120min_worst_square,0.7046,G1500_*.csv
+efficiency_at_120min_all_squares_mean,0.9472,G1500_*.csv
+efficiency_at_120min_top23_mean,0.8614,G1500_*.csv
+efficiency_at_120min_worst_square,0.5977,G1500_*.csv
+top23_share_of_total_vulnerability,0.5057,recomputed
+spearman_H_V,0.5325,"recomputed, 110 squares"
+pearson_H_V,0.4796,"recomputed, 110 squares"
+spearman_H_P,-0.1381,"recomputed, 110 squares"
+pearson_H_P,-0.2597,"recomputed, 110 squares"
+spearman_P_V,-0.007489,"recomputed, 110 squares"
+pearson_P_V,-0.1706,"recomputed, 110 squares"
+pearson_between_AUCs_min,0.6215,recomputed
+pearson_between_AUCs_max,0.9334,recomputed
+class_agreement_mean_vs_median,0.6545,threshold sensitivity
+HHH_squares_median_rule,15,threshold sensitivity
+class_agreement_mean_vs_top_quarter,0.7818,threshold sensitivity
+HHH_squares_top_quarter_rule,0,threshold sensitivity
+HHH_squares_under_all_three_rules,0,threshold sensitivity
+stability64_spearman_p10_min,0.9596,"bootstrap, 2000 resamples"
+stability64_spearman_p10_max,0.9983,"bootstrap, 2000 resamples"
+stability64_jaccard_p10_min,0.7037,"bootstrap, 2000 resamples"
+stability64_jaccard_p10_max,0.84,"bootstrap, 2000 resamples"
+stability64_class_agreement_p10,0.8545,"bootstrap, 2000 resamples"
+stability64_V_spearman_p10,0.9699,"bootstrap, 2000 resamples"
+stability64_V_jaccard_p10,0.7692,"bootstrap, 2000 resamples"
+stability64_P_spearman_p10,0.9869,"bootstrap, 2000 resamples"
+stability64_P_jaccard_p10,0.7692,"bootstrap, 2000 resamples"
+stability64_Q_spearman_p10,0.9983,"bootstrap, 2000 resamples"
+stability64_Q_jaccard_p10,0.84,"bootstrap, 2000 resamples"
+stability64_efficiency_spearman_p10,0.9605,"bootstrap, 2000 resamples"
+stability64_efficiency_jaccard_p10,0.7037,"bootstrap, 2000 resamples"
+stability64_quantities_below_jaccard_level,1,"of eight ranked quantities, level 0.75"
+stability32_quantities_below_spearman_level,0,"of eight ranked quantities, level 0.90"
+distinct_spearman_p10_min,0.9222,distinct-ignition bootstrap
+distinct_spearman_p10_max,0.9983,distinct-ignition bootstrap
+distinct_jaccard_p10_min,0.7037,distinct-ignition bootstrap
+distinct_jaccard_p10_max,0.84,distinct-ignition bootstrap
+distinct_class_agreement_p10,0.8455,distinct-ignition bootstrap
+distinct_max_abs_change_in_V,0.005473,distinct ignitions vs 64 samples
+distinct_squares_changing_class,1,distinct ignitions vs 64 samples
+reused_squares_among_top23_V,3,ignition_draws.csv
+kmeans_hpv_silhouette_min_k2_to_5,0.4099,"K-means on H, P, V"
+kmeans_hpv_silhouette_max_k2_to_5,0.4941,"K-means on H, P, V"
+pca_auc_variance_pc1,0.8051,PCA of four standardised AUCs
+pca_auc_variance_pc1_pc2,0.9127,PCA of four standardised AUCs
+kmeans_auc_k2_silhouette,0.719,K-means on four AUCs
+kmeans_auc_k2_sizes,101/9,K-means on four AUCs
+kmeans_auc_k2_seed_ari_min,1,100 seeds
+kmeans_auc_k3_silhouette,0.5339,K-means on four AUCs
+kmeans_auc_k3_sizes,80/23/7,K-means on four AUCs
+kmeans_auc_k3_seed_ari_min,0.9901,100 seeds
+kmeans_auc_k2_small_cluster_in_top_V,9,members of the small cluster among the equally many highest-V squares
+legacy_clusters_sizes,85/25,legacy cluster_results.csv
+ari_new_k2_vs_legacy_k2,0.08474,109 shared squares
+max_abs_spearman_legacy_indicator_vs_V,0.2177,109 shared squares
+mitigation_corridors_total,210,targets.csv corridors_chosen
+mitigation_squares_with_10_corridors,19,targets.csv corridors_chosen
+mitigation_corridors_min,5,targets.csv corridors_chosen
+mitigation_baseline_loss_pct_22,8.934,"held-out fires, 60 m contact"
+mitigation_baseline_residents_22,2947,"held-out fires, 60 m contact"
+mitigation_A_reduction_pp_22,6.159,"held-out fires, 60 m contact"
+mitigation_A_ci_22,4.87-7.44,bootstrap over ignitions
+mitigation_A_residents_22,2014,"held-out fires, 60 m contact"
+mitigation_A-arc_reduction_pp_22,1.748,"held-out fires, 60 m contact"
+mitigation_A-arc_ci_22,0.97-2.62,bootstrap over ignitions
+mitigation_A-arc_residents_22,313.8,"held-out fires, 60 m contact"
+mitigation_A-random_reduction_pp_22,4.683,"held-out fires, 60 m contact"
+mitigation_A-random_ci_22,3.49-5.88,bootstrap over ignitions
+mitigation_A-random_residents_22,1232,"held-out fires, 60 m contact"
+mitigation_A-random-arc_reduction_pp_22,1.416,"held-out fires, 60 m contact"
+mitigation_A-random-arc_ci_22,0.67-2.23,bootstrap over ignitions
+mitigation_A-random-arc_residents_22,178.9,"held-out fires, 60 m contact"
+mitigation_B60_reduction_pp_22,5.434,"held-out fires, 60 m contact"
+mitigation_B60_ci_22,4.32-6.56,bootstrap over ignitions
+mitigation_B60_residents_22,1877,"held-out fires, 60 m contact"
+mitigation_B30_reduction_pp_22,0.2719,"held-out fires, 60 m contact"
+mitigation_B30_ci_22,-0.03-0.58,bootstrap over ignitions
+mitigation_B30_residents_22,214.2,"held-out fires, 60 m contact"
+share_of_A_effect_from_junctions,0.7162,"A-arc vs A, 22 squares"
+share_of_A_residents_from_junctions,0.8442,"A-arc vs A, 22 squares"
+mitigation_baseline_loss_pct_T1,14.73,held-out fires
+mitigation_A_reduction_pp_T1,10.04,held-out fires
+mitigation_A-arc_reduction_pp_T1,3.029,held-out fires
+mitigation_A-random-arc_reduction_pp_T1,2.524,held-out fires
+mitigation_B60_reduction_pp_T1,8.832,held-out fires
+mitigation_baseline_loss_pct_T2,4.47,held-out fires
+mitigation_A_reduction_pp_T2,2.282,held-out fires
+mitigation_A-arc_reduction_pp_T2,0.5176,held-out fires
+mitigation_A-random-arc_reduction_pp_T2,0.208,held-out fires
+mitigation_B60_reduction_pp_T2,2.543,held-out fires
+mitigation_A-arc_reduction_pp_22_contact30m,2.5,held-out fires
+mitigation_A-arc_reduction_pp_22_contact60m,1.748,held-out fires
+mitigation_A-arc_reduction_pp_22_contact90m,1.533,held-out fires
+mitigation_A-arc_reduction_pp_22_contact120m,1.242,held-out fires
+mitigation_B30_reduction_pp_22_contact30m,3.481,held-out fires
+mitigation_B30_reduction_pp_22_contact60m,0.2719,held-out fires
+mitigation_B30_reduction_pp_22_contact90m,0.3623,held-out fires
+mitigation_B30_reduction_pp_22_contact120m,0.4562,held-out fires
+mitigation_B60_reduction_pp_22_contact30m,4.043,held-out fires
+mitigation_B60_reduction_pp_22_contact60m,5.434,held-out fires
+mitigation_B60_reduction_pp_22_contact90m,2.015,held-out fires
+mitigation_B60_reduction_pp_22_contact120m,2.243,held-out fires
+mitigation_before_A_share_of_V_removed_22,0.6261,fires as first run
+mitigation_before_A_share_of_residents_22,0.721,fires as first run
+mitigation_corrected_A_share_of_V_removed_22,0.575,building inputs corrected only
+mitigation_corrected_A_share_of_residents_22,0.3641,building inputs corrected only
+mitigation_v4_A_share_of_V_ci_22,47-56,"bootstrap over ignitions, percent"
+mitigation_before_A-arc_share_of_V_removed_22,0.2807,fires as first run
+mitigation_before_A-arc_share_of_residents_22,0.1196,fires as first run
+mitigation_corrected_A-arc_share_of_V_removed_22,0.2479,building inputs corrected only
+mitigation_corrected_A-arc_share_of_residents_22,0.04242,building inputs corrected only
+mitigation_v4_A-arc_share_of_V_ci_22,14-20,"bootstrap over ignitions, percent"
+mitigation_before_B60_share_of_V_removed_22,0.5544,fires as first run
+mitigation_before_B60_share_of_residents_22,0.6419,fires as first run
+mitigation_corrected_B60_share_of_V_removed_22,0.5308,building inputs corrected only
+mitigation_corrected_B60_share_of_residents_22,0.6209,building inputs corrected only
+mitigation_v4_B60_share_of_V_ci_22,46-55,"bootstrap over ignitions, percent"
+mitigation_before_B30_share_of_V_removed_22,0.04354,fires as first run
+mitigation_before_B30_share_of_residents_22,0.08808,fires as first run
+mitigation_corrected_B30_share_of_V_removed_22,0.04587,building inputs corrected only
+mitigation_corrected_B30_share_of_residents_22,0.1518,building inputs corrected only
+mitigation_v4_B30_share_of_V_ci_22,8-14,"bootstrap over ignitions, percent"
+mitigation_v4_baseline_V_22,0.08146,urban_results/mitigation_baseline_fires.csv
+mitigation_v4_baseline_residents_22,6432,urban_results/mitigation_baseline_fires.csv
+mitigation_v4_A_share_of_V_removed_22,0.5156,urban_results
+mitigation_v4_A_share_of_residents_22,0.1795,urban_results
+mitigation_v4_A_residents_22,1154,urban_results
+mitigation_v4_A-arc_share_of_V_removed_22,0.1668,urban_results
+mitigation_v4_A-arc_share_of_residents_22,0.01958,urban_results
+mitigation_v4_A-arc_residents_22,126,urban_results
+mitigation_v4_B60_share_of_V_removed_22,0.5054,urban_results
+mitigation_v4_B60_share_of_residents_22,0.5402,urban_results
+mitigation_v4_B60_residents_22,3474,urban_results
+mitigation_v4_B30_share_of_V_removed_22,0.1109,urban_results
+mitigation_v4_B30_share_of_residents_22,0.1705,urban_results
+mitigation_v4_B30_residents_22,1096,urban_results
+mitigation_v4_A_share_of_V_removed_T1,0.5853,urban_results
+mitigation_v4_A-arc_share_of_V_removed_T1,0.1986,urban_results
+mitigation_v4_B60_share_of_V_removed_T1,0.5202,urban_results
+mitigation_v4_A_share_of_V_removed_T2,0.2617,urban_results
+mitigation_v4_A-arc_share_of_V_removed_T2,0.08984,urban_results
+mitigation_v4_B60_share_of_V_removed_T2,0.3901,urban_results
+high_loss_targets_with_high_V,12,12 high-loss targets
+most_affected_targets_with_high_V,5,12 most-affected targets
+most_affected_targets_with_high_P,10,12 most-affected targets
+spearman_V_vs_node_loss,0.7964,V against the node-loss indicator of the mitigation experiment
+exposure_footprint_sum,1.412e+04,urban_results/reference120_fires.csv
+exposure_footprint_max,738.7,urban_results/reference120_fires.csv
+exposure_footprint_spearman_with_main,0.9807,urban_results
+exposure_footprint_class_agreement,0.9182,urban_results
+exposure_footprint_HHH_squares,2,urban_results
+exposure_unsafe_sum,2.601e+04,urban_results/reference120_fires.csv
+exposure_unsafe_max,1204,urban_results/reference120_fires.csv
+exposure_unsafe_spearman_with_main,0.9944,urban_results
+exposure_unsafe_class_agreement,0.9818,urban_results
+exposure_unsafe_HHH_squares,4,urban_results
+exposure_all_sum,6.59e+05,urban_results/reference120_fires.csv
+exposure_all_max,2.178e+04,urban_results/reference120_fires.csv
+exposure_all_spearman_with_main,0.8394,urban_results
+exposure_all_class_agreement,0.8,urban_results
+exposure_all_HHH_squares,0,urban_results
+residents_cut_off_but_not_reached,1769,without a safe route minus reached by fire
+share_cut_off_among_unsafe,0.068,urban_results
+long_fires_V120_max_abs_difference,2.57e-05,V at 120 min from the 240-minute fires against the main V (fires rerun with a later stop time)
+horizon120_median_v,0.03334,urban_results/ref240_fires.csv
+horizon120_largest_v,0.2398,urban_results/ref240_fires.csv
+horizon120_spearman_with_v_at_120,1,urban_results/ref240_fires.csv
+horizon120_top_23_overlap_with_120,23,urban_results/ref240_fires.csv
+horizon120_squares_keeping_their_class,1,urban_results/ref240_fires.csv
+horizon120_residents_reached_by_fire_sum,2.424e+04,urban_results/ref240_fires.csv
+horizon180_median_v,0.04644,urban_results/ref240_fires.csv
+horizon180_largest_v,0.2663,urban_results/ref240_fires.csv
+horizon180_spearman_with_v_at_120,0.9715,urban_results/ref240_fires.csv
+horizon180_top_23_overlap_with_120,20,urban_results/ref240_fires.csv
+horizon180_squares_keeping_their_class,0.8909,urban_results/ref240_fires.csv
+horizon180_residents_reached_by_fire_sum,4.605e+04,urban_results/ref240_fires.csv
+horizon240_median_v,0.06498,urban_results/ref240_fires.csv
+horizon240_largest_v,0.3065,urban_results/ref240_fires.csv
+horizon240_spearman_with_v_at_120,0.9269,urban_results/ref240_fires.csv
+horizon240_top_23_overlap_with_120,20,urban_results/ref240_fires.csv
+horizon240_squares_keeping_their_class,0.8091,urban_results/ref240_fires.csv
+horizon240_residents_reached_by_fire_sum,7.093e+04,urban_results/ref240_fires.csv
+wind45_h120_mean_v_25_mph,0.05512,urban_results/extreme240_fires.csv
+wind45_h120_mean_v_45_mph,0.0977,urban_results/extreme240_fires.csv
+wind45_h120_median_ratio_45_25,1.852,urban_results/extreme240_fires.csv
+wind45_h120_spearman_25_vs_45_mph,0.9022,urban_results/extreme240_fires.csv
+wind45_h120_top_23_overlap,20,urban_results/extreme240_fires.csv
+wind45_h240_mean_v_25_mph,0.1154,urban_results/extreme240_fires.csv
+wind45_h240_mean_v_45_mph,0.2025,urban_results/extreme240_fires.csv
+wind45_h240_median_ratio_45_25,1.753,urban_results/extreme240_fires.csv
+wind45_h240_spearman_25_vs_45_mph,0.9217,urban_results/extreme240_fires.csv
+wind45_h240_top_23_overlap,18,urban_results/extreme240_fires.csv
+bywind_diablo_mean_v,0.05512,reference120 fires of one wind
+bywind_diablo_median_v,0.04005,reference120 fires of one wind
+bywind_diablo_spearman_with_v_both_winds,0.9205,reference120 fires of one wind
+bywind_diablo_top_23_overlap_with_v,18,reference120 fires of one wind
+bywind_diablo_squares_keeping_their_class,0.8727,reference120 fires of one wind
+bywind_diablo_residents_reached_sum,3.724e+04,reference120 fires of one wind
+bywind_onshore_mean_v,0.03337,reference120 fires of one wind
+bywind_onshore_median_v,0.02151,reference120 fires of one wind
+bywind_onshore_spearman_with_v_both_winds,0.8172,reference120 fires of one wind
+bywind_onshore_top_23_overlap_with_v,18,reference120 fires of one wind
+bywind_onshore_squares_keeping_their_class,0.6909,reference120 fires of one wind
+bywind_onshore_residents_reached_sum,1.124e+04,reference120 fires of one wind
+bywind_spearman_diablo_onshore,0.5918,V from Diablo fires against V from onshore fires
+gusty_h120_mean_v_steady,0.04425,urban_results/fluct240_fires.csv
+gusty_h120_mean_v_gusty,0.04629,urban_results/fluct240_fires.csv
+gusty_h120_spearman_steady_vs_gusty,0.9979,urban_results/fluct240_fires.csv
+gusty_h120_top_23_overlap,23,urban_results/fluct240_fires.csv
+gusty_h120_squares_keeping_their_class,0.9727,urban_results/fluct240_fires.csv
+gusty_h120_residents_reached_steady,2.424e+04,urban_results/fluct240_fires.csv
+gusty_h120_residents_reached_gusty,2.585e+04,urban_results/fluct240_fires.csv
+gusty_h240_mean_v_steady,0.08441,urban_results/fluct240_fires.csv
+gusty_h240_mean_v_gusty,0.08868,urban_results/fluct240_fires.csv
+gusty_h240_spearman_steady_vs_gusty,0.999,urban_results/fluct240_fires.csv
+gusty_h240_top_23_overlap,22,urban_results/fluct240_fires.csv
+gusty_h240_squares_keeping_their_class,0.9636,urban_results/fluct240_fires.csv
+gusty_h240_residents_reached_steady,7.093e+04,urban_results/fluct240_fires.csv
+gusty_h240_residents_reached_gusty,7.582e+04,urban_results/fluct240_fires.csv
+spill_fire_square_pairs,10786,urban_results/spill120_pairs.csv
+spill_fires_reaching_other_squares,3399,distinct fires
+spill_squares_receiving,107,squares with any loss from fires started elsewhere
+spill_imported_to_own_ratio,0.882,"sum over squares, 120 min, reference winds"
+spill_share_imported_median,0.3974,squares with any loss
+spill_squares_mostly_imported,35,more than half of the loss from other squares
+spill_spearman_own_total,0.902,own loss against own plus imported
+spill_top23_overlap,17,top 23 by own loss and by own plus imported
+spill_class_agreement,0.9091,class with V + imported loss against the main class
+spill_high_V_squares,33,high V when imported loss is added
+spill_ratio_reference_winds_h120,0.882,urban_results/spill240_pairs.csv
+spill_ratio_reference_winds_h240,1.152,urban_results/spill240_pairs.csv
+spill_ratio_diablo_25_mph_h120,0.6756,urban_results/spill240_pairs.csv
+spill_ratio_diablo_25_mph_h240,0.8903,urban_results/spill240_pairs.csv
+spill_ratio_diablo_45_mph_h120,0.8117,urban_results/spill240_pairs.csv
+spill_ratio_diablo_45_mph_h240,1.465,urban_results/spill240_pairs.csv
+spill_ratio_onshore_12_mph_h120,1.226,urban_results/spill240_pairs.csv
+spill_ratio_onshore_12_mph_h240,1.722,urban_results/spill240_pairs.csv
+regional_ignitions_per_city,2048,urban_results/regional_fires_log.csv
+regional_fires_simulated,12288,three winds
+regional_fires_failed,0,ELMFIRE runs that failed
+regional_burned_cells_median_diablo,929,cells reached at 240 min
+regional_burned_cells_p90_diablo,2846,cells reached at 240 min
+regional_burned_cells_median_diablo_extreme,3292,cells reached at 240 min
+regional_burned_cells_p90_diablo_extreme,5673,cells reached at 240 min
+regional_burned_cells_median_onshore,1918,cells reached at 240 min
+regional_burned_cells_p90_onshore,6339,cells reached at 240 min
+regional_squares_positive,98,"squares with any regional loss, 120 min, reference winds"
+regional_squares_reached_share,0.8909,share of squares ever losing egress
+regional_spearman_with_V,0.6348,regional loss against own V
+regional_spearman_with_V_spill,0.729,regional loss against V plus imported
+regional_spearman_with_H,0.7969,regional loss against hazard
+regional_top23_overlap_with_V,14,top 23
+regional_top23_share,0.7828,share of summed regional loss in the top 23 squares
+regional_loss_share_from_oakland_ignitions,0.601,balanced 50/50 design
+regional_stability_n256_spearman_p10,0.9315,200 bootstrap draws
+regional_stability_n256_jaccard_p10,0.7037,200 bootstrap draws
+regional_stability_n512_spearman_p10,0.9505,200 bootstrap draws
+regional_stability_n512_jaccard_p10,0.7692,200 bootstrap draws
+regional_stability_n1024_spearman_p10,0.9681,200 bootstrap draws
+regional_stability_n1024_jaccard_p10,0.7692,200 bootstrap draws
+regional_stability_n2048_spearman_p10,0.9839,200 bootstrap draws
+regional_stability_n2048_jaccard_p10,0.84,200 bootstrap draws
+regional_wind45_to_25_ratio,1.886,"summed regional loss, Diablo 45 vs 25 mph"
+regional_wind45_spearman_25,0.9737,Diablo 45 vs 25 mph
+frap_fires_touching_squares,3,FRAP perimeters intersecting the 111 squares
+tunnel_squares_affected,11,squares whose roads the 1991 perimeter reaches within 60 m
+tunnel_residents_at_closed_nodes,9650,end state
+tunnel_residents_without_route,1.029e+04,end state
+tunnel_residents_total,3.784e+04,affected squares
+tunnel_worst_square_connectivity,0.04243,end state
+tunnel_squares_high_V,9,affected squares with high V
+tunnel_squares_high_H,6,affected squares with high H
+tunnel_squares_in_top23_V,6,
+sibley_squares_affected,0,the 1998 perimeter reaches no road
+tunnel_end_state_loss_to_mean_simulated_ratio,6.229,"end-state loss against own V4 loss, same squares"
+tunnel_recall_diablo_240_max,0.2495,share of the 1991 perimeter burned
+tunnel_recall_diablo_240_median,0.2243,share of the 1991 perimeter burned
+tunnel_precision_diablo_240_min,0.9261,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_240_max,1.737,
+tunnel_burned_km2_diablo_240_median,1.545,
+tunnel_recall_diablo_480_max,0.5723,share of the 1991 perimeter burned
+tunnel_recall_diablo_480_median,0.525,share of the 1991 perimeter burned
+tunnel_precision_diablo_480_min,0.6541,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_480_max,5.375,
+tunnel_burned_km2_diablo_480_median,5.013,
+tunnel_recall_diablo_extreme_240_max,0.3705,share of the 1991 perimeter burned
+tunnel_recall_diablo_extreme_240_median,0.3484,share of the 1991 perimeter burned
+tunnel_precision_diablo_extreme_240_min,0.6904,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_extreme_240_max,3.46,
+tunnel_burned_km2_diablo_extreme_240_median,3.141,
+tunnel_recall_diablo_extreme_480_max,0.6953,share of the 1991 perimeter burned
+tunnel_recall_diablo_extreme_480_median,0.6732,share of the 1991 perimeter burned
+tunnel_precision_diablo_extreme_480_min,0.2774,share of burned cells inside the perimeter
+tunnel_burned_km2_diablo_extreme_480_max,15.81,
+tunnel_burned_km2_diablo_extreme_480_median,14.77,
+tunnel_recall_onshore_240_max,0.0778,share of the 1991 perimeter burned
+tunnel_recall_onshore_240_median,0.0765,share of the 1991 perimeter burned
+tunnel_precision_onshore_240_min,0.07334,share of burned cells inside the perimeter
+tunnel_burned_km2_onshore_240_max,6.945,
+tunnel_burned_km2_onshore_240_median,6.487,
+tunnel_before_recall_diablo_240_max,0.02209,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_240_median,0.02086,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_240_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_240_max,0.1449,
+tunnel_before_burned_km2_diablo_240_median,0.1368,
+tunnel_before_recall_diablo_480_max,0.03938,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_480_median,0.03849,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_480_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_480_max,0.2583,
+tunnel_before_burned_km2_diablo_480_median,0.2525,
+tunnel_before_recall_diablo_extreme_240_max,0.03403,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_extreme_240_median,0.02847,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_extreme_240_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_extreme_240_max,0.2232,
+tunnel_before_burned_km2_diablo_extreme_240_median,0.1867,
+tunnel_before_recall_diablo_extreme_480_max,0.08932,share of the 1991 perimeter burned
+tunnel_before_recall_diablo_extreme_480_median,0.07855,share of the 1991 perimeter burned
+tunnel_before_precision_diablo_extreme_480_min,1,share of burned cells inside the perimeter
+tunnel_before_burned_km2_diablo_extreme_480_max,0.5859,
+tunnel_before_burned_km2_diablo_extreme_480_median,0.5152,
+tunnel_before_recall_onshore_240_max,0.05036,share of the 1991 perimeter burned
+tunnel_before_recall_onshore_240_median,0.04912,share of the 1991 perimeter burned
+tunnel_before_precision_onshore_240_min,0.05598,share of burned cells inside the perimeter
+tunnel_before_burned_km2_onshore_240_max,5.676,
+tunnel_before_burned_km2_onshore_240_median,5.408,
+tunnel_corrected_recall_diablo_240_max,0.1074,share of the 1991 perimeter burned
+tunnel_corrected_recall_diablo_240_median,0.07862,share of the 1991 perimeter burned
+tunnel_corrected_precision_diablo_240_min,0.9964,share of burned cells inside the perimeter
+tunnel_corrected_burned_km2_diablo_240_max,0.7065,
+tunnel_corrected_burned_km2_diablo_240_median,0.5161,
+tunnel_corrected_recall_diablo_480_max,0.2547,share of the 1991 perimeter burned
+tunnel_corrected_recall_diablo_480_median,0.232,share of the 1991 perimeter burned
+tunnel_corrected_precision_diablo_480_min,0.9661,share of burned cells inside the perimeter
+tunnel_corrected_burned_km2_diablo_480_max,1.706,
+tunnel_corrected_burned_km2_diablo_480_median,1.551,
+tunnel_corrected_recall_diablo_extreme_240_max,0.2168,share of the 1991 perimeter burned
+tunnel_corrected_recall_diablo_extreme_240_median,0.1816,share of the 1991 perimeter burned
+tunnel_corrected_precision_diablo_extreme_240_min,0.9564,share of burned cells inside the perimeter
+tunnel_corrected_burned_km2_diablo_extreme_240_max,1.487,
+tunnel_corrected_burned_km2_diablo_extreme_240_median,1.237,
+tunnel_corrected_recall_diablo_extreme_480_max,0.3813,share of the 1991 perimeter burned
+tunnel_corrected_recall_diablo_extreme_480_median,0.3238,share of the 1991 perimeter burned
+tunnel_corrected_precision_diablo_extreme_480_min,0.615,share of burned cells inside the perimeter
+tunnel_corrected_burned_km2_diablo_extreme_480_max,4.041,
+tunnel_corrected_burned_km2_diablo_extreme_480_median,3.257,
+tunnel_corrected_recall_onshore_240_max,0.05475,share of the 1991 perimeter burned
+tunnel_corrected_recall_onshore_240_median,0.05296,share of the 1991 perimeter burned
+tunnel_corrected_precision_onshore_240_min,0.05869,share of burned cells inside the perimeter
+tunnel_corrected_burned_km2_onshore_240_max,6.072,
+tunnel_corrected_burned_km2_onshore_240_median,5.649,
+tunnel_perimeter_km2,6.559,"7,288 cells of 30 m"
+ablation_pilot_diablo_km2_480,0.2524,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_recall_480,0.03849,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_extreme_km2_480,0.5152,"median of six ignition cells, 480 min"
+ablation_pilot_diablo_extreme_recall_480,0.07855,"median of six ignition cells, 480 min"
+ablation_tab_diablo_km2_480,1.549,"median of six ignition cells, 480 min"
+ablation_tab_diablo_recall_480,0.2314,"median of six ignition cells, 480 min"
+ablation_tab_diablo_extreme_km2_480,1.427,"median of six ignition cells, 480 min"
+ablation_tab_diablo_extreme_recall_480,0.2138,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_km2_480,1.551,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_recall_480,0.232,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_extreme_km2_480,3.257,"median of six ignition cells, 480 min"
+ablation_tab_m_diablo_extreme_recall_480,0.3238,"median of six ignition cells, 480 min"
+sweep_steady_recall_480_min_8_to_35mph,0.1286,"corrected inputs, steady wind, 8 to 35 mph"
+sweep_steady_recall_480_max_8_to_35mph,0.232,"corrected inputs, steady wind, 8 to 35 mph"
+sweep_steady_km2_480_45mph,3.132,"corrected inputs, steady 45 mph"
+sweep_steady_km2_480_55mph,0.1881,"corrected inputs, steady 55 mph: the fire stalls"
+tunnel_1991_structures,3354,"USFA-TR-060, summary of key issues"
+tunnel_1991_first_hour_homes,790,"NFPA investigation report, abstract"
+tunnel_buildings_in_perimeter_today,3413,Overture footprints with centroid inside the 1991 perimeter
+bench_as_first_run_diablo_480_burned_km2,0.2525,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_480_recall,0.03849,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_480_precision,1,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_480_iou,0.03849,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_480_buildings,12.5,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_480_reach_m,713,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_60_buildings,7,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_60_reach_m,214.2,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_60_burned_km2,0.03465,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_total_buildings_share,0.003727,model at 8 h over the 1991 record
+bench_as_first_run_diablo_area_share,0.03849,burned area at 8 h over the mapped perimeter
+bench_as_first_run_diablo_first_hour_buildings_share,0.008861,"model over record, first hour"
+bench_as_first_run_diablo_first_hour_reach_share,0.1331,"model over record, first hour"
+bench_as_first_run_diablo_extreme_480_burned_km2,0.5152,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_480_recall,0.07855,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_480_precision,1,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_480_iou,0.07855,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_480_buildings,61.5,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_480_reach_m,1899,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_60_buildings,4.5,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_60_reach_m,406.1,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_60_burned_km2,0.02565,"median of six ignition cells, 1 as first run"
+bench_as_first_run_diablo_extreme_total_buildings_share,0.01834,model at 8 h over the 1991 record
+bench_as_first_run_diablo_extreme_area_share,0.07855,burned area at 8 h over the mapped perimeter
+bench_as_first_run_diablo_extreme_first_hour_buildings_share,0.005696,"model over record, first hour"
+bench_as_first_run_diablo_extreme_first_hour_reach_share,0.2524,"model over record, first hour"
+bench_corrected_diablo_480_burned_km2,1.551,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_480_recall,0.232,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_480_precision,0.9807,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_480_iou,0.231,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_480_buildings,1037,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_480_reach_m,1751,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_60_buildings,39,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_60_reach_m,341.5,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_60_burned_km2,0.06615,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_total_buildings_share,0.3092,model at 8 h over the 1991 record
+bench_corrected_diablo_area_share,0.2365,burned area at 8 h over the mapped perimeter
+bench_corrected_diablo_first_hour_buildings_share,0.04937,"model over record, first hour"
+bench_corrected_diablo_first_hour_reach_share,0.2122,"model over record, first hour"
+bench_corrected_diablo_extreme_480_burned_km2,3.257,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_480_recall,0.3238,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_480_precision,0.632,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_480_iou,0.2765,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_480_buildings,3534,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_480_reach_m,3620,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_60_buildings,143,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_60_reach_m,1106,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_60_burned_km2,0.1633,"median of six ignition cells, 2 building inputs corrected"
+bench_corrected_diablo_extreme_total_buildings_share,1.054,model at 8 h over the 1991 record
+bench_corrected_diablo_extreme_area_share,0.4965,burned area at 8 h over the mapped perimeter
+bench_corrected_diablo_extreme_first_hour_buildings_share,0.181,"model over record, first hour"
+bench_corrected_diablo_extreme_first_hour_reach_share,0.6871,"model over record, first hour"
+bench_all_footprints_diablo_480_burned_km2,2.728,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_480_recall,0.3364,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_480_precision,0.8285,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_480_iou,0.3112,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_480_buildings,1973,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_480_reach_m,2307,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_60_buildings,94,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_60_reach_m,870.2,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_60_burned_km2,0.1444,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_total_buildings_share,0.5883,model at 8 h over the 1991 record
+bench_all_footprints_diablo_area_share,0.4159,burned area at 8 h over the mapped perimeter
+bench_all_footprints_diablo_first_hour_buildings_share,0.119,"model over record, first hour"
+bench_all_footprints_diablo_first_hour_reach_share,0.5409,"model over record, first hour"
+bench_all_footprints_diablo_extreme_480_burned_km2,9.293,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_480_recall,0.5009,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_480_precision,0.362,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_480_iou,0.2619,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_480_buildings,1.321e+04,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_480_reach_m,5742,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_60_buildings,346,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_60_reach_m,1394,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_60_burned_km2,0.4108,"median of six ignition cells, + all footprints"
+bench_all_footprints_diablo_extreme_total_buildings_share,3.938,model at 8 h over the 1991 record
+bench_all_footprints_diablo_extreme_area_share,1.417,burned area at 8 h over the mapped perimeter
+bench_all_footprints_diablo_extreme_first_hour_buildings_share,0.438,"model over record, first hour"
+bench_all_footprints_diablo_extreme_first_hour_reach_share,0.8666,"model over record, first hour"
+bench_canopy10_diablo_480_burned_km2,4.46,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_480_recall,0.4848,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_480_precision,0.7206,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_480_iou,0.4057,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_480_buildings,2821,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_480_reach_m,3037,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_60_buildings,144,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_60_reach_m,1009,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_60_burned_km2,0.1804,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_total_buildings_share,0.8411,model at 8 h over the 1991 record
+bench_canopy10_diablo_area_share,0.68,burned area at 8 h over the mapped perimeter
+bench_canopy10_diablo_first_hour_buildings_share,0.1823,"model over record, first hour"
+bench_canopy10_diablo_first_hour_reach_share,0.6271,"model over record, first hour"
+bench_canopy10_diablo_extreme_480_burned_km2,14.91,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_480_recall,0.7289,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_480_precision,0.3187,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_480_iou,0.2842,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_480_buildings,2.012e+04,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_480_reach_m,5929,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_60_buildings,372,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_60_reach_m,1477,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_60_burned_km2,0.4981,"median of six ignition cells, 3 + canopy vegetation"
+bench_canopy10_diablo_extreme_total_buildings_share,6,model at 8 h over the 1991 record
+bench_canopy10_diablo_extreme_area_share,2.273,burned area at 8 h over the mapped perimeter
+bench_canopy10_diablo_extreme_first_hour_buildings_share,0.4709,"model over record, first hour"
+bench_canopy10_diablo_extreme_first_hour_reach_share,0.9182,"model over record, first hour"
+bench_terrain_wind_diablo_480_burned_km2,5.013,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_480_recall,0.525,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_480_precision,0.6997,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_480_iou,0.4177,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_480_buildings,3142,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_480_reach_m,3496,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_60_buildings,115,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_60_reach_m,1212,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_60_burned_km2,0.193,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_total_buildings_share,0.9368,model at 8 h over the 1991 record
+bench_terrain_wind_diablo_area_share,0.7643,burned area at 8 h over the mapped perimeter
+bench_terrain_wind_diablo_first_hour_buildings_share,0.1456,"model over record, first hour"
+bench_terrain_wind_diablo_first_hour_reach_share,0.7534,"model over record, first hour"
+bench_terrain_wind_diablo_extreme_480_burned_km2,14.77,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_480_recall,0.6732,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_480_precision,0.2933,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_480_iou,0.2563,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_480_buildings,1.993e+04,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_480_reach_m,5942,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_60_buildings,322,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_60_reach_m,1532,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_60_burned_km2,0.4793,"median of six ignition cells, 4 + terrain wind (paper)"
+bench_terrain_wind_diablo_extreme_total_buildings_share,5.942,model at 8 h over the 1991 record
+bench_terrain_wind_diablo_extreme_area_share,2.252,burned area at 8 h over the mapped perimeter
+bench_terrain_wind_diablo_extreme_first_hour_buildings_share,0.4076,"model over record, first hour"
+bench_terrain_wind_diablo_extreme_first_hour_reach_share,0.9519,"model over record, first hour"
+bench_terrain_wind_gusty_diablo_480_burned_km2,6.021,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_480_recall,0.579,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_480_precision,0.6551,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_480_iou,0.4436,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_480_buildings,3847,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_480_reach_m,3990,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_60_buildings,127.5,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_60_reach_m,1540,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_60_burned_km2,0.2192,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_total_buildings_share,1.147,model at 8 h over the 1991 record
+bench_terrain_wind_gusty_diablo_area_share,0.9179,burned area at 8 h over the mapped perimeter
+bench_terrain_wind_gusty_diablo_first_hour_buildings_share,0.1614,"model over record, first hour"
+bench_terrain_wind_gusty_diablo_first_hour_reach_share,0.9571,"model over record, first hour"
+bench_terrain_wind_gusty_diablo_extreme_480_burned_km2,16.14,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_480_recall,0.7124,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_480_precision,0.2834,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_480_iou,0.2526,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_480_buildings,2.201e+04,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_480_reach_m,6021,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_60_buildings,366,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_60_reach_m,1794,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_60_burned_km2,0.5485,"median of six ignition cells, 4 with gusty wind"
+bench_terrain_wind_gusty_diablo_extreme_total_buildings_share,6.564,model at 8 h over the 1991 record
+bench_terrain_wind_gusty_diablo_extreme_area_share,2.461,burned area at 8 h over the mapped perimeter
+bench_terrain_wind_gusty_diablo_extreme_first_hour_buildings_share,0.4633,"model over record, first hour"
+bench_terrain_wind_gusty_diablo_extreme_first_hour_reach_share,1.115,"model over record, first hour"
+bench_canopy25_diablo_480_burned_km2,3.748,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_480_recall,0.4109,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_480_precision,0.745,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_480_iou,0.3587,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_480_buildings,2580,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_480_reach_m,2880,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_60_buildings,134,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_60_reach_m,870.8,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_60_burned_km2,0.1593,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_total_buildings_share,0.7692,model at 8 h over the 1991 record
+bench_canopy25_diablo_area_share,0.5714,burned area at 8 h over the mapped perimeter
+bench_canopy25_diablo_first_hour_buildings_share,0.1696,"model over record, first hour"
+bench_canopy25_diablo_first_hour_reach_share,0.5412,"model over record, first hour"
+bench_canopy25_diablo_extreme_480_burned_km2,10.58,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_480_recall,0.5703,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_480_precision,0.3617,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_480_iou,0.284,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_480_buildings,1.458e+04,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_480_reach_m,5821,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_60_buildings,344.5,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_60_reach_m,1394,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_60_burned_km2,0.4262,"median of six ignition cells, 3 with canopy threshold 25%"
+bench_canopy25_diablo_extreme_total_buildings_share,4.347,model at 8 h over the 1991 record
+bench_canopy25_diablo_extreme_area_share,1.613,burned area at 8 h over the mapped perimeter
+bench_canopy25_diablo_extreme_first_hour_buildings_share,0.4361,"model over record, first hour"
+bench_canopy25_diablo_extreme_first_hour_reach_share,0.8666,"model over record, first hour"
+bench_canopy50_diablo_480_burned_km2,2.778,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_480_recall,0.3415,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_480_precision,0.8064,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_480_iou,0.3098,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_480_buildings,2062,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_480_reach_m,2454,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_60_buildings,94,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_60_reach_m,870.2,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_60_burned_km2,0.1444,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_total_buildings_share,0.6148,model at 8 h over the 1991 record
+bench_canopy50_diablo_area_share,0.4236,burned area at 8 h over the mapped perimeter
+bench_canopy50_diablo_first_hour_buildings_share,0.119,"model over record, first hour"
+bench_canopy50_diablo_first_hour_reach_share,0.5409,"model over record, first hour"
+bench_canopy50_diablo_extreme_480_burned_km2,9.346,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_480_recall,0.5045,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_480_precision,0.3617,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_480_iou,0.2629,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_480_buildings,1.321e+04,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_480_reach_m,5742,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_60_buildings,346,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_60_reach_m,1394,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_60_burned_km2,0.4108,"median of six ignition cells, 3 with canopy threshold 50%"
+bench_canopy50_diablo_extreme_total_buildings_share,3.938,model at 8 h over the 1991 record
+bench_canopy50_diablo_extreme_area_share,1.425,burned area at 8 h over the mapped perimeter
+bench_canopy50_diablo_extreme_first_hour_buildings_share,0.438,"model over record, first hour"
+bench_canopy50_diablo_extreme_first_hour_reach_share,0.8666,"model over record, first hour"
+bench_canopy10_1990_diablo_480_burned_km2,4.856,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_480_recall,0.5284,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_480_precision,0.7119,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_480_iou,0.4371,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_480_buildings,3172,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_480_reach_m,3129,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_60_buildings,136,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_60_reach_m,945.5,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_60_burned_km2,0.175,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_total_buildings_share,0.9457,model at 8 h over the 1991 record
+bench_canopy10_1990_diablo_area_share,0.7404,burned area at 8 h over the mapped perimeter
+bench_canopy10_1990_diablo_first_hour_buildings_share,0.1722,"model over record, first hour"
+bench_canopy10_1990_diablo_first_hour_reach_share,0.5877,"model over record, first hour"
+bench_canopy10_1990_diablo_extreme_480_burned_km2,16.13,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_480_recall,0.7438,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_480_precision,0.3028,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_480_iou,0.2741,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_480_buildings,2.191e+04,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_480_reach_m,5908,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_60_buildings,361.5,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_60_reach_m,1530,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_60_burned_km2,0.4671,"median of six ignition cells, 3 with the canopy of 1990"
+bench_canopy10_1990_diablo_extreme_total_buildings_share,6.533,model at 8 h over the 1991 record
+bench_canopy10_1990_diablo_extreme_area_share,2.459,burned area at 8 h over the mapped perimeter
+bench_canopy10_1990_diablo_extreme_first_hour_buildings_share,0.4576,"model over record, first hour"
+bench_canopy10_1990_diablo_extreme_first_hour_reach_share,0.951,"model over record, first hour"
+inputs_buildings,504575,Overture footprints of at least 4 m2 on the fire grid
+inputs_building_cells,425241,cells with any part of a footprint
+inputs_building_cells_below_10pct,90217,building cells with under 10% of their area under a roof
+inputs_building_cells_below_10pct_share,0.2122,share of the building cells
+inputs_developed_cells_without_building,156343,LANDFIRE developed land without a footprint
+inputs_developed_cells_given_vegetation,47528,"of these, cells with at least 10% tree canopy"
+inputs_developed_cells_given_vegetation_share,0.304,
+inputs_vegetation_donor_distance_m,60,median distance to the LANDFIRE cell whose fuel is taken
+inputs_tunnel_cells,7288,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_landfire_developed_share,0.5521,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_building_share_10pct_rule,0.3397,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_building_share,0.4676,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_nonburnable_share_10pct_rule,0.2676,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_nonburnable_share,0.07039,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_vegetation_share_10pct_rule,0.3927,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_vegetation_share,0.462,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_tree_canopy_mean_percent,27.39,30 m cells inside the mapped 1991 Tunnel Fire perimeter
+inputs_tunnel_canopy_1990_percent,35.99,mean NLCD tree canopy cover of 1990 inside the 1991 perimeter
+inputs_tunnel_canopy_ratio_1990_to_2024,1.314,canopy of 1990 over canopy of 2024
+inputs_grid_building_share,0.2901,"share of the fire grid, land and water"
+inputs_grid_vegetation_share,0.2512,"share of the fire grid, land and water"
+inputs_grid_nonburnable_share,0.4587,"share of the fire grid, land and water"
+inputs_wind_diablo_p5,17.3,"terrain-following wind over land, mph"
+inputs_wind_diablo_p95,34.8,"terrain-following wind over land, mph"
+inputs_wind_diablo_max,67.9,"terrain-following wind, mph"
+inputs_wind_diablo_tunnel_ignition,19,"terrain-following wind in the 1991 ignition cell, mph"
+inputs_wind_onshore_p5,9.3,"terrain-following wind over land, mph"
+inputs_wind_onshore_p95,15.5,"terrain-following wind over land, mph"
+inputs_wind_onshore_max,29.8,"terrain-following wind, mph"
+inputs_wind_onshore_tunnel_ignition,10.9,"terrain-following wind in the 1991 ignition cell, mph"
+inputs_wind_diablo_extreme_p5,31.1,"terrain-following wind over land, mph"
+inputs_wind_diablo_extreme_p95,62.6,"terrain-following wind over land, mph"
+inputs_wind_diablo_extreme_max,122.3,"terrain-following wind, mph"
+inputs_wind_diablo_extreme_tunnel_ignition,34.1,"terrain-following wind in the 1991 ignition cell, mph"
+inputs_wind_mesh_m,90,WindNinja mesh
+clearance_vehicles_per_resident,0.6,assumption of clearance.py
+clearance_exit_lanes_median,43,exit lanes per square
+clearance_exit_lanes_min,1,exit lanes per square
+clearance_vehicles_per_exit_lane_median,67.48,vehicles per exit lane
+clearance_vehicles_per_exit_lane_max,392.1,vehicles per exit lane
+clearance_squares_95pct_within_20min,95,no fire
+clearance_squares_95pct_within_30min,106,no fire
+clearance_slowest_square_minutes,60,"no fire, minutes until 95% can have left"
+clearance_fire_shortfall_vehicles,1385,"fewer vehicles out by 120 min than without fire, mean over fires, summed over squares"
+clearance_fire_shortfall_share,0.003503,"reduction against no fire, share of all vehicles"
+clearance_fire_shortfall_largest_square_share,0.06518,"reduction against no fire, largest square"
+clearance_departure0_shortfall_share,0.003503,"reduction against no fire, vehicles ready in equal shares over this time"
+clearance_departure0_shortfall_vehicles,1385,"mean over fires, summed over squares"
+clearance_departure30_shortfall_share,0.005522,"reduction against no fire, vehicles ready in equal shares over this time"
+clearance_departure30_shortfall_vehicles,2184,"mean over fires, summed over squares"
+clearance_departure60_shortfall_share,0.008782,"reduction against no fire, vehicles ready in equal shares over this time"
+clearance_departure60_shortfall_vehicles,3472,"mean over fires, summed over squares"
+clearance_departure90_shortfall_share,0.01317,"reduction against no fire, vehicles ready in equal shares over this time"
+clearance_departure90_shortfall_vehicles,5207,"mean over fires, summed over squares"
+clearance_spearman_shortfall_vs_unsafe,0.4231,share of vehicles that cannot leave against share of residents without a safe route
+safe750_mean_v,0.03106,urban_results/safe_destination_squares.csv
+safe750_spearman_with_v,0.9194,urban_results/safe_destination_squares.csv
+safe750_top_23_overlap_with_v,21,urban_results/safe_destination_squares.csv
+safe750_squares_keeping_their_class,0.8727,urban_results/safe_destination_squares.csv
+safe750_residents_without_a_safe_route_sum,2.629e+04,urban_results/safe_destination_squares.csv
+safe1500_mean_v,0.03389,urban_results/safe_destination_squares.csv
+safe1500_spearman_with_v,0.9162,urban_results/safe_destination_squares.csv
+safe1500_top_23_overlap_with_v,20,urban_results/safe_destination_squares.csv
+safe1500_squares_keeping_their_class,0.8455,urban_results/safe_destination_squares.csv
+safe1500_residents_without_a_safe_route_sum,2.659e+04,urban_results/safe_destination_squares.csv
+safe3000_mean_v,0.03586,urban_results/safe_destination_squares.csv
+safe3000_spearman_with_v,0.9112,urban_results/safe_destination_squares.csv
+safe3000_top_23_overlap_with_v,20,urban_results/safe_destination_squares.csv
+safe3000_squares_keeping_their_class,0.8727,urban_results/safe_destination_squares.csv
+safe3000_residents_without_a_safe_route_sum,2.665e+04,urban_results/safe_destination_squares.csv
+safe_mean_V_local,0.04424,square-edge exits
+safe_unsafe_residents_local,2.601e+04,square-edge exits
+safe_mean_auc_safety,0.9596,"safe destinations, 1,500 m"
+local_mean_auc_safety,0.9652,square-edge exits
+safe_mean_auc_connectivity,0.9655,"safe destinations, 1,500 m"
+local_mean_auc_connectivity,0.921,square-edge exits
+safe_mean_auc_reliability,0.9634,"safe destinations, 1,500 m"
+local_mean_auc_reliability,0.9631,square-edge exits
+safe_mean_auc_efficiency,0.976,"safe destinations, 1,500 m"
+local_mean_auc_efficiency,0.9738,square-edge exits
+safe_LLH_squares_still_high_V,5,"of the low-hazard, low-exposure, high-V squares"
+safe_squares_high_V,28,at or above the mean
+safe_spearman_V_origin_nodes,-0.3445,110 squares
+safe_spearman_H_V,0.5564,110 squares
+safe_squares_V_higher,13,squares that lose more under safe destinations
+safe240_spearman_with_V240,0.9629,240 minutes
+safe240_mean_V,0.06878,240 minutes
+closure30_mean_v,0.02876,urban_results/closure30_fires.csv
+closure30_spearman_with_60_m,0.977,urban_results/closure30_fires.csv
+closure30_top_23_overlap_with_60_m,21,urban_results/closure30_fires.csv
+closure30_squares_keeping_their_class,0.9091,urban_results/closure30_fires.csv
+closure30_residents_reached_sum,1.669e+04,urban_results/closure30_fires.csv
+closure30_residents_without_a_safe_route_sum,1.827e+04,urban_results/closure30_fires.csv
+closure90_mean_v,0.05892,urban_results/closure90_fires.csv
+closure90_spearman_with_60_m,0.9852,urban_results/closure90_fires.csv
+closure90_top_23_overlap_with_60_m,21,urban_results/closure90_fires.csv
+closure90_squares_keeping_their_class,0.9182,urban_results/closure90_fires.csv
+closure90_residents_reached_sum,3.191e+04,urban_results/closure90_fires.csv
+closure90_residents_without_a_safe_route_sum,3.41e+04,urban_results/closure90_fires.csv
+closure120_mean_v,0.07459,urban_results/closure120_fires.csv
+closure120_spearman_with_60_m,0.9612,urban_results/closure120_fires.csv
+closure120_top_23_overlap_with_60_m,20,urban_results/closure120_fires.csv
+closure120_squares_keeping_their_class,0.8727,urban_results/closure120_fires.csv
+closure120_residents_reached_sum,4.06e+04,urban_results/closure120_fires.csv
+closure120_residents_without_a_safe_route_sum,4.308e+04,urban_results/closure120_fires.csv
+closure_mean_V_ratio_120_to_30,2.594,mean V at 120 m over mean V at 30 m
+closure_residents_ratio_120_to_30,2.433,residents reached at 120 m over 30 m
+prefix_mean_v,0.04213,exit links closed on their own geometry
+prefix_spearman_with_v,0.9967,exit_prefix_sensitivity.csv
+prefix_top23_overlap,23,exit_prefix_sensitivity.csv
+prefix_squares_changing_class,4,exit_prefix_sensitivity.csv
+prefix_squares_v_lower,86,exit_prefix_sensitivity.csv
+tubbs_jaccard,0.5544,urban_results/tubbs_validation.csv
+tubbs_precision,0.6162,urban_results/tubbs_validation.csv
+tubbs_recall,0.8467,urban_results/tubbs_validation.csv
+tubbs_area_ratio,1.374,urban_results/tubbs_validation.csv
+tubbs_members,50,ensemble members scored
+tubbs_building_cells_burned_share,0.6116,building cells of the case inside the observed area that the ensemble footprint burns
+tubbs_member_jaccard_median,0.5323,single members scored on their own
+tubbs_member_jaccard_min,0.4115,single members scored on their own
+tubbs_member_jaccard_max,0.635,single members scored on their own
+tubbs_member_recall_median,0.8206,single members scored on their own
+tubbs_threshold_jaccard,0.5624,urban_results/tubbs_validation.csv
+tubbs_threshold_precision,0.6644,urban_results/tubbs_validation.csv
+tubbs_threshold_recall,0.7856,urban_results/tubbs_validation.csv
+tubbs_threshold_area_ratio,1.182,urban_results/tubbs_validation.csv
+tubbs_threshold_members,50,ensemble members scored
+tubbs_threshold_building_cells_burned_share,0.2156,building cells of the case inside the observed area that the ensemble footprint burns
+tubbs_threshold_member_jaccard_median,0.535,single members scored on their own
+tubbs_threshold_member_jaccard_min,0.43,single members scored on their own
+tubbs_threshold_member_jaccard_max,0.6095,single members scored on their own
+tubbs_threshold_member_recall_median,0.7666,single members scored on their own
+tubbs_canopy_jaccard,0.5628,urban_results/tubbs_validation.csv
+tubbs_canopy_precision,0.6039,urban_results/tubbs_validation.csv
+tubbs_canopy_recall,0.892,urban_results/tubbs_validation.csv
+tubbs_canopy_area_ratio,1.477,urban_results/tubbs_validation.csv
+tubbs_canopy_members,50,ensemble members scored
+tubbs_canopy_building_cells_burned_share,0.6807,building cells of the case inside the observed area that the ensemble footprint burns
+tubbs_canopy_member_jaccard_median,0.5554,single members scored on their own
+tubbs_canopy_member_jaccard_min,0.4289,single members scored on their own
+tubbs_canopy_member_jaccard_max,0.6389,single members scored on their own
+tubbs_canopy_member_recall_median,0.8835,single members scored on their own
+tubbs_suite_jaccard,0.555,urban_results/tubbs_validation.csv
+tubbs_suite_precision,0.6051,urban_results/tubbs_validation.csv
+tubbs_suite_recall,0.8702,urban_results/tubbs_validation.csv
+tubbs_suite_area_ratio,1.438,urban_results/tubbs_validation.csv
+tubbs_observed_km2,93.02,area enclosed by the VIIRS detections of the first 12 hours
+tubbs_building_cells_in_observed,14158,building cells of the case inside the observed area
+real_ignitions_recorded,153,"urban_results/realism/ignitions/summary.json, FPA-FOD 1992-2024"
+real_ignitions_with_time,131,urban_results/realism/ignitions/summary.json
+real_ignitions_in_diablo_hour,1,urban_results/realism/ignitions/summary.json
+real_ignition_mass_oakland,0.9399,share of the ignition density in Oakland
+real_events_season,57,urban_results/realism/events/diablo_events_season.csv
+real_events_used,8,urban_results/realism/events/diablo_events_top.json
+real_events_years,1975-2004,years of the 8 events
+real_fires_diablo,16384,urban_results/realism/annual/annual_burn.json
+real_fires_onshore,4096,urban_results/realism/annual/annual_burn.json
+real_history_years,103,1923-2025
+real_history_large_diablo,7,fires of at least 100 acres
+real_history_large_other,6,fires of at least 100 acres
+real_history_buildings,4003,single-family homes plus apartment buildings
+real_history_buildings_per_year,38.86,1923-2025
+real_q_large_diablo,0.8397,share of Diablo fires that reach 100 acres
+real_rate_diablo,0.08093,Diablo ignitions per year in the domain
+real_rate_diablo_ci,0.038-0.152,"90% interval, Poisson on 7 fires"
+real_predicted_buildings_per_year,96.36,model as run
+real_over_record,2.479,predicted over recorded buildings burned per year
+real_scale,0.4033,factor that matches the record
+real_p_mean_building_cells,0.0002211,mean yearly burn chance of building cells
+real_p99_building_cells,0.005197,99th percentile
+ins_zips,23,ZIP codes compared
+ins_zips_fair,16,ZIP codes with FAIR Plan counts in both years
+ins_hills_zips,10,ZIP codes
+ins_hills_burned_per_1000,1.019,"buildings burned per 1,000 per year, weighted by policies"
+ins_hills_premium,2316,"average premium, dollars per year"
+ins_hills_rate,2.78,"premium per $1,000 of dwelling coverage"
+ins_hills_share,17-43,"wildfire loss over premium, percent"
+ins_hills_fair_growth,4.017,FAIR Plan policies June 2026 over September 2022
+ins_flats_zips,13,ZIP codes
+ins_flats_burned_per_1000,0.04187,"buildings burned per 1,000 per year, weighted by policies"
+ins_flats_premium,1594,"average premium, dollars per year"
+ins_flats_rate,2.872,"premium per $1,000 of dwelling coverage"
+ins_flats_share,1-2,"wildfire loss over premium, percent"
+ins_flats_fair_growth,2.586,FAIR Plan policies June 2026 over September 2022
+ins_risk_ratio,24.34,hills over flats
+ins_spearman_risk_fair,0.4382,ZIP codes with both FAIR Plan counts
+ins_spearman_risk_fair_p,0.08953,two-sided
+ins_spearman_risk_insurer_high,0.7977,model against the insurers' share of policies in high or extreme wildfire risk (SB 824)
+ins_spearman_risk_rate,-0.2628,"model against premium per $1,000"
+ins_premium_base,307.4,premium = base + slope x coverage/1000
+ins_premium_slope,2.364,"dollars per $1,000 of coverage"
+ins_premium_r2,0.9749,coverage alone
+ins_spearman_resid_risk,0.3844,premium left after coverage against modeled risk
+ins_top_zips,Claremont and Montclair,highest expected wildfire loss
+ins_top_share,33-90,"wildfire loss over premium in those two, percent"
+ins_buildings_below_1e4,111346,"building count by yearly burn chance, inside the compared ZIP codes"
+ins_buildings_1e4_1e3,61721,"building count by yearly burn chance, inside the compared ZIP codes"
+ins_buildings_1e3_200,15502,"building count by yearly burn chance, inside the compared ZIP codes"
+ins_buildings_above_200,4235,"building count by yearly burn chance, inside the compared ZIP codes"

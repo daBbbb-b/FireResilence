@@ -1,0 +1,61 @@
+{
+ "windninja": "/home/suwen02/boxa/runs/c263h-paper/20261118T010744Z-2948fff/elm/windninja/install/bin/WindNinja_cli",
+ "mesh_m": 90.0,
+ "vegetation": "trees",
+ "profiles": {
+  "diablo": {
+   "input_speed_mph": 25.0,
+   "input_direction": 45.0,
+   "cells_filled_with_input": 0,
+   "speed_mph_land_p5_p25_p50_p75_p95": [
+    17.3,
+    23.1,
+    24.3,
+    25.2,
+    34.8
+   ],
+   "speed_mph_land_mean": 24.76,
+   "speed_mph_max": 67.9,
+   "cell_tunnel_ignition": {
+    "speed_mph": 19.0,
+    "direction": 41
+   }
+  },
+  "onshore": {
+   "input_speed_mph": 12.0,
+   "input_direction": 270.0,
+   "cells_filled_with_input": 0,
+   "speed_mph_land_p5_p25_p50_p75_p95": [
+    9.3,
+    11.2,
+    11.7,
+    12.2,
+    15.5
+   ],
+   "speed_mph_land_mean": 11.9,
+   "speed_mph_max": 29.8,
+   "cell_tunnel_ignition": {
+    "speed_mph": 10.9,
+    "direction": 277
+   }
+  },
+  "diablo_extreme": {
+   "input_speed_mph": 45.0,
+   "input_direction": 45.0,
+   "cells_filled_with_input": 0,
+   "speed_mph_land_p5_p25_p50_p75_p95": [
+    31.1,
+    41.6,
+    43.7,
+    45.4,
+    62.6
+   ],
+   "speed_mph_land_mean": 44.57,
+   "speed_mph_max": 122.3,
+   "cell_tunnel_ignition": {
+    "speed_mph": 34.1,
+    "direction": 41
+   }
+  }
+ }
+}

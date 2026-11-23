@@ -1,0 +1,12 @@
+east_bay_hills_fires.csv: the first 15 rows are transcribed from "Fires in the Oakland - Berkeley Hills", Hills
+Emergency Forum, Rev 02/28/05, hosted by Cal OES:
+https://www.caloes.ca.gov/wp-content/uploads/Fire-Rescue/Documents/OES-Fires-in-the-Oakland-Berkeley-Hills-History.pdf
+("The area's recorded fire history shows 15 major fires since the first fire documented in 1923.")
+Retrieved 2026-11-21. Acres and homes match the source table; the 1961 entry combines four fires totaling 400 acres.
+That list ends with 1991. The final row adds the only subsequent fire of 100 acres or more inside the 111 study squares
+in the CAL FIRE FRAP perimeters (paper_draft/inputs/frap/frap_domain_26910.geojson: SIBLEY #2, 1998, 200 acres; origin
+and date from FPA-FOD). All other FRAP fires in the domain lie 5-15 km outside the squares. Period covered: 1923-2025
+(103 years).
+apartment_buildings_destroyed: buildings that held the destroyed apartments. 1991: the Parkwood Apartments, "a complex of
+seven buildings, containing 456 apartments" (USFA-TR-060, J. G. Routley, 1992). The model counts buildings
+(footprints), so annual_burn.py compares it with homes_destroyed + apartment_buildings_destroyed.

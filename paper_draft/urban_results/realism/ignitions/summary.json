@@ -1,0 +1,95 @@
+{
+ "points_in_grid": 1519,
+ "points_in_domain": 153,
+ "per_year": {
+  "1992": 1,
+  "1993": 2,
+  "1994": 2,
+  "1995": 1,
+  "1996": 1,
+  "1997": 1,
+  "1998": 9,
+  "1999": 1,
+  "2001": 1,
+  "2002": 1,
+  "2004": 1,
+  "2005": 7,
+  "2006": 18,
+  "2007": 5,
+  "2008": 10,
+  "2009": 17,
+  "2011": 5,
+  "2013": 3,
+  "2014": 4,
+  "2015": 5,
+  "2016": 1,
+  "2017": 11,
+  "2018": 15,
+  "2019": 9,
+  "2020": 17,
+  "2021": 2,
+  "2024": 3
+ },
+ "with_time": 131,
+ "in_diablo_hour": 1,
+ "on_diablo_day": 4,
+ "size_acres_quantiles": {
+  "0.5": 0.1,
+  "0.9": 1.9000000000000057,
+  "0.99": 34.7999999999999
+ },
+ "largest": [
+  [
+   1998,
+   200.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   2009,
+   40.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   2009,
+   30.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   1998,
+   18.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   2008,
+   7.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   1997,
+   4.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   2011,
+   4.0,
+   "Missing data/not specified/undetermined"
+  ],
+  [
+   2018,
+   3.01,
+   "Missing data/not specified/undetermined"
+  ]
+ ],
+ "city_mass": {
+  "Berkeley": 0.06014296281195899,
+  "Oakland": 0.939857037188041
+ },
+ "candidate_cells": {
+  "Berkeley": 7856,
+  "Oakland": 64317
+ },
+ "weight_range_regional": [
+  0.04353982791348566,
+  19.850742656133125
+ ]
+}

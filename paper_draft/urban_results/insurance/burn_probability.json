@@ -1,0 +1,27 @@
+{
+ "fires": {
+  "diablo_Berkeley": 2048,
+  "diablo_extreme_Berkeley": 2048,
+  "onshore_Berkeley": 2048,
+  "diablo_Oakland": 2048,
+  "diablo_extreme_Oakland": 2048,
+  "onshore_Oakland": 2048
+ },
+ "building_cells": 425241,
+ "buildings": 1193259,
+ "onshore": {
+  "mean_building_cell_prob": 0.00026203833440184506,
+  "max_building_cell_prob": 0.090087890625,
+  "building_cells_ever_burned": 45410
+ },
+ "diablo": {
+  "mean_building_cell_prob": 0.0013331875933661735,
+  "max_building_cell_prob": 0.072998046875,
+  "building_cells_ever_burned": 78693
+ },
+ "diablo_extreme": {
+  "mean_building_cell_prob": 0.005192846366273772,
+  "max_building_cell_prob": 0.14111328125,
+  "building_cells_ever_burned": 128925
+ }
+}

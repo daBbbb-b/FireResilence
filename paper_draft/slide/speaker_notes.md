@@ -1,15 +1,24 @@
-# Speaker notes (about 2 minutes, Nov 24)
+# Speaker notes (1 minute, Nov 24)
 
 The first section is the one slide; the others are backup figures for questions.
 
-## Hazard, exposure, and egress loss point to different places
+## Hazard maps miss where people get trapped as fire closes roads
 
-About 2 minutes. Motivation in one sentence, then data, method and results only.
-1. Motivation (10 s): Hazard maps show where wildfire burns, not whether residents can still drive out, or whether insurance prices that risk.
-2. Data and method (30 s): We split Berkeley and Oakland into 111 squares of 1.5 km. ELMFIRE simulates 6,276 fires on LANDFIRE fuels, Overture buildings and WindNinja winds. A road closes when fire comes within 60 m, and every ten minutes for two hours we compute four egress indicators on the OpenStreetMap network. Their average loss is vulnerability V, which we compare with CAL FIRE hazard H and residents reached P.
-3. Results (40 s): The three point to different places: H and V correlate at only 0.53, and P is unrelated to both. The top fifth of squares holds half of all loss. In 22 target squares, clearing fuel 60 m along up to ten corridors per square removes half of V; keeping the roads open alone removes 17%.
-4. Insurance (35 s): A second set of 16,384 fires, started where fires have been recorded, driven by 8 historical Diablo wind events and scaled to the 1923–2025 fire record, gives every building a yearly burn chance. Against Department of Insurance data by ZIP code: hill ZIP codes carry 24 times the risk of the flats but paid the same per $1,000 of coverage; wildfire alone is 17 to 43% of the hill premium; FAIR Plan policies grew 4.0 times in the hills and 2.6 times in the flats.
-5. Caveat (5 s): Airport winds understate ridge winds, and without firefighting the model burns 2.5 times the record, so we report a range.
+One presenter, 1 minute (about 155 words), then 1.5 minutes of questions to any team member. The slide carries two results (the map and the fuel-clearing chart); insurance is a next step with its first-pass number, and its figures are the backups. Each block states what the figure shows and what it means; the numbers are on the slide and are not read aloud.
+
+1. Method, top (11 s): We burned 64 ELMFIRE fires in each of 111 squares, closed a road once fire came within 60 metres, and measured the evacuation access lost over two hours: that is V.
+2. Map, left (17 s): The map shows that hazard and evacuation loss are different things. The blue squares have low hazard but high loss, because their streets offer few exits. A hazard map shows where fire burns, not where people get trapped.
+3. Bar chart, right (18 s): The bars show what helps. Protecting roads and junctions removes as much loss as clearing fuel, but frees a third as many people. People are trapped at their own junctions, so the lever is slowing the fire itself.
+4. Next steps, bottom (14 s): Next, we add traffic queues on the hill exits and test the fire model against the 1991 fire. We will also link this risk to insurance: a first pass finds twenty-four times the burn chance in the hills at the same premium per dollar of cover.
+
+Likely questions:
+- Why 6,276 fires and not 111 x 64? 26 squares have fewer than 32 burnable cells, so their ignitions are reused; every square still has 64 fire samples.
+- Roads + junctions removes 52% of V, more than fuel clearing. Keeping the end junctions open raises road protection to 18% of cut-off residents, still a third of fuel clearing.
+- Why is 30 m clearing so much weaker? The 30 m band sits inside our 60 m closure distance, so part of the gap comes from the rule; we will re-test at 30 and 120 m.
+- Is the model accurate? Fires from the 1991 ignition cover 53-67% of its perimeter in eight hours, but the first hour is too slow, so V is a relative screening measure, not an evacuation time. The fires are unsuppressed and burn 2.5 times the record, so insurance losses are reported as a range.
+- Code: where does V come from? In the notebook cell that builds `scores` (`notebook_source.py` lines 169-171), `curves` averages each indicator over a square's fires at each minute, and `np.trapezoid(...) / 120` takes the area under that curve; line 192 sets `scores["V"] = 1 - scores[METRICS].mean(axis=1)`.
+- Code: how are the eight classes made? Lines 193-200: a square is high on H, P or V if it is at or above the mean across squares (`thresholds = scores[AXES3].mean()`); the class code is 4*H + 2*P + 1*V.
+- Code: how does a number reach the paper? `fact(key, value, source)` (line 94) records every quoted number; the notebook writes them to `paper/facts.tex`, and the paper only prints `\fact{key}`, so rerunning the notebook reproduces the paper.
 
 ## Backup 1 · Yearly burn chance of each building
 

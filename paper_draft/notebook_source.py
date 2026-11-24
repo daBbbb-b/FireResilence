@@ -30,6 +30,11 @@
 #
 # **Outputs.** `paper_figures/fig*.png` and `paper_draft/RESULTS_FACTS.csv` (one row per number quoted in the paper).
 #
+# **Draft 1 uses a subset.** The paper draft is shortened to its main results; this notebook still computes every
+# analysis. Paper figures map to notebook figures as follows: paper Fig. 1 = Figure 1, Fig. 2 = Figure 3,
+# Fig. 3 = Figure 6, Fig. 4 = Figure 13, Fig. 5 = Figure 16; paper Table 1 collects sections 3, 7, 13 and 14,
+# Table 2 is from section 10. Sections 4, 6, 8, 9 and 15 are left out of the draft and will return in the final paper.
+#
 # Run from the repository root: `jupyter nbconvert --to notebook --execute --inplace notebooks/paper_draft_results.ipynb`
 
 # %%

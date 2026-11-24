@@ -4,12 +4,12 @@ The first section is the one slide; the others are backup figures for questions.
 
 ## Hazard maps miss where people get trapped, and premiums do not rise with fire risk
 
-One presenter, 1 minute (about 160 words), then 1.5 minutes of questions to any team member. The script tells the audience how to read each figure and what to look at, rather than reading the numbers aloud; the numbers are on the slide.
+One presenter, 1 minute (about 160 words), then 1.5 minutes of questions to any team member. Each block states what the figure shows and what it means, in one claim, one piece of evidence and one implication; the numbers are on the slide and are not read aloud.
 
-1. Method, top line (12 s): We split Berkeley and Oakland into 111 squares, burned 64 ELMFIRE fires in each, and closed a road once fire came within 60 m. V is how much evacuation access the roads lose over two hours.
-2. Map, left (14 s): On the map, colour crosses official hazard with V, and dots mark squares where many people are exposed. The blue squares matter: low hazard, high loss, because they have few exits. A hazard map cannot see that.
-3. Bar chart, top right (15 s): In the bars, left is loss removed, right is trapped residents who get a route back. Protecting roads and junctions removes as much loss as clearing fuel, but frees far fewer people: fire traps them at their own junctions.
-4. Insurance bars, bottom right (14 s): In the insurance bars, orange is hills, blue is flats. Hill buildings burn 24 times as often, yet pay the same per thousand dollars of cover, and their owners are moving to the FAIR Plan faster.
+1. Method, top line (11 s): We burned 64 ELMFIRE fires in each of 111 squares, closed a road once fire came within 60 metres, and measured the evacuation access lost over two hours: that is V.
+2. Map, left (15 s): The map shows that hazard and evacuation loss are different things. The blue squares have low hazard but high loss, because their streets offer few exits. A hazard map shows where fire burns, not where people get trapped.
+3. Bar chart, top right (15 s): The bars show why. Protecting roads and junctions removes as much loss as clearing fuel, but frees a third as many people. People are trapped at their own junctions, so the lever is slowing the fire itself.
+4. Insurance bars, bottom right (15 s): The insurance bars show the same blind spot in prices: twenty-four times the burn chance in the hills, the same price per dollar of cover. Premiums mostly follow how much a home is insured for, not how likely it is to burn.
 5. Next steps, bottom (5 s): Next: traffic queues on the hill exits, and a test against the 1991 fire.
 
 Likely questions:

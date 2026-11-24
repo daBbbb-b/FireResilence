@@ -23,7 +23,7 @@
 
 \title{\vspace{-1.5em}\textbf{Hazard, Exposure and Egress Vulnerability Diverge:\\
 A Dynamic Road-Network Assessment of Wildfire Evacuation in Berkeley and Oakland}}
-\author{Bowen Deng\thanks{Bowen Deng: Wrote the project proposal; set up the group repository and the 1.5\,km grid pipeline (data, road networks, maps); designed the V4 egress experiment: square-boundary exits, the four time-averaged egress indicators and $V$, the EnviroAtlas population layer, the $H\times P\times V$ classes and the rank-stability check.}, Guanchen Liu\thanks{Guanchen Liu: Built the community vulnerability analysis: clustering and principal component analysis of the squares on egress indicators, with stability and cluster-comparison tests (to be reported in the final paper).}, Suwen Mei\thanks{Suwen Mei: Conducted early Berkeley Hills road-network, CAL FIRE hazard, community-accessibility and mitigation-sensitivity studies; independently audited fire outputs, egress metrics, reproducibility, and historical-fire benchmarks.}, Tianche Mo\thanks{Tianche Mo: Ran the ELMFIRE priority-mitigation line; rebuilt the fire inputs (building footprints, tree canopy, WindNinja winds); ran the extension analyses, the historical-fire benchmarks, and the realistic-fire and insurance comparison; wrote the results notebook and the paper draft.}\\[2pt]
+\author{Bowen Deng, Guanchen Liu, Suwen Mei, Tianche Mo\\[2pt]
 \small CE C263H / CP C257H, UC Berkeley, Fall 2026 --- Team REKINDLE --- Paper draft 1}
 \date{}
 
@@ -369,6 +369,14 @@ from result tables in the repository (\texttt{paper\_draft/urban\_results}); the
 left out of this draft. Simulation and network scripts reside in \texttt{experiment\_v4/src} and
 \texttt{paper\_draft/extensions} (ELMFIRE~1.1, commit f4927b7; WindNinja~4.0). AI tools assisted with code and
 writing.\par}
+
+\paragraph{Contributions.} \textbf{Bowen Deng:} wrote the proposal; set up the repository and the 1.5\,km grid
+pipeline; designed the egress experiment (square exits, the four indicators and $V$, population layer, $H\times P\times
+V$ classes, rank stability). \textbf{Guanchen Liu:} clustering and PCA of the squares on egress indicators, with
+stability tests. \textbf{Suwen Mei:} early Berkeley Hills network, hazard and mitigation studies; independent audit of
+fire outputs, egress metrics, reproducibility and historical benchmarks. \textbf{Tianche Mo:} rebuilt the fire inputs
+(footprints, canopy, WindNinja winds); ran the mitigation, extension, historical-fire and insurance analyses; wrote
+the notebook and the draft.
 
 \small
 \begin{thebibliography}{99}\setlength{\itemsep}{0pt}

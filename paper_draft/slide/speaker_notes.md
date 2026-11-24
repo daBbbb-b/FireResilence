@@ -2,15 +2,14 @@
 
 The first section is the one slide; the others are backup figures for questions.
 
-## Hazard maps miss where people get trapped, and premiums do not rise with fire risk
+## Hazard maps miss where people get trapped as fire closes roads
 
-One presenter, 1 minute (about 160 words), then 1.5 minutes of questions to any team member. Each block states what the figure shows and what it means, in one claim, one piece of evidence and one implication; the numbers are on the slide and are not read aloud.
+One presenter, 1 minute (about 155 words), then 1.5 minutes of questions to any team member. The slide carries two results (the map and the fuel-clearing chart); insurance is a next step with its first-pass number, and its figures are the backups. Each block states what the figure shows and what it means; the numbers are on the slide and are not read aloud.
 
-1. Method, top line (11 s): We burned 64 ELMFIRE fires in each of 111 squares, closed a road once fire came within 60 metres, and measured the evacuation access lost over two hours: that is V.
-2. Map, left (15 s): The map shows that hazard and evacuation loss are different things. The blue squares have low hazard but high loss, because their streets offer few exits. A hazard map shows where fire burns, not where people get trapped.
-3. Bar chart, top right (15 s): The bars show why. Protecting roads and junctions removes as much loss as clearing fuel, but frees a third as many people. People are trapped at their own junctions, so the lever is slowing the fire itself.
-4. Insurance bars, bottom right (15 s): The insurance bars show the same blind spot in prices: twenty-four times the burn chance in the hills, the same price per dollar of cover. Premiums mostly follow how much a home is insured for, not how likely it is to burn.
-5. Next steps, bottom (5 s): Next: traffic queues on the hill exits, and a test against the 1991 fire.
+1. Method, top (11 s): We burned 64 ELMFIRE fires in each of 111 squares, closed a road once fire came within 60 metres, and measured the evacuation access lost over two hours: that is V.
+2. Map, left (17 s): The map shows that hazard and evacuation loss are different things. The blue squares have low hazard but high loss, because their streets offer few exits. A hazard map shows where fire burns, not where people get trapped.
+3. Bar chart, right (18 s): The bars show what helps. Protecting roads and junctions removes as much loss as clearing fuel, but frees a third as many people. People are trapped at their own junctions, so the lever is slowing the fire itself.
+4. Next steps, bottom (14 s): Next, we add traffic queues on the hill exits and test the fire model against the 1991 fire. We will also link this risk to insurance: a first pass finds twenty-four times the burn chance in the hills at the same premium per dollar of cover.
 
 Likely questions:
 - Why 6,276 fires and not 111 x 64? 26 squares have fewer than 32 burnable cells, so their ignitions are reused; every square still has 64 fire samples.

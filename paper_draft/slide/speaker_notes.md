@@ -2,7 +2,7 @@
 
 The first section is the one slide; the others are backup figures for questions.
 
-## Wildfire Risk, Evacuation Roads & Insurance in Berkeley & Oakland
+## Hazard maps miss where people get trapped, and premiums do not rise with fire risk
 
 One presenter, 1 minute (about 150 words), then 1.5 minutes of questions to any team member. No motivation: method on data, then results, then next steps. One number per panel: 0.53, 54% vs 2%, 24x.
 

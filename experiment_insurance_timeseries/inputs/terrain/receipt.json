@@ -1,0 +1,59 @@
+{
+  "stage": "L0-b-USGS-3DEP-DEM",
+  "generated_at_utc": "2026-10-29T10:36:33+00:00",
+  "product_title": "USGS 1 Arc Second n38w123 20250826",
+  "source_urls": {
+    "xml": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1/TIFF/current/n38w123/USGS_1_n38w123.xml",
+    "tif": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/1/TIFF/current/n38w123/USGS_1_n38w123.tif"
+  },
+  "source_first_recorded_utc": "2026-10-29T10:31:52+00:00",
+  "source_file_status_this_run": {
+    "xml": {
+      "status": "cached",
+      "bytes": 12146
+    },
+    "tif": {
+      "status": "cached",
+      "bytes": 28522813
+    }
+  },
+  "source_xml": {
+    "title": "USGS 1 Arc Second n38w123 20250826",
+    "horizdn": "North American Datum of 1983",
+    "altdatum": "North American Vertical Datum of 1988",
+    "altunits": "meters",
+    "longres": "0.00027777777807660504",
+    "latres": "-0.00027777777807658926"
+  },
+  "source_geotiff": {
+    "width": 3604,
+    "height": 3604,
+    "left_lon": -123.00041666690467,
+    "top_lat": 38.00041666700602,
+    "step_lon": 0.00027777777807660504,
+    "step_lat": 0.00027777777807658926,
+    "raster_type": 1,
+    "source_epsg": 4269,
+    "nodata": -999999.0
+  },
+  "source_horizontal_crs": "NAD83 geographic EPSG:4269",
+  "source_vertical_crs": "NAVD88; metres",
+  "derived_crs": "NAD83 UTM zone 10N EPSG:26910",
+  "method": "Bilinear native DEM to UTM centres; 30 m finite differences; 2-cell halo; strict NoData mask",
+  "output": "berkeley_oakland_dem_slope_30m.npz",
+  "qc": {
+    "shape_rows_cols": [
+      1351,
+      1085
+    ],
+    "resolution_m": 30.0,
+    "inside_cell_count": 889900,
+    "valid_inside_cell_count": 889900,
+    "valid_inside_fraction": 1.0,
+    "invalid_inside_cell_count": 0,
+    "median_slope_degrees": 0.4063,
+    "p95_slope_degrees": 22.67495,
+    "maximum_slope_degrees": 42.18617
+  },
+  "limitations": "Terrain input only: no simulated wildfire, evacuation, or real-world outcome"
+}

@@ -1,3 +1,51 @@
+# Corrected text for `contrib_priority_mitigation/README.md`
+
+Purpose: replace the opening conclusion and Section 3 in the pushed `contrib_priority_mitigation/README.md`. Sections 1 and 2 and “Reproduce” remain unchanged. This file proposes replacement text; it does not directly modify the original.
+
+Reason: the original states that protecting 10 selected road segments reduces loss by about half. Subsequent checks (L5-SENS-016, 2026-11-03) show that most of this effect comes from also protecting the residential origin junctions at segment endpoints. Protecting only segments while allowing junctions to burn produces about one quarter of that effect. Source: `paper_draft/inputs/mitigation/heldout_fires_by_radius.csv`, recalculated in Section 5 of `notebooks/paper_draft_results.ipynb`.
+
+---
+
+## Replacement opening conclusion
+
+**ELMFIRE simulations place the highest-risk squares in the sparsely populated hills, while most affected residents are in densely populated foothill areas. Across 22 target squares, clearing vegetation within 60 m of both sides of 10 road segments reduces simulated loss by more than half. Protecting only those segments reduces loss by about one fifth, because most losses result from fire directly reaching residential origin junctions.**
+
+## Replacement Section 3
+
+## 3. Mitigation: 60 m roadside clearance works; road-only protection has limited effects
+
+The study selects 22 target squares (12 with highest risk and 12 with most expected affected residents, with two overlapping), with a budget of 10 segments per square. Selection uses the first 16 ignitions; evaluation uses the other 16 held-out ignitions. Loss is the proportion of road nodes within a square burned or disconnected from all exits.
+
+“Protecting a road” has two implementations with substantially different results:
+
+- **Including junctions:** the segment and both endpoint junctions cannot close due to fire, also protecting some residential origins.
+- **Road only:** the segment remains passable, but its endpoint junctions can still close due to fire, representing road reinforcement alone.
+
+| Measure | 12 high-risk squares (baseline loss 14.7%) | 12 most-affected-population squares (baseline loss 4.5%) | All 22 squares (baseline loss 8.9%) | Fewer affected residents across 22 squares |
+|---|---|---|---|---|
+| Protect 10 selected segments, including junctions | Reduction of 10.0 percentage points | 2.3 | 6.2 (4.9–7.4) | 2,014 (of 2,947) |
+| Protect 10 selected segments, roads only | 3.0 | 0.5 | 1.7 (1.0–2.6) | 314 |
+| Protect 10 random segments, including junctions | 7.9 | 1.0 | 4.7 (3.5–5.9) | 1,232 |
+| Protect 10 random segments, roads only | 2.5 | 0.2 | 1.4 (0.7–2.2) | 179 |
+| Clear 60 m on both sides of these 10 segments | 8.8 | 2.5 | 5.4 (4.3–6.6) | 1,877 |
+| Clear 30 m on both sides | 0.4 | 0.5 | 0.3 (0.0–0.6) | 214 |
+
+Parentheses show 95% intervals from 2,000 ignition bootstrap resamples within each square.
+
+- **Junction protection accounts for 72% of the effect of the junction-inclusive measure** (84% by affected residents). Road-only protection reduces total loss across 22 squares by about one fifth, because most loss comes from burned origins rather than severed road segments.
+- Selected corridors still outperform random roads, particularly in populated squares (0.5 versus 0.2 percentage points for road-only protection).
+- Clearing 60 m performs similarly to junction-inclusive protection and works by reducing the burned footprint, without assuming immune junctions.
+- Clearing 30 m has limited effects because roads close when fire reaches within 60 m, leaving the 30–60 m band combustible. With a 30 m closure rule, 30 m clearance reduces loss by 3.5 percentage points. Effective clearance width therefore depends on the closure-contact distance.
+- Both measures compare 10 road segments without costing: 60 m clearance requires treating 59 hectares in one hill square, versus mostly less than 6 hectares in populated squares.
+
+Reevaluation using V4's four evacuation indicators (square-boundary exits and EPA population) yields the same conclusion: across 22 squares, junction-inclusive protection reduces vulnerability by 63%, road-only protection by 28%, 60 m clearance by 55%, and 30 m clearance by 4%. See `paper_draft/extension_results/mitigation_*_fires.csv`.
+
+Vegetation area explains about half of the square ranking. The remainder is stable under resampling and across both fire models, but attribution to network structure versus vegetation locations relative to roads remains unresolved.
+
+## Add to “Limitations”
+
+- The two definitions of road protection differ substantially. State which is used when citing results; junction-inclusive protection cannot be interpreted directly as road reinforcement.
+
 # `contrib_priority_mitigation/README.md` 的修正文本
 
 用途：替换已推送的 `contrib_priority_mitigation/README.md` 中的开头结论和第 3 节。第 1、2 节和“复跑”保持不变。本文件为建议替换文本，未直接改动原文件。
@@ -45,3 +93,4 @@
 ## 在“限制”里增加一条
 
 - “保护道路”的两种口径差异显著，引用结果时需明确区分，连路口保护的数值不可直接视作道路加固效果。
+

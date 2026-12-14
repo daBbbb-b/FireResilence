@@ -1,3 +1,187 @@
+# V4 · Community vulnerability to wildfire in Berkeley–Oakland
+
+This version reuses the previous fire results, aligns the indicators more closely with the paper, tests additional indicators, and introduces a new classification method.
+
+1. The previous exits were not entirely suitable; see the visualizations. Here, intersections between square boundaries and roads serve as exits, and indicator calculations do not extend the network outside the square. For example, a node traveling to exit A cannot detour outside the square after a fire closes a road.
+2. Safety, Connectivity, Reliability, and Efficiency largely follow *Improving wildfire resilience of road networks through generative models*. We use each indicator's AUC rather than its final value to reflect dynamic resilience. Final vulnerability is one minus their mean. Over 120 minutes, most areas experience only limited burning, although burned coverage can reach 70% in hill areas. Longer horizons or more extreme weather could be considered. Under current conditions, indicators such as Safety fall at most from 1 to about 0.8; the paper reports similar values, although its settings differ.
+3. Additional indicators for analysis include road-flow Gini (unequal network use during evacuation), network robustness (a pure network indicator), and Exposed_population (the loss previously defined by Tianche).
+4. A composite score is defined, though currently of limited use. Classification instead uses Vulnerability, Exposed_population, and Fire Risk in a 2×2×2 scheme. Differences from other classifications can be explored later; this is a preliminary classification idea.
+5. Ranking stability has been checked; 64 scenarios are relatively stable. Results appear below.
+6. Future work could compare indicators under different fire conditions, including extreme wind speeds. Current conditions are relatively moderate. This version does not include road protection; see Tianche's previous version. Strategy analysis is a worthwhile next step after the indicator analysis is sufficiently developed.
+
+## Revised exit selection
+
+Actual boundary intersections where directed OSM roads leave a square are exits, regardless of road class. Vehicles may reroute within the square and finish at a boundary exit. Green dots mark exits.
+
+![Example square exits](visualizations/square_boundary_gateways/02_G1500_377_2794.png)
+
+- Previous exits
+
+The previous version selected outward-crossing major roads at a boundary 2 km beyond the combined city boundary. Red dots mark 41 shared regional candidate exits; gray lines show OSM roads.
+
+![Collaborator's previous regional exits](visualizations/other/original_regional_gateways.png)
+
+## Fire spread
+
+The 120-minute simulations burn only a small fraction of most areas, but coverage can reach 70% in hill areas. Longer simulations or more extreme weather could be used later; the current setup is also usable. Under these conditions, indicators such as Safety fall at most from 1 to about 0.8, similar to values in the paper despite different study settings.
+
+![Fire arrival times by square](visualizations/final_result/fire_arrival_by_square.png)
+
+## Additional data
+
+The [EPA EnviroAtlas 2020 v1.1 30 m population raster](https://catalog.data.gov/dataset/enviroatlas-2020-dasymetric-population-for-the-conterminous-united-states-v1-1) provides 30×30 m population estimates based on the 2020 five-year ACS. It is used for Efficiency, affected population, weighted Gini, and weighted robustness.
+
+## Indicator calculations
+
+### Dynamic evacuation indicators
+
+Each fire is evaluated at 0, 10, …, 120 minutes; minute 0 is the no-fire baseline. A road or node closes when fire reaches within 60 m. Vehicles can reroute within the square and finish at a boundary exit. Segment travel time is estimated as length divided by speed limit.
+
+Let $I$ be the origins within the square and $B$ the origin–exit pairs reachable without fire. $T_{ij}(t)$ is the shortest travel time from origin $i$ to exit $j$ in the network snapshot at minute $t$, or $\infty$ if unreachable.
+
+#### 1. Safety: can a departure now reach an exit in time?
+
+Evaluate each origin once. Reaching any exit in time counts as 1, even if multiple exits are available.
+
+```math
+s_i(t)=\mathbf{1}\{\text{safe route exists}\}
+```
+
+```math
+S(t)=\frac{\sum_{i\in I}s_i(t)}{\lvert I\rvert}.
+```
+
+For example, a road is open at minute 40, but a vehicle would finish traversing it at minute 45 and it closes at minute 44. That route fails Safety. If another route reaches an exit in time, the origin still counts as 1. Journeys beyond 120 minutes use the road conditions known at simulation end. Origins unable to leave even without fire remain in the denominator.
+
+#### 2. Connectivity: how many originally reachable exits remain reachable?
+
+Each origin–exit combination is a pair. Each pair checks only connectivity in the current snapshot; future closures along a journey are handled separately by Safety.
+
+```math
+c_{ij}(t)=\mathbf{1}\{T_{ij}(t)<\infty\}
+```
+
+```math
+C(t)=\frac{\sum_{(i,j)\in B}c_{ij}(t)}{\lvert B\rvert}.
+```
+
+For example, if an origin could reach three exits and now reaches only one, one pair remains. Exits unreachable at baseline are excluded from the denominator.
+
+#### 3. Reliability: how much slower is reaching the fastest exit?
+
+For each origin able to leave at baseline, find the fastest exit without fire and in the current snapshot; switching exits is allowed. A change from four to eight minutes scores 0.5; complete disconnection scores 0. Let $T_i(t)=\min_j T_{ij}(t)$ and $I_0$ be the origins able to leave at baseline:
+
+```math
+R(t)=\frac{1}{|I_0|}\sum_{i\in I_0}\frac{T_i(0)}{T_i(t)}.
+```
+
+#### 4. Efficiency: how much population-weighted evacuation efficiency remains?
+
+Allocate origin population $P_i$ among exits reachable without fire, giving more demand to exits with shorter baseline travel times. Keep this demand $D_{ij}$ fixed over time. Longer current travel times reduce a pair's contribution; disconnected pairs contribute zero.
+
+```math
+D_{ij}=P_i\frac{1/T_{ij}(0)}{\sum_{k:(i,k)\in B}1/T_{ik}(0)}.
+```
+
+```math
+E(t)=\frac{\sum_{(i,j)\in B}D_{ij}/T_{ij}(t)}{\sum_{(i,j)\in B}D_{ij}/T_{ij}(0)}.
+```
+
+#### 5. Vulnerability
+
+Calculate the AUCs of the four indicators evaluated at 0, 10, 20, …, 120 minutes.
+
+```math
+V=1-\frac{\mathrm{AUC}_S+\mathrm{AUC}_C+\mathrm{AUC}_R+\mathrm{AUC}_E}{4}.
+```
+
+### Baseline network and exposure indicators
+
+**Road Gini:** calculated directly from the road network without fire. Node populations come from the 30 m population estimates. Each origin's population contributes to the shortest-time route to the nearest exit. Let $b_e$ be accumulated route contribution on each directed edge, including zeros for unused roads, and $m$ the number of directed edges.
+
+```math
+G=\frac{\sum_{e,f}\lvert b_e-b_f\rvert}{2m\sum_e b_e}.
+```
+
+**Edge-removal robustness:** calculated directly without fire. Remove edges by population-weighted edge betweenness, randomly, or by edge-endpoint degree, retaining nodes. For removed-edge fraction $c$, $S(c)$ is the population of the most populous strongly connected component divided by initial total node population in the square. Robustness is the AUC of the edge-betweenness removal curve.
+
+**Exposed population P:** Exposed_population is population inside the burned footprint at the final time (120 minutes), estimated using EPA's 30 m raster. Displayed values are normalized. Results average 64 fire simulations.
+
+**Fire risk H**
+
+```math
+H=\frac{\sum_k w_k A_k}{A}
+```
+
+CAL FIRE Very High, High, Moderate, and other classes receive weights of 1, 0.67, 0.33, and 0. The denominator is the full square area, giving an area-weighted hazard measure.
+
+## Composite score and classification
+
+**Composite score:** $Q=H\,P\,V$
+
+**Classification:** eight classes split $H$, $P$, and $V$ at their respective means; equality is assigned to high. Thresholds are **0.181, 0.170, and 0.0261**.
+
+| Risk | Exposure | Low vulnerability | High vulnerability |
+|---|---|---:|---:|
+| Low | Low | 43 | 14 |
+| Low | High | 23 | 2 |
+| High | Low | 8 | 7 |
+| High | High | 3 | 10 |
+
+One square has undefined baseline Efficiency, so its vulnerability, composite score, and class are blank. [Results by square](output/strict_local_v2_resampled/square_profile/square_composite_scores.csv)
+
+![Composite map of 12 indicators, including eight classes](visualizations/final_result/all_twelve_indicators_map.png)
+
+## Stability
+
+Following Tianche's approach, use the first 8, 10, 16, 32, and 64 fires per square, bootstrap within each square 2,000 times, and compare against the original ranking at the same sample size. Wind scenarios are sampled as pairs; 64 fires represent 32 pairs. Evacuation AUCs use the lowest 23 squares; exposure, vulnerability, and composite score use the highest 23 (top 20%).
+
+At 64 fires, all continuous indicators affected by resampling pass. The 10th-percentile Spearman correlation is **0.951–0.999**, and top-23 Jaccard overlap is **0.769–0.917**, exceeding **0.90** and **0.75** respectively. Eight-class classification uses fixed thresholds; its 10th-percentile class retention is **90.9%**. Gini, baseline robustness, population density, and CAL FIRE hazard are fixed attributes.
+
+![Stability curves](visualizations/final_result/bootstrap_indicator_stability.png) · [Values by sample size](output/strict_local_v2_resampled/square_profile/bootstrap_indicator_stability.csv) · [Class retention](output/strict_local_v2_resampled/square_profile/bootstrap_class_stability.csv)
+
+## File structure
+
+- `data/` stores downloaded inputs; see the next section.
+- `output/` stores exits, population allocation, baseline network indicators, and dynamic indicators after resampling.
+- `visualizations/` stores maps and curves organized by output module.
+- `temp/` is used for population-raster calculations.
+- `src/` stores V4 calculations and plotting code. Copies of data shared with the collaborator's original experiment are retained here; their original locations remain available.
+
+## Download data from the shared drive
+
+`experiment_v4/data/` is ignored by Git. Download inputs from the team drive and place them at the paths below, relative to `experiment_v4/data/`.
+
+| Path | Contents |
+|---|---|
+| `fires/arrivals/` | 6,276 ELMFIRE arrival-time files covering Diablo and onshore winds |
+| `fires/grid.json` | Fire-grid coordinates, resolution, and dimensions |
+| `roads/fire_contacts_60m.npz` | 60 m fire-contact index for roads and nodes |
+| `fires/scenarios_120min.csv` | Per-fire summaries identifying the 111 analyzed squares |
+| `squares/` | Boundaries of the 1.5 km study squares |
+| `roads/osm_drive_5km.gpkg` | Directed OSM driving network and nodes |
+| `hazard/cal_fire_fhsz.gpkg` | CAL FIRE hazard zones, including LRA 2025 and SRA 2024 |
+| `population/berkeley_oakland_population_2020.tif` | Local EPA 30 m population raster added in V4 |
+
+Resampling reuses existing fire files; scripts write the scenario mapping to `output/`.
+
+## Reproduce
+
+Run the following from `experiment_v4`. Requires its data package, GeoPandas, NumPy, SciPy, Pandas, Matplotlib, and GDAL's `gdalinfo` and `gdal_translate`. The GDAL argument points to the tools' directory.
+
+```powershell
+python -m src.build_square_gateways --out output/square_boundary_gateways
+python -m src.allocate_origin_population --gateways output/square_boundary_gateways/gateways.json --gdal-bin <GDAL_DIRECTORY> --out output/square_origin_population
+python -m src.run_dynamic_egress --baseline-gini-only --gateways output/square_boundary_gateways/gateways.json --population output/square_origin_population/node_population.csv --out output/strict_local_v2/gini
+python -m src.run_dynamic_egress --baseline-robustness-only --population output/square_origin_population/node_population.csv --out output/strict_local_v2/robustness
+python -m src.run_dynamic_egress --resample-missing --gateways output/square_boundary_gateways/gateways.json --population output/square_origin_population/node_population.csv --out output/strict_local_v2_resampled
+python -m src.analyze_egress_auc
+python -m src.build_square_profiles --gdal-bin <GDAL_DIRECTORY>
+python -m src.analyze_square_profiles
+```
+
+Dynamic calculations skip existing per-square CSVs. For a full recalculation, first move the old per-square CSVs to a separate directory. See the [ELMFIRE code directory](../contrib_priority_mitigation/code/README.md) for the input package and collaborator's original experiment instructions.
+
 # V4 · Berkeley–Oakland 野火社区脆弱性
 
 使用上一版的火灾结果，根据论文规范了一下指标，多试了几个指标，用新的方法分了个类、
@@ -185,4 +369,5 @@ python -m src.analyze_square_profiles
 ```
 
 动态计算会跳过已有的逐格 CSV。完全重算时先将旧的逐格 CSV 移到独立目录。输入数据包及合作者原始实验说明见 [ELMFIRE 代码目录](../contrib_priority_mitigation/code/README.md)。
+
 

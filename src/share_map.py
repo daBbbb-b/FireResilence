@@ -9,36 +9,31 @@ from .common import atomic_json, config, file_sha256, initialize, log, path, utc
 
 README = """Berkeley–Oakland wildfire grid explorer / 网格火灾交互地图
 
-打开方式 / How to open
-1. 先将 ZIP 完整解压到一个文件夹。不要直接在压缩包预览中打开。
-   Extract the entire ZIP first. Do not open the HTML inside the ZIP preview.
-2. 双击 explorer.html，用 Chrome、Edge 或 Firefox 打开。
-   Open explorer.html in a desktop browser.
-3. 保留 explorer.html 与 assets 文件夹的相对位置。
-   Keep the assets folder next to explorer.html; do not send the HTML alone.
+How to open
+1. Extract the entire ZIP first. Do not open the HTML inside the ZIP preview.
+2. Open explorer.html in a desktop browser (Chrome, Edge or Firefox).
+3. Keep the assets folder next to explorer.html; do not send the HTML alone.
 
-无需 Python、安装软件、API 密钥或互联网连接。
 No Python, installation, API key, server, or internet connection is required.
 
-使用 / Controls
-- Study grid、Ignition scenario、Time：选择方格、起火情景、时间。
-- Fire hazard zones (FHSZ)、Census block group boundaries：仅切换左侧概览底图图层。
-- Result fill opacity：调低以看清底图；调高以突出指标。
-- 两幅地图均可滚轮缩放、拖动平移；左图可点击选择方格。
-  Both maps support scroll zoom and drag pan; click an overview square to select it.
+Controls
+- Study grid, Ignition scenario, Time: select the square, the ignition scenario and the time.
+- Fire hazard zones (FHSZ), Census block group boundaries: toggle only the layers of the left overview map.
+- Result fill opacity: lower it to see the base map; raise it to emphasize the metric.
+- Both maps support scroll zoom and drag pan; click an overview square to select it.
 
-图层 / Layers
-- 左图背景仅使用 Census 边界和 FHSZ，不包含全区域道路底图。
-- 右侧放大图不显示 FHSZ 或 Census 底图，仅显示模拟火场、内部道路和节点。
-- FHSZ：Moderate 黄色、High 橙色、Very High 红色，NonWildland 浅灰色；未覆盖区不着色。
-- Census 边界：ACS 2024 对应的真实 block group 边界，浅灰色细线，仅在左图显示。
-- 1.5×1.5 km 方格：当前研究单元，和 Census 边界不是同一层。
-- 右图灰/红道路：模型中可用/受灾的严格方格内部道路。
-- 蓝色范围为模拟火场，与静态 FHSZ 等级分开显示。
+Layers
+- The left map background uses only Census boundaries and FHSZ; it has no region-wide road base map.
+- The zoomed map on the right does not show the FHSZ or Census base layers; it shows only the simulated fire footprint, internal roads and nodes.
+- FHSZ: Moderate yellow, High orange, Very High red, NonWildland light gray; areas not covered are not colored.
+- Census boundaries: the real block group boundaries for ACS 2024, thin light gray lines, shown only on the left map.
+- 1.5×1.5 km squares: the current study unit; a different layer from the Census boundaries.
+- Gray/red roads on the right: roads strictly inside the square that are available/affected in the model.
+- The blue area is the simulated fire footprint, shown separately from the static FHSZ classes.
   FHSZ indicates static hazard severity, not the simulated fire footprint.
   OD routes cannot leave their study square.
 
-结果含义 / Interpretation
+Interpretation
 Each 1.5 km square has 10 independent local ignitions and snapshots at
 0, 30, 60, 90 and 120 minutes. Time 0 is the no-fire baseline.
 Connectivity and Efficiency use fixed baseline-reachable ordered internal OD
@@ -49,19 +44,47 @@ Population exposure assumes uniform area-weighted density. Missing road metrics
 are explicitly marked, not filled with zero. Ten draws are a workflow example,
 not a claim of Monte Carlo convergence.
 
-附表 / Tables
+Tables
 tables/static_attributes.csv: area-weighted Census attributes for each study grid.
 tables/monte_carlo_summary.csv: mean, sample standard deviation, min/max and count.
 GEOID is a compatibility alias for grid_id; source Census IDs are different.
 
-来源 / Attribution
+Attribution
 Roads © OpenStreetMap contributors, Open Database License (ODbL).
 https://www.openstreetmap.org/copyright
 Census boundaries and ACS data: U.S. Census Bureau, 2024 ACS 5-year geography/data.
 FHSZ: CAL FIRE LRA 2025 and SRA effective April 1, 2024.
 
-此包是地图查看与结果讨论包，不包含完整模拟代码和原始数据。
 This is a map/results review package, not a complete computational reproduction bundle.
+
+------------------------------------------------------------
+中文说明
+
+网格火灾交互地图
+
+打开方式
+1. 先将 ZIP 完整解压到一个文件夹。不要直接在压缩包预览中打开。
+2. 双击 explorer.html，用 Chrome、Edge 或 Firefox 打开。
+3. 保留 explorer.html 与 assets 文件夹的相对位置。
+
+无需 Python、安装软件、API 密钥或互联网连接。
+
+使用
+- Study grid、Ignition scenario、Time：选择方格、起火情景、时间。
+- Fire hazard zones (FHSZ)、Census block group boundaries：仅切换左侧概览底图图层。
+- Result fill opacity：调低以看清底图；调高以突出指标。
+- 两幅地图均可滚轮缩放、拖动平移；左图可点击选择方格。
+
+图层
+- 左图背景仅使用 Census 边界和 FHSZ，不包含全区域道路底图。
+- 右侧放大图不显示 FHSZ 或 Census 底图，仅显示模拟火场、内部道路和节点。
+- FHSZ：Moderate 黄色、High 橙色、Very High 红色，NonWildland 浅灰色；未覆盖区不着色。
+- Census 边界：ACS 2024 对应的真实 block group 边界，浅灰色细线，仅在左图显示。
+- 1.5×1.5 km 方格：当前研究单元，和 Census 边界不是同一层。
+- 右图灰/红道路：模型中可用/受灾的严格方格内部道路。
+- 蓝色范围为模拟火场，与静态 FHSZ 等级分开显示。
+
+此包是地图查看与结果讨论包，不包含完整模拟代码和原始数据。
 """
 
 

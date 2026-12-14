@@ -31,7 +31,7 @@ def test_data_is_complete(fires):
         assert g.ignition_rank.between(1, 32).all()
         assert set(g.wind) == {"diablo", "onshore"}
         assert g.loss_frac.between(0, 1).all()
-        # 每个点火在两种风下都有结果
+        # every ignition has results under both winds
         assert (g.groupby(["grid_id", "ignition_rank"]).size() == 2).all()
 
 
@@ -62,7 +62,7 @@ def test_overall_order_threshold_crossing(table):
 
 def test_top_list_stability_claims(table):
     bar = s.JACCARD_BAR
-    assert table[("simple_fire", 10)]["jaccard_p10"] < bar        # V2 的每格 10 次不够
-    assert table[("simple_fire", 16)]["jaccard_p10"] >= bar       # 16 次起够
+    assert table[("simple_fire", 10)]["jaccard_p10"] < bar        # V2's 10 per square is not enough
+    assert table[("simple_fire", 16)]["jaccard_p10"] >= bar       # enough from 16
     assert table[("simple_fire", 32)]["jaccard_p10"] >= bar
-    assert table[("elmfire", 32)]["jaccard_p10"] < bar            # ELMFIRE 到 32 次仍不够
+    assert table[("elmfire", 32)]["jaccard_p10"] < bar            # ELMFIRE is still not enough at 32

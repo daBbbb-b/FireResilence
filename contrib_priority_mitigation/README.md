@@ -50,7 +50,7 @@ Run `python priority_and_mitigation.py` (a few seconds; requires only numpy and 
 - `mitigation_heldout.csv`: loss under each measure for each held-out fire;
 - `targets.csv`: target squares and selected segments, identified by OSM junction IDs.
 
-Full code from downloading data through road selection and ELMFIRE reruns is in `code/`; see `code/README.md` for the execution order. Its data—processed inputs and outputs from over 10,000 ELMFIRE fires—are in the team's Drive CEE263H folder: `rekindle_elmfire_line_data_2026-11-03.zip` (59 MB, https://drive.google.com/file/d/1laTVBRLAZHdf_oIZes10tkUqwksFQUsy/view).
+Full code from downloading data through road selection and ELMFIRE reruns is in `code/`; see `code/README.md` for the execution order. Its data—processed inputs and outputs from over 10,000 ELMFIRE fires—are in the team's Drive CEE263H folder, under `old_versions/`: `rekindle_elmfire_line_data_2026-11-03.zip` (59 MB, https://drive.google.com/file/d/1laTVBRLAZHdf_oIZes10tkUqwksFQUsy/view).
 
 # 该优先哪里，用什么办法
 
@@ -104,5 +104,5 @@ Full code from downloading data through road selection and ELMFIRE reruns is in 
 - `mitigation_heldout.csv`：每场留出火在各方案下的损失；
 - `targets.csv`：目标方格，以及挑出的路段（用 OSM 路口编号表示）。
 
-从下载数据到挑路、重跑 ELMFIRE 的完整代码在 `code/`，运行顺序见 `code/README.md`。它要用的数据（处理后的输入、1 万多场 ELMFIRE 火的结果）在小组 Drive 的 CEE263H 文件夹里：`rekindle_elmfire_line_data_2026-11-03.zip`（59 MB，https://drive.google.com/file/d/1laTVBRLAZHdf_oIZes10tkUqwksFQUsy/view ）。
+从下载数据到挑路、重跑 ELMFIRE 的完整代码在 `code/`，运行顺序见 `code/README.md`。它要用的数据（处理后的输入、1 万多场 ELMFIRE 火的结果）在小组 Drive 的 CEE263H 文件夹的 `old_versions/` 里：`rekindle_elmfire_line_data_2026-11-03.zip`（59 MB，https://drive.google.com/file/d/1laTVBRLAZHdf_oIZes10tkUqwksFQUsy/view ）。
 

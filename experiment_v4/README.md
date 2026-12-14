@@ -150,7 +150,7 @@ At 64 fires, all continuous indicators affected by resampling pass. The 10th-per
 
 ## Download data from the shared drive
 
-`experiment_v4/data/` is ignored by Git. Download inputs from the team drive and place them at the paths below, relative to `experiment_v4/data/`.
+`experiment_v4/data/` is ignored by Git. Download inputs from the team drive and place them at the paths below, relative to `experiment_v4/data/`. In the team Drive folder CEE263H, the `fires/` files and `roads/fire_contacts_60m.npz` are under `old_versions/data/`, and the other inputs are under `data/`. The fire set used by the final paper is in `final_fires_fp0_veg10_wn/`.
 
 | Path | Contents |
 |---|---|
@@ -338,7 +338,7 @@ CAL FIRE 极高、高、中、其他分别计 1、0.67、0.33、0，分母为整
 
 ## 从网盘下载数据
 
-`experiment_v4/data/` 由 Git 忽略。合作者从小组网盘下载输入后，把下面的文件放到对应路径。路径均相对于 `experiment_v4/data/`。
+`experiment_v4/data/` 由 Git 忽略。合作者从小组网盘下载输入后，把下面的文件放到对应路径。路径均相对于 `experiment_v4/data/`。在小组网盘 CEE263H 文件夹里，`fires/` 下的文件和 `roads/fire_contacts_60m.npz` 在 `old_versions/data/`，其余输入在 `data/`。最终论文用的火场在 `final_fires_fp0_veg10_wn/`。
 
 | 路径 | 内容 |
 |---|---|

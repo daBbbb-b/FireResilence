@@ -6,7 +6,7 @@ This is the complete code producing all results in the parent README, copied unc
 
 - Python 3.11 or newer: `pip install -r requirements.txt`.
 - The ELMFIRE component (`scripts/elmfire/`) runs on Linux. Compile ELMFIRE v1.1 with `-D_SMOKE -D_WUI -D_UMDSPOTTING -D_SUPPRESSION`, then install a Python environment with GDAL. On our 16-core machine, 10,000 fires took about four hours.
-- Data: the team's Drive CEE263H folder contains `rekindle_elmfire_line_data_2026-11-03.zip`. Extract it here so that `data/`, `results/`, and `temp/` sit alongside `scripts/`. Any step below can resume from the package's intermediate results.
+- Data: the team's Drive CEE263H folder contains, under `old_versions/`, `rekindle_elmfire_line_data_2026-11-03.zip`. Extract it here so that `data/`, `results/`, and `temp/` sit alongside `scripts/`. Any step below can resume from the package's intermediate results.
 - Paths: V2 square files are in the package's `v2_assets/`. Scripts default to our local paths; pass `--assets v2_assets` when running.
 
 ## Execution order
@@ -38,7 +38,7 @@ This is the complete code producing all results in the parent README, copied unc
 
 - Python 3.11 或以上，`pip install -r requirements.txt`。
 - ELMFIRE 部分（`scripts/elmfire/`）要在 Linux 上运行：先编译 ELMFIRE v1.1（编译选项 `-D_SMOKE -D_WUI -D_UMDSPOTTING -D_SUPPRESSION`），再装带 GDAL 的 Python 环境。我们用的是一台 16 核机器，1 万场火大约 4 小时。
-- 数据：小组 Drive 的 CEE263H 文件夹里有数据包 `rekindle_elmfire_line_data_2026-11-03.zip`。把它解压到本文件夹，`data/`、`results/`、`temp/` 就会和 `scripts/` 在同一层，下面任何一步都可以直接从包里的中间结果接着算，不用从头跑。
+- 数据：小组 Drive 的 CEE263H 文件夹的 `old_versions/` 里有数据包 `rekindle_elmfire_line_data_2026-11-03.zip`。把它解压到本文件夹，`data/`、`results/`、`temp/` 就会和 `scripts/` 在同一层，下面任何一步都可以直接从包里的中间结果接着算，不用从头跑。
 - 路径：V2 的方格文件在数据包的 `v2_assets/`。脚本里默认的是我们本机的路径，运行时要加 `--assets v2_assets`。
 
 ## 运行顺序

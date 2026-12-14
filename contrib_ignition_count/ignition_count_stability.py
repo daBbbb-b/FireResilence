@@ -1,19 +1,19 @@
-"""每个方格点火 K 次时，方格的整体排序有多稳定。
+"""How stable the overall ranking of squares is when each square has K ignitions.
 
-用法:
-    python ignition_count_stability.py                  # 默认 K = 8 10 16 32，各 2000 次重抽
+Usage:
+    python ignition_count_stability.py                  # default K = 8 10 16 32, 2000 resamples each
     python ignition_count_stability.py --ks 8 16 --boot 500
 
-输入 fire_results/fires_120min.csv: 每场火一行（引擎、方格、第几个点火、风、120 分钟的损失）。
-只依赖 numpy、pandas、scipy。
+Input fire_results/fires_120min.csv: one row per fire (engine, square, ignition rank, wind, loss at 120 minutes).
+Depends only on numpy, pandas, scipy.
 
-做法:
-  1. 每个方格取它的前 K 个点火；每个点火在两种风下的损失取平均；方格得分 = 这 K 个点火的平均。
-  2. 在每个方格内部对这 K 个点火有放回地重抽，算新得分，和全部 K 个点火的得分比：
-     整体排序用 Spearman 相关，最危险的前 20% 方格(111 个里取 23 个)用 Jaccard 重合度。
-  3. 重抽 N 次，报告第 10 百分位（最差的 10% 情形有多差）。
-  Spearman 第 10 百分位 >= 0.90 就算"整体排序稳定"；
-  Jaccard 第 10 百分位 >= 0.75 就算"前 20% 名单稳定"。
+Method:
+  1. For each square, take its first K ignitions; average each ignition's loss over the two winds; square score = mean over these K ignitions.
+  2. Within each square, resample the K ignitions with replacement, compute the new score, and compare with the score from all K ignitions:
+     overall ranking uses Spearman correlation; the top 20% most dangerous squares (23 of 111) use Jaccard overlap.
+  3. Repeat N times and report the 10th percentile (how bad the worst 10% of cases are).
+  Spearman 10th percentile >= 0.90 counts as "overall ranking stable";
+  Jaccard 10th percentile >= 0.75 counts as "top 20% list stable".
 """
 
 from __future__ import annotations
@@ -33,14 +33,14 @@ JACCARD_BAR = 0.75
 
 
 def per_square_vectors(fires: pd.DataFrame, k: int) -> dict[str, np.ndarray]:
-    """每个方格: 前 k 个点火各自的损失（两种风取平均）。"""
+    """Per square: the loss of each of the first k ignitions (mean over the two winds)."""
     sub = fires[fires.ignition_rank <= k]
     per_ignition = sub.groupby(["grid_id", "ignition_rank"]).loss_frac.mean()
     return {g: v.to_numpy(dtype=float) for g, v in per_ignition.groupby(level=0)}
 
 
 def top_set(score: np.ndarray, size: int) -> np.ndarray:
-    order = np.lexsort((np.arange(len(score)), -score))  # 得分并列时按方格顺序取
+    order = np.lexsort((np.arange(len(score)), -score))  # on tied scores, take squares in order
     out = np.zeros(len(score), dtype=bool)
     out[order[:size]] = True
     return out

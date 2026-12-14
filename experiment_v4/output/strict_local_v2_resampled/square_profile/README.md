@@ -1,3 +1,17 @@
+# Composite maps and stability
+
+The [composite map](../../../visualizations/final_result/all_twelve_indicators_map.png) shows four dynamic AUCs, four baseline or external attributes, exposed population, vulnerability, the composite score, and eight classes.
+
+Vulnerability is one minus the equally weighted mean of the four AUCs. Exposed population is divided by the sample maximum. The composite score multiplies CAL FIRE hazard, normalized exposure, and vulnerability; displayed map values are additionally divided by the maximum composite score. The eight classes split each of the three dimensions at its mean, with equality assigned to the high group. One square is blank wherever Efficiency is required.
+
+Stability follows the collaborator's paired bootstrap approach. The first 8, 10, 16, 32, and 64 fires per square correspond to 4, 5, 8, 16, and 32 wind-scenario pairs. Each level is resampled 2,000 times and compared with its original ranking. The reported statistics are the 10th percentiles of Spearman correlation and top-23 Jaccard overlap, with thresholds of 0.90 and 0.75. Evacuation AUCs use the lowest 23 squares; other continuous risk results use the highest 23. Classification uses fixed full-sample mean thresholds and reports class retention. Repeated scenarios provide no new independent fire information.
+
+- [Scores and classes by square](square_composite_scores.csv)
+- [Mean thresholds](composite_thresholds.csv)
+- [Ranking stability](bootstrap_indicator_stability.csv)
+- [Class retention](bootstrap_class_stability.csv)
+- [Stability curves](../../../visualizations/final_result/bootstrap_indicator_stability.png)
+
 # 综合地图和稳定性
 
 [综合地图](../../../visualizations/final_result/all_twelve_indicators_map.png) 使用四项动态 AUC、四项基线或外部属性、暴露人口、脆弱性、综合分和八类分区。
@@ -11,3 +25,4 @@
 - [排序稳定性](bootstrap_indicator_stability.csv)
 - [类别保持率](bootstrap_class_stability.csv)
 - [稳定性曲线](../../../visualizations/final_result/bootstrap_indicator_stability.png)
+

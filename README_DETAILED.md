@@ -1,3 +1,379 @@
+# Community Vulnerability under Wildfire Scenarios in Berkeley Hills
+
+> This document supports research discussion and collaboration by recording specific methods, simplifying assumptions, implementation details, and operating instructions. The current study units are **1.5 × 1.5 km regular grid cells**; Census block groups provide population and income attributes. See the [project overview](README.md) for the research approach and next steps, and Section 8 of this document for commands and implementation details.
+
+Reading order:
+
+- Research question and current study scope.
+- Data, spatial units, and static attributes.
+- Fire scenarios, road failures, and dynamic metrics.
+- Current simplifications and their implications for interpretation.
+- Future refinements and interim validation objectives.
+- Existing outputs and review of research claims.
+
+## 1. Research Question
+
+### 1.1 Research Motivation
+
+This study investigates how different 1.5 km × 1.5 km units are affected by wildfires. It combines socioeconomic attributes with dynamic road network attributes during fires to analyze differences in community vulnerability and uses clustering to explore community types and their protection needs.
+
+The overarching research question remains consistent with the proposal: **How do wildfire hazard exposure and road network structure jointly influence community vulnerability in Berkeley Hills?**
+
+The current Berkeley–Oakland example is used to validate the data and computational workflow. A specific analytical boundary around Berkeley Hills must be established in subsequent work. The current results for the entire study area are not directly equivalent to conclusions about Berkeley Hills.
+
+Two main research directions are explored:
+
+1. **Use dynamic evolution trajectories as unit attributes.** Some units rapidly lose connectivity early in a fire, while others deteriorate gradually. Disconnection timing, degradation rate, and the process of retaining functionality can distinguish units that have similar values at a particular post-disaster time but experience different impacts over time.
+2. **Incorporate socioeconomic attributes to understand vulnerability.** Combine dynamic features with population density and income. Subsequently, use building area, height, and residential information to improve spatial population allocation and estimates of affected populations, and analyze exposure and resource conditions across communities.
+
+Subsequent joint analysis and clustering will examine whether community types with distinct exposure, dynamic road degradation, and socioeconomic characteristics exist, helping identify communities with greater protection needs. Community classifications and priority protection lists have not yet been established.
+
+### 1.2 Current Stage of Development
+
+The current version is a minimum viable example implementing the workflow of data integration, regular grids, random ignition, road failures, dynamic metrics, and result storage and visualization. The current focus is ensuring consistent integration of data, spatial relationships, and metric calculations.
+
+**What is currently measured directly is the degree of road functionality retained within grid cells under fire scenarios and estimated population exposure.** The system does not yet simulate resident evacuation, traffic congestion, shelter destinations, or recovery. Therefore, the results cannot be interpreted directly as actual evacuation capability, evacuation success rates, or comprehensive post-disaster resilience.
+
+Socioeconomic attributes are currently stored as static descriptive variables. They do not yet affect ignition probabilities, travel demand, route choice, or road failure rules, and have not been combined with road metrics into a composite vulnerability score. Community classification and K-means have not yet been implemented.
+
+### 1.3 Relationship to Reference Studies
+
+This project draws on the following two papers for approaches to wildfire scenarios, road functionality, and multi-metric assessment:
+
+- *Dynamic thresholds for the resilience assessment of road traffic networks to wildfires*, 2023, DOI: [10.1016/j.ress.2023.109407](https://doi.org/10.1016/j.ress.2023.109407).
+- *Improving wildfire resilience of road networks through generative models*, 2025, DOI: [10.1016/j.ress.2025.111429](https://doi.org/10.1016/j.ress.2025.111429).
+
+This study focuses on using road network evolution trajectories during wildfire spread as spatial unit attributes, combined with socioeconomic information for community vulnerability analysis and classification. A literature comparison should specifically examine whether previous studies use dynamic trajectories to characterize communities and jointly consider socioeconomic information. The reference studies already involve dynamic or multi-scenario assessment, so it would be inaccurate to claim broadly that previous work only calculates static metrics. These two directions are proposed research characteristics whose novelty still requires systematic literature comparison. Currently, only Connectivity and a distance-retention version of Efficiency are implemented, rather than a full reproduction of the four metrics in the papers.
+
+## 2. Data and Study Units
+
+### 2.1 Data Sources
+
+| Data | Current inputs | Research purpose |
+|---|---|---|
+| Census geographic boundaries | City and block group boundaries corresponding to 2024 ACS, and TIGER2024 water areas | Define study coverage, land area, and source units for population attributes |
+| ACS 2024 5-year | Population B01003, median household income B19013, and original margins of error | Construct static grid attributes |
+| CAL FIRE FHSZ | LRA 2025 and SRA 2024 effective versions | Label static hazard levels and construct illustrative ignition sampling weights |
+| OpenStreetMap | Directed driving network | Construct a transportation network of intersections and roads |
+
+ACS 2024 5-year represents the 2020–2024 survey window, not a single census conducted in 2024. ACS, FHSZ, and OSM also differ in their temporal characteristics. They are currently used together as static inputs without strict historical time alignment.
+
+FHSZ is referred to here as **Fire Hazard Severity Zones**. Its categories do not directly represent actual ignition probabilities or the composite risk estimated by this study.
+
+### 2.2 Regular Grids
+
+Use the metric projection `EPSG:26910` to establish a regular grid aligned to the projected coordinate origin (0,0), with a cell side length of 1500 m and a full cell area of 2.25 km². Include cells with a positive-area intersection with land in Berkeley or Oakland. The implementation uses an intersection area threshold greater than 1 m² to prevent small numerical artifacts in water geometries from entering the study.
+
+Boundary cells remain complete squares rather than being clipped into irregular units along city boundaries. Consequently, some cells include land outside the cities, and their static attributes and road networks cover the entire cell. Source data from Alameda and Contra Costa counties are included for this purpose. Subsequent comparisons should account for the proportion of city coverage in these boundary cells.
+
+Cells are identified as `G1500_<column>_<row>` using `grid_id`. In some outputs, `GEOID` is a compatibility field with the same value, not a Census GEOID; source Census identifiers are stored as `source_geoid`.
+
+The term “community” is a concept in the research question. Regular grids currently serve as spatial analytical proxies and **do not represent official community or administrative boundaries**. Census block groups and study grids are distinct spatial divisions.
+
+### 2.3 Area-Weighted Population Density and Income
+
+Let the source block group be $b$ and the study grid be $g$. Let $P_b$ denote source population, $A_b$ source land area, and $a_{gb}$ the intersection area of the block group's land and the grid cell. All areas below are in km²:
+
+$$
+\rho_b=\frac{P_b}{A_b},\qquad
+w_{gb}=\frac{a_{gb}}{\sum_b a_{gb}},\qquad
+\rho_g=\sum_b w_{gb}\rho_b.
+$$
+
+Estimated grid population is:
+
+$$
+\widehat P_g=\sum_b a_{gb}\rho_b.
+$$
+
+Population density is expressed in persons/km². Area weights use land intersection areas; water is excluded from the density denominator. This calculation assumes that the source block group's population is uniformly distributed across its land area. Intersection areas, source populations, and weights are all retained for independent recalculation.
+
+The income attribute is an area-weighted proxy for the source block groups' median household incomes, with the valid income coverage ratio also retained. **A true combined median household income cannot be obtained simply by averaging regional medians by area.** Missing income values are not set to zero, and source ACS margins of error are not directly treated as exact margins of error for grid attributes.
+
+## 3. Current Methodology
+
+### 3.1 Workflow Overview
+
+```mermaid
+flowchart LR
+    A[ACS and Census boundaries] --> B[1.5 km grids and area-weighted attributes]
+    C[OSM driving network] --> D[Strictly internal roads and baseline OD]
+    B --> D
+    E[FHSZ hazard zones] --> F[10 random ignitions per cell]
+    B --> F
+    F --> G[Fire expansion over time and road failures]
+    D --> G
+    G --> H[Connectivity and Efficiency time series]
+    B --> I[Affected area and population exposure estimates]
+    G --> I
+    H --> J[Storage, statistical summaries, and interactive maps]
+    I --> J
+```
+
+### 3.2 Intersection Network and Baseline OD
+
+Represent the driving network as a directed graph $G_g(0)=(V_g,E_g)$. Evaluation nodes are intersections within a grid cell; edges are complete road segments between intersections. Remove intermediate nodes that only describe road curvature, while retaining one-way directions, parallel roads, actual road geometries, and lengths. Nearby intersections are consolidated with topological constraints; the current OSMnx node buffer radius is 5 m, corresponding approximately to consolidation of intersections within a 10 m range.
+
+**The current study considers only paths strictly within each grid cell.** The entire road geometry must lie within the square, and vehicles cannot detour through external roads. Roads whose endpoints are inside but whose intermediate sections leave the cell are also excluded. No new intersections are created on grid boundaries. Existing internal intersections are retained even if isolated as a result. Auxiliary nodes such as road endpoints may support connectivity but are not used as evaluation OD points.
+
+Intersections within the grid serve as both origins and destinations. A→B and B→A are evaluated separately, excluding self-to-self OD pairs. Define the candidate directed OD set as:
+
+$$
+\mathcal P_g=\{(p,q):p,q\text{ are intersections within grid }g,\ p\ne q\}.
+$$
+
+Let $d_g^0(p,q)$ be the shortest road distance strictly within the cell under normal conditions. The fixed evaluation set retains only baseline-reachable OD pairs:
+
+$$
+M_g=\{(p,q)\in\mathcal P_g:d_g^0(p,q)<\infty\}.
+$$
+
+All scenarios and time points for a given cell share $M_g$. Origins and destinations affected or disconnected after the fire are not removed from the evaluation set, preventing functionality losses from being concealed by a shrinking denominator. The total number of candidate OD pairs and the number of baseline-unreachable pairs are also retained to document initial connectivity.
+
+Shortest paths are calculated using SciPy directed Dijkstra. When constructing sparse matrices, parallel edges use the minimum available length to avoid summing duplicate edge lengths; road failures are still evaluated separately for each edge. OD intersections on shared boundaries are assigned using half-open coordinate intervals.
+
+### 3.3 Ten Independent Ignition Scenarios
+
+Create a 50 × 50 m candidate grid over land within each study cell and use its centers as candidate ignition locations. Assign relative weights according to the FHSZ category at each center:
+
+| Candidate point category | Sampling weight |
+|---|---:|
+| High, Very High | 2 |
+| Moderate | 1 |
+| NonWildland | 0.1 |
+| Outside FHSZ coverage | 0.1, separately marked as uncovered |
+
+For candidate point $i$, the ignition sampling probability is $p_i=w_i/\sum_jw_j$. Each study cell is sampled independently ten times with replacement, allowing different scenarios to select the same candidate cell. Each scenario has only one ignition point and begins with the complete baseline road network.
+
+Random seeds are derived from the master seed, grid ID, and scenario number for reproducibility. **The only current source of Monte Carlo randomness is ignition location**; weather, spread rate, and traffic behavior do not vary randomly. Each grid experiences its own fire rather than being affected simultaneously by a single regional fire.
+
+### 3.4 Fire Spread and Road Failures
+
+The current fire model uses simple circular expansion and does not yet incorporate an existing fire simulator. After ignition, fire spreads uniformly in all directions at 10 m/minute. The cumulative fire footprint can extend beyond the study grid boundary:
+
+$$
+F_{g,s}(t)=\operatorname{Buffer}(x_{g,s},10t),\quad t>0,
+$$
+
+where $x_{g,s}$ is the ignition point for scenario $s$, and the buffer radius is in meters. The time $t=0$ is defined separately as a no-fire baseline, followed immediately by ignition.
+
+| Observation time (minutes) | State or cumulative spread radius |
+|---:|---|
+| 0 | No-fire baseline |
+| 30 | 300 m |
+| 60 | 600 m |
+| 90 | 900 m |
+| 120 | 1200 m |
+
+When a fire footprint covers a node, that node and its associated roads fail. If the fire footprint intersects any part of a road geometry, the entire edge becomes disconnected. Thus, a road fails even when both endpoints remain unaffected but the fire crosses its middle section. Shortest paths are recalculated over the remaining roads at each time point.
+
+This is a **road network snapshot assessment** as the fire evolves, not an evacuation simulation coupling vehicle movement along routes with wildfire propagation. Roads currently have only two states, available or failed, and do not recover after failure.
+
+### 3.5 Two Road Network Metrics
+
+Let $d_{g,s}^t(p,q)$ denote the post-fire shortest road distance for scenario $s$ at time $t$. Disconnected pairs have infinite distance.
+
+**Connectivity: the proportion of baseline-reachable OD pairs that remain reachable.**
+
+$$
+C_{g,s}(t)=\frac{1}{|M_g|}
+\sum_{(p,q)\in M_g}\mathbf 1[d_{g,s}^t(p,q)<\infty].
+$$
+
+It measures how many initially traversable internal OD connections are retained.
+
+**Efficiency: the mean retention ratio of baseline shortest road distance relative to post-fire shortest road distance.**
+
+$$
+E_{g,s}(t)=\frac{1}{|M_g|}
+\sum_{(p,q)\in M_g}\frac{d_g^0(p,q)}{d_{g,s}^t(p,q)}.
+$$
+
+Disconnected OD pairs contribute zero; pairs that remain reachable but require detours contribute between zero and one. All OD pairs are equally weighted, without population or traffic-flow weighting. The metric uses road distance rather than travel time and is not the demand-weighted efficiency in the reference papers.
+
+Both metrics range from 0 to 1 for valid cells, with higher values indicating greater functionality retention; both equal 1 at the no-fire baseline. Baseline-unreachable OD pairs are excluded from the denominator, so these metrics measure **relative degradation** and cannot independently indicate whether the initial network is good. When no valid baseline OD pairs exist, metrics are recorded as missing rather than zero.
+
+### 3.6 Affected Area and Population Exposure
+
+Let $L_g$ denote land within the grid cell. The affected area is:
+
+$$
+B_{g,s}(t)=\operatorname{Area}(F_{g,s}(t)\cap L_g).
+$$
+
+After converting area to km², estimated population exposure is:
+
+$$
+\widehat N_{g,s}(t)=\min\{\widehat P_g,\rho_g B_{g,s}(t)\}.
+$$
+
+The affected area proportion and estimated exposed population proportion are also retained. This step assumes population is uniformly distributed across the cell's land area and does not subtract people who have already evacuated. The result should be called an area-level population exposure estimate, not the actual number of injuries, fatalities, or people still trapped.
+
+The affected area is also not a measure of building losses, number of homes, or affected households. Building- and household-level impacts require additional data and damage models.
+
+### 3.7 Summarization and Visualization
+
+Store raw results for every grid cell, scenario, and time point, and calculate means, sample standard deviations, and minima/maxima across the ten scenarios. The minimum–maximum range in plots is not a confidence interval, and ten samples do not imply convergence.
+
+The left panel of the interactive map displays grid metrics, static FHSZ, and muted Census boundaries. The right panel shows only the selected cell's simulated fire footprint, internal roads, and nodes. Static hazard zones and blue simulated fire footprints are displayed separately. Grid cells being compared come from independent ignition scenarios and should not be interpreted as a citywide impact map for a single fire.
+
+## 4. Current Simplifications and Their Implications
+
+| Current simplification | Implications for interpreting results |
+|---|---|
+| Regular grids represent communities; boundary cells include areas outside city limits | Results depend on scale and grid placement and cannot be directly equated with official community-level conclusions |
+| Population is allocated by block group land area and then distributed uniformly within study cells | May misestimate exposure in residential areas, campuses, parks, and other land uses |
+| Income is an area-weighted proxy of source medians | Cannot represent the true combined median household income; missing coverage may also affect comparisons |
+| FHSZ uses manually assigned weights of 2/1/0.1 | Illustrative conditional sampling, not calibrated ignition probabilities; High and Very High are not yet distinguished |
+| Circular, constant-rate spread without wind, slope, fuels, water barriers, or suppression | Fire footprint shape and arrival times cannot serve as actual fire predictions |
+| Only ten ignitions per cell, with randomness limited to location | Means, extrema, and rankings may be unstable and do not support adequate probabilistic risk inference |
+| Paths restricted strictly to cell interiors | Creates boundary effects and cannot represent cross-area detours or evacuation to shelters |
+| All baseline-reachable OD pairs equally weighted; unreachable pairs excluded | Assumes equal travel demand; a normalized baseline of 1 alone cannot indicate initial network quality |
+| Any intersection of a road and fire footprint causes complete failure | Does not represent smoke, heat exposure, road width, partial lane losses, or traffic restrictions |
+| Static distance-based shortest paths without capacity, congestion, or vehicle movement | Distance retention cannot be converted into evacuation time, completion rate, or traffic casualties |
+| Only 0–120 minutes of damage simulated, without recovery | Assesses functionality degradation during disturbance, not full recovery resilience |
+| Socioeconomic variables not yet included in assessment or classification | Cannot claim to have identified adverse impacts on low-income communities or environmental inequity |
+
+These simplifications are intended to establish a verifiable baseline model. They also define the scope of current conclusions. Future refinements should validate each assumption rather than simply add input variables.
+
+## 5. Future Refinement Directions
+
+### Objective 1: Integrate a Real Fire Simulator and Multi-Source Data
+
+Prioritize exploring the professor-recommended [wildland–urban fire spread model](https://engineering.berkeley.edu/news/2024/09/new-model-sheds-light-on-how-wildfires-spread-through-communities/). The Berkeley Engineering report describes coupling urban propagation mechanisms with ELMFIRE, which could be a candidate approach for this project. First confirm the availability of relevant code, urban spread modules, and input data, then complete a small-area simulation.
+
+Collect multi-source data on terrain, vegetation/fuels, weather, building distribution, and relevant building attributes according to simulator requirements. Integrate evolving fire footprints or fire arrival times into road failure calculations. Concurrently examine the coverage and representation of hazard data in urban areas, and subsequently test simulation results against available observations or historical fires.
+
+### Objective 2: Explore Additional Road Network Metrics and Data
+
+Building on current Connectivity and simplified Efficiency metrics, explore other metrics and data that may explain wildfire impacts. Compare whether new information improves the interpretation of differences among study units, rather than merely adding redundant metrics.
+
+Socioeconomic and exposure data may also be expanded gradually. For example, use building area and height to construct building volume information, calibrate population allocation using residential use and population or occupancy data, and estimate the affected population in buildings covered by fire footprints. Building area multiplied by height is only a volume proxy and cannot directly represent population. Record coverage and uncertainty for added data.
+
+### Objective 3: Refine Dynamic Attributes of the Fire Process
+
+Metric design focuses on how study units lose road functionality as a fire advances. Key topics include time of first substantial disconnection, connectivity degradation rate, duration of retained functionality, degradation curve shape, and relationships between fire arrival at roads and loss of connections. For evacuation-related attributes, fire arrival times, travel times, and their constraints must also be explicitly defined.
+
+Combine these dynamic features with socioeconomic attributes for association analysis, community type exploration, and clustering. Examine feature scaling, redundancy, clustering stability, and category interpretation. Additional ignition scenarios and changes in grids and parameters can help determine whether community differences are stable. The above feature design, clustering, and protection priority assessment have not yet been completed.
+
+## 6. Current Outputs and Collaboration Entry Points
+
+The current workflow has processed **121 complete study cells**. Each cell contains ten fires and five observation times, for a total of **6,050 dynamic records**. Of these, 110 cells have valid road metrics; the other 11 are explicitly recorded as missing due to insufficient internal intersections. This does not mean these areas experience no wildfire impacts.
+
+Eleven algorithm tests and 25 full-dataset acceptance checks have passed, and population area weighting and shortest paths have been independently reviewed. These results demonstrate consistency between implementation and definitions, **not empirical validation against real fires or evacuation behavior**.
+
+| Output | Contents |
+|---|---|
+| `data/processed/grid1500/units/` | Complete grids, static attributes, source Census units, and area weights |
+| `data/processed/grid1500/baseline_od/` | Internal origins and destinations, baseline distances, and fixed reachable OD masks |
+| `output/grid1500/simulations/` | Metrics, ignition points, fire footprints, and failed roads by cell and scenario |
+| `output/grid1500/summaries/monte_carlo_summary.csv` | Time-grouped statistics across ten scenarios |
+| `output/grid1500/maps/explorer.html` | Offline interactive map |
+| `notebooks/grid1500_results.ipynb` | Executed results inspection notebook |
+
+The main implementation files are `src/study_grid.py` (spatial units and attributes), `src/network.py` (internal network and baseline OD), and `src/simulate.py` (fires and metrics). Computational parameters are in `configs/default.json`; data sources and operating instructions appear in Section 8.
+
+## 7. Research Claims and Evidence Review
+
+| Claim | Current evidence | Status |
+|---|---|---|
+| The workflow integrating static attributes, fire scenarios, and dynamic road metrics has been implemented | Raw scenario data, summaries, maps, and implementation checks | Supported |
+| The two metrics reflect internal connectivity and distance retention under the current definitions | Fixed OD definitions, independent path recalculation, and full-dataset acceptance checks | Supported within the simplified model |
+| Certain socioeconomic areas have higher composite vulnerability | Joint disparity analysis and classification have not yet been performed | Pending research |
+| The current model accurately predicts actual evacuation capability or losses | No corresponding demand or behavioral models or real-world validation | Not claimed |
+| This study has established an independent methodological contribution compared with existing approaches | Systematic literature comparison, baselines, and robustness experiments are still needed | Pending validation |
+
+<details>
+<summary>Collaborative review: five questions to revisit continuously</summary>
+
+1. **Is the research contribution clear?** The focus is on representing study units using road network evolution trajectories during fires and combining them with socioeconomic information. Specific novelty requires literature comparison; classification and protection-needs analysis remain pending.
+2. **Is terminology consistent?** Grids are analytical units, and Census block groups are attribute sources. Hazard zones, simulated fire footprints, population exposure, and composite vulnerability are distinct concepts and should not be conflated.
+3. **What do the experiments support?** Current evidence supports implementation correctness and reproducibility. Scenario counts, parameter robustness, historical fires, and actual traffic behavior require further validation.
+4. **Is the assessment complete?** It currently contains two road functionality retention metrics and area/population exposure estimates, but no actual evacuation times, household losses, composite rankings, or recovery assessment.
+5. **Which methodological choices most need testing?** Strict grid boundaries, uniform population, manual ignition weights, circular spread, and normalization by baseline-reachable OD. Subsequent work should examine whether these assumptions dominate spatial differences.
+
+</details>
+
+## 8. Implementation, Operation, and Data Sources
+
+### 8.1 Files and Operation
+
+The current workflow uses 1.5 km grids. Key data and outputs are:
+
+- `data/processed/grid1500/units/`: complete cells, land areas, static attributes, source Census data, and area weights.
+- `data/processed/grid1500/networks/<grid_id>/`: strictly internal nodes, edges, and OD definitions.
+- `data/processed/grid1500/baseline_od/`: internal baseline distance matrices and fixed reachable OD masks.
+- `data/processed/grid1500/grids/`: 50 m candidate ignition points and sampling weights.
+- `output/grid1500/simulations/`: fire footprints and raw metrics by cell and scenario.
+- `output/grid1500/summaries/`: Monte Carlo summaries, long-format tables, run reports, and acceptance reports.
+- `output/grid1500/figures/`, `output/grid1500/maps/explorer.html`: English figures and offline interactive map.
+- `notebooks/grid1500_results.ipynb`: results inspection notebook.
+- `data/raw/` reuses and supplements public raw data; `temp/` stores caches, logs, and temporary files. All task files reside within the project.
+
+```powershell
+.\run.ps1                                # Full workflow, with reuse of completed results
+.\run.ps1 -Stage all -Limit 1            # Trial run for one cell
+.\run.ps1 -Stage all -UnitId G1500_378_2788
+.\run.ps1 -Stage data
+.\run.ps1 -Stage network
+.\run.ps1 -Stage simulate
+.\run.ps1 -Stage visualize
+.\run.ps1 -Stage validate
+python -B -m unittest src.test_pipeline -v
+```
+
+The default environment is society; use `-Python` to specify a different Python interpreter. Dependencies are listed in requirements.txt. Scripts locate files relative to the project root. Open the map directly in a browser and retain the adjacent assets folder. After data preparation, computation, summarization, and viewing can all be performed offline.
+
+### 8.2 Cross-Computer Reproduction and Collaboration
+
+Use Python 3.11 or newer, preferably in a separate environment. From the repository root:
+
+```powershell
+python -m pip install -r requirements.txt
+python -B -m unittest src.test_pipeline -v
+python -B -m src.run all --limit 1
+```
+
+After checking one square, run all squares with `python -B -m src.run all`.
+The first run downloads public data and requires internet access. Raw data, processed networks, and simulation intermediates are excluded from Git and are recreated under `data/`, `output/`, and `temp/`. Download availability and upstream changes can affect reproduction; the committed configuration and source document the current method, but this repository is not an archived copy of all inputs.
+
+`run.ps1` defaults to the original author's local Python environment. On another computer, use the commands above or explicitly pass your interpreter with `-Python`.
+
+#### Collaboration Workflow
+
+Create a branch for changes and open a pull request for discussion. Keep simulation settings in `configs/default.json` and explain any methodological changes in the research documentation. When results change, regenerate summaries, figures, and the offline map package before committing updated outputs.
+
+Raw source data retain their providers' terms. OSM-derived content is attributed to OpenStreetMap contributors under ODbL; Census and CAL FIRE sources are linked in README.md. No software license is selected yet.
+
+For a private GitHub repository, the owner can invite a collaborator through the repository's access settings using their GitHub username. Sharing a repository link alone does not grant access.
+
+### 8.3 Sharing the Interactive Map
+
+Sharing file: `output/grid1500/share/wildfire_grid1500_map.zip`. After sending the ZIP to a collaborator, they should extract it completely and open `explorer.html` in a desktop browser. Python, API keys, and internet access are not required. Do not send only the HTML; retain the adjacent `assets/` folder. The package also contains bilingual instructions, a static attribute table, and a Monte Carlo summary table.
+
+The overview on the left allows users to toggle thin light-gray Census block group boundaries and FHSZ fire hazard zones and adjust result-fill opacity. The enlarged map on the right does not display these two background layers. No full-region road basemap is loaded; the right panel retains internal roads to display available/affected states. Static FHSZ and blue simulated fire footprints use separate coloring. This does not change the strictly internal OD calculation rules.
+
+After results are updated, regenerate the sharing package:
+
+```powershell
+python -B -m src.share_map
+```
+
+This command refreshes the map page and offline basemap, then packages the required viewing files without recalculating fires. The package is intended for viewing and discussing results, not for complete reproduction; it does not include all code and raw data.
+
+### 8.4 Official Data Sources
+
+- [Census ACS 2024 tables](https://www2.census.gov/programs-surveys/acs/summary_file/2024/table-based-SF/data/5YRData/)
+- [Census TIGERweb ACS 2024](https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_ACS2024/MapServer)
+- [Census TIGER2024 water areas](https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/)
+- [CAL FIRE LRA 2025](https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/FHSALRA25_v1_All/FeatureServer)
+- [CAL FIRE SRA 2024](https://services1.arcgis.com/jUJYIo9tSA7EHvfZ/arcgis/rest/services/FHSZSRA_23_3/FeatureServer)
+- [OpenStreetMap](https://www.openstreetmap.org/copyright)
+
+Completion markers combine fingerprints of configurations, computational code, and key inputs to support cache reuse and resuming interrupted runs. All computational data, results, and temporary files are stored within the project directory.
+
+---
+
 # Berkeley Hills 火灾情景下的社区脆弱性研究
 
 > 本文面向研究讨论与协作，记录具体方法、简化假设、实现细节和运行方式。当前研究单元为 **1.5×1.5 km 规则网格**；Census block group 用于提供人口与收入属性。研究思路与下一步目标见 [项目概览](README.md)，运行命令与实现细节见本文第 8 节。

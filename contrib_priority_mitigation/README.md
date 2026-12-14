@@ -1,3 +1,57 @@
+# Where to prioritize and which measures to use
+
+**ELMFIRE simulations place the highest-risk squares in the sparsely populated hills, while most affected residents are in densely populated foothill squares. In these squares, protecting 10 road segments selected using fire simulations, or clearing vegetation within 60 m of both sides, reduces simulated loss by about half; selecting roads performs more than twice as well as random selection.** These are model results and have not been validated against real fires.
+
+## 1. Three tiers give stable groups
+
+With too few ignitions, the highest-risk 20% list changes with ignition locations; even 32 ELMFIRE ignitions are insufficient (see `../contrib_ignition_count/`). Three loss tiers—below 1%, 1%–5%, and above 5%—are stable with 10 simplified-fire ignitions or 32 ELMFIRE ignitions per square. The following uses ELMFIRE with 32 ignitions per square.
+
+## 2. Risk times population: prioritize the foothills
+
+Population is allocated to squares by the area of census block groups in the two cities. The median (2,366 residents) separates high and low population. Of the 15 squares with losses above 5%, 14 have low population.
+
+| Group | Squares | Residents | Share of expected affected population |
+|---|---|---|---|
+| P1 High risk, high population | 1 | 2,655 | 2% |
+| P2 High risk and low population, or medium risk and high population | 31 | 135,000 | 56% |
+| P3 Medium risk, low population | 25 | 18,000 | 6% |
+| P4 Low risk | 54 | 404,000 | 36% |
+
+Expected affected population equals square loss times population. The two hill squares with the highest loss have losses of 16%–17% but only about 1,500 residents each. Foothill squares have losses of 1.6%–3% but about 10,000 residents each, so they account for more affected people. Under ignition resampling, 88% of squares retain their group in over 80% of resamples. Simplified fires give the same qualitative conclusion. See `priority_groups_map.png`; dashed outlines mark squares prone to changing groups.
+
+## 3. Mitigation: protect selected roads or clear 60 m along roadsides
+
+We selected 22 target squares: the 12 with highest risk and the 12 with most expected affected residents, with two overlapping. The budget is 10 segments per square. Selection uses the first 16 ignitions; evaluation uses the other 16 held-out ignitions.
+
+| Measure | 12 high-risk squares (baseline loss 14.7%) | 12 most-affected-population squares (baseline loss 4.5%) | Fewer affected residents across 22 squares |
+|---|---|---|---|
+| Protect 10 selected segments | Reduction of 10.0 percentage points | Reduction of 2.3 | 2,014 (of 2,947) |
+| Select 10 segments at random | 7.9 | 1.0 | 1,232 |
+| Clear 60 m on both sides of these 10 segments | 8.8 | 2.5 | 1,877 |
+| Clear 30 m on both sides | 0.4 | 0.5 | 214 |
+
+- Densely populated squares have many roads, so choosing the right segments matters. Hill squares have few roads: 10 segments cover almost all roads exposed to fire, so random selection performs similarly.
+- Clearing 30 m has little effect mainly because of our rule: a burning cell within 60 m closes a road, and the 30–60 m band can still burn. This does not show that 30 m clearance is ineffective in reality.
+- Both measures are compared using 10 segments, without comparing costs. Clearing 60 m in one hill square requires treating 59 hectares; most populous squares require less than 6 hectares because roadsides are already occupied by buildings.
+
+Vegetation area explains only about half of the square ranking. The remaining component is stable under resampling and consistent across the two fire models. Whether it reflects the road network itself or vegetation locations relative to roads remains unresolved.
+
+## Limitations
+
+- No validation against real fires. ELMFIRE is uncalibrated, wind speed and direction are fixed, and the horizon is two hours.
+- Road closure means fire within 60 m, rather than observed passability or evacuation duration.
+- Both measures are idealized: protected roads never close, and cleared cells never burn.
+
+## Reproduce
+
+Run `python priority_and_mitigation.py` (a few seconds; requires only numpy and pandas) and `python -m pytest -q` in this folder. Data in `fire_results/`:
+
+- `squares.csv`: population, loss, risk tier, and group for each square;
+- `mitigation_heldout.csv`: loss under each measure for each held-out fire;
+- `targets.csv`: target squares and selected segments, identified by OSM junction IDs.
+
+Full code from downloading data through road selection and ELMFIRE reruns is in `code/`; see `code/README.md` for the execution order. Its data—processed inputs and outputs from over 10,000 ELMFIRE fires—are in the team's Drive CEE263H folder: `rekindle_elmfire_line_data_2026-11-03.zip` (59 MB, https://drive.google.com/file/d/1laTVBRLAZHdf_oIZes10tkUqwksFQUsy/view).
+
 # 该优先哪里，用什么办法
 
 **用 ELMFIRE 的模拟结果算下来，风险最高的方格在山上，但那里人很少；受影响的人主要在山脚人多的方格。在这些方格里，按火的模拟结果挑出 10 段路去保护，或者清理这些路两侧 60 米内的植被，模拟损失能降一半左右；挑路的效果比随便选好一倍多。** 这些都是模型结果，还没有用真实火灾验证过。
@@ -51,3 +105,4 @@
 - `targets.csv`：目标方格，以及挑出的路段（用 OSM 路口编号表示）。
 
 从下载数据到挑路、重跑 ELMFIRE 的完整代码在 `code/`，运行顺序见 `code/README.md`。它要用的数据（处理后的输入、1 万多场 ELMFIRE 火的结果）在小组 Drive 的 CEE263H 文件夹里：`rekindle_elmfire_line_data_2026-11-03.zip`（59 MB，https://drive.google.com/file/d/1laTVBRLAZHdf_oIZes10tkUqwksFQUsy/view ）。
+
